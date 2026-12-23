@@ -1,0 +1,12 @@
+name: Aportar o corregir un dato
+description: Una medición, un informe o un error en la página
+labels: [dato, por-revisar]
+body:
+  - type: textarea
+    id: dato
+    attributes: { label: Cuál es el dato, description: "Si es una medición: qué se midió, valor con unidad, lugar y fecha." }
+    validations: { required: true }
+  - type: input
+    id: fuente
+    attributes: { label: Fuente, description: Link al informe o a la noticia. Sin fuente no se publica. }
+    validations: { required: true }

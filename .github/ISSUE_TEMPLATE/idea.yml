@@ -1,0 +1,11 @@
+name: Proponer una idea
+description: Una propuesta para ayudar a recuperar el Mapocho
+labels: [idea, por-revisar]
+body:
+  - type: textarea
+    id: que
+    attributes: { label: Cómo funcionaría }
+    validations: { required: true }
+  - type: textarea
+    id: fuentes
+    attributes: { label: Links o ejemplos, description: "Estudios, casos parecidos o noticias. Es opcional." }

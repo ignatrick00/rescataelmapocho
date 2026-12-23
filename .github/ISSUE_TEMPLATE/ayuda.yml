@@ -1,0 +1,10 @@
+name: Ofrecer ayuda
+description: Tu tiempo, conocimiento, equipos o contactos
+labels: [ayuda]
+body:
+  - type: markdown
+    attributes: { value: "Esto es público. No escribas tu teléfono, correo ni RUT." }
+  - type: textarea
+    id: como
+    attributes: { label: En qué puedes ayudar }
+    validations: { required: true }

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescata el Mapocho</title>
+<meta name="description" content="Un proyecto abierto para juntar ideas, datos y recursos para recuperar el río Mapocho.">
+<link rel="canonical" href="https://rescataelmapocho.cl/">
+<meta property="og:title" content="Rescata el Mapocho">
+<meta property="og:description" content="Ideas, datos y recursos para recuperar el río, a la vista de todos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rescataelmapocho.cl/">
+<meta property="og:locale" content="es_CL">
+<meta name="theme-color" content="#65432b">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="barra">
+  <a class="marca" href="/">Rescata el Mapocho</a>
+  <nav aria-label="Principal">
+    <a href="#que-paso">Qué pasó</a>
+    <a href="#ideas">Ideas</a>
+    <a href="#plata">Plata</a>
+    <a href="{{REPO}}">GitHub</a>
+  </nav>
+</header>
+<main id="contenido">
+  <section class="portada">
+    <div class="ancho">
+      <h1>Rescatemos el Mapocho</h1>
+      <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas, datos y recursos para recuperarlo, y todo queda a la vista.</p>
+      <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#ideas">Ver las ideas</a></p>
+    </div>
+    <div class="linea ancho" aria-labelledby="titulo-linea">
+      <div class="linea-cabeza">
+        <h2 id="titulo-linea">Del cerro al Maipo</h2>
+        <p class="leyenda"><span class="punto medido"></span> Con mediciones <span class="punto"></span> Todavía sin datos aquí</p>
+      </div>
+      <ol class="estaciones">{{ESTACIONES}}</ol>
+      <div class="paneles">{{PANELES}}</div>
+      <p class="chico">Esquema sin escala, con orden aproximado. El límite citado es el de agua para riego (NCh 1333), no el de agua potable.</p>
+    </div>
+  </section>
+
+  <section class="que-paso" id="que-paso">
+    <div class="ancho dos">
+      <div>
+        <h2>Qué pasó</h2>
+        <ol class="hitos">{{HITOS}}</ol>
+      </div>
+      <aside class="cuidado">
+        <h3>Si vives cerca del río</h3>
+        <p><strong>No te metas ni toques el agua.</strong> El Ministerio de Salud llamó a evitar el contacto directo y las actividades recreativas en el Mapocho y sus cauces.</p>
+        <p><strong>El agua de la llave:</strong> el ministerio descartó que tenga residuos mineros.</p>
+        <p class="chico">Información del 20 de diciembre de 2026, según <a href="https://www.eldinamo.cl/pais/2026/12/20/minsal-descarta-contaminacion-del-agua-potable-tras-nuevo-derrame-en-el-rio-mapocho/">El Dínamo</a>. Puede cambiar: revisa siempre los avisos del <a href="https://www.minsal.cl/">Ministerio de Salud</a>.</p>
+        <p>No tomes muestras del río por tu cuenta. Si tienes un informe o una medición de laboratorio, <a href="{{REPO}}/issues/new?template=dato.yml">súbelo aquí</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="ideas" id="ideas">
+    <div class="ancho">
+      <h2>Ideas para salvarlo</h2>
+      <p class="intro">Cada idea se discute en público en GitHub. Las que tienen más 👍 suben en la lista.</p>
+      <div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las ideas…</p></div>
+      <p><a class="enlace" href="{{REPO}}/issues?q=is%3Aissue+label%3Aidea">Ver todas en GitHub</a></p>
+    </div>
+  </section>
+
+  <section class="proponer" id="proponer">
+    <div class="ancho dos">
+      <div>
+        <h2>Propón la tuya</h2>
+        <p>No tienes que ser experto. Sirve una técnica de limpieza, una forma de fiscalizar mejor, un contacto o una pregunta bien hecha.</p>
+        <p>Al continuar se abre GitHub con tu texto listo para publicar. Necesitas una cuenta, que es gratis. Tu idea y tu nombre de usuario serán públicos.</p>
+        <p>¿Prefieres poner manos a la obra? <a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a>.</p>
+      </div>
+      <form id="form-idea" action="{{REPO}}/issues/new" method="get" target="_blank">
+        <input type="hidden" name="template" value="idea.yml">
+        <label for="titulo">Tu idea en una frase</label>
+        <input id="titulo" name="title" required maxlength="120" autocomplete="off">
+        <label for="que">Cómo funcionaría</label>
+        <textarea id="que" name="que" rows="6" required maxlength="3000"></textarea>
+        <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
+        <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
+        <button class="boton" type="submit">Continuar en GitHub</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="plata" id="plata">
+    <div class="ancho dos">
+      <div>
+        <h2>La plata, con cuentas claras</h2>
+        <p class="intro"><strong>Todavía no recibimos aportes.</strong> Si alguien te pide plata a nombre de este proyecto, no es nuestro.</p>
+        <p>Reparar el daño le corresponde a quien resulte responsable. Lo que juntemos sería para lo que la ciudadanía puede empujar: análisis independientes, difusión de datos y proyectos de recuperación.</p>
+        <p><a class="enlace" href="{{REPO}}/issues?q=is%3Aissue+label%3Afinanciamiento">Opinar sobre el financiamiento</a></p>
+      </div>
+      <div>
+        <dl class="cuentas"><div><dt>Recibido</dt><dd>{{RECIBIDO}}</dd></div><div><dt>Gastado</dt><dd>{{GASTADO}}</dd></div></dl>
+        <h3>Qué falta para partir</h3>
+        <ul class="pasos">{{PASOS}}</ul>
+        <p class="chico">Actualizado el {{FINANZAS_FECHA}}.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="ancho">
+    <p class="cierre">Esta página también es de todos.</p>
+    <p>El código, los datos y las cuentas están en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
+    <p class="chico">Iniciativa ciudadana independiente, sin relación con organismos públicos, empresas ni partidos.</p>
+  </div>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* El color baja con la página: de agua café a agua clara. */
+:root{
+  --cafe:#65432b; --cafe-osc:#432a1a; --limo:#d9c3a5; --niebla:#e6e9df;
+  --claro:#cfe9e6; --agua:#8fd0cf; --tinta:#17302f; --manganeso:#a3195b; --blanco:#fbfdfb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--agua);color:var(--tinta);font:400 1.0625rem/1.6 Archivo,"Helvetica Neue",Arial,sans-serif}
+.ancho{width:min(100% - 2.5rem,72rem);margin-inline:auto}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}
+h1,h2,.marca,.cierre{font-stretch:125%;font-weight:850;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,8.2vw,6.6rem)}
+h2{font-size:clamp(1.8rem,4vw,3rem);margin-bottom:1.5rem}
+h3{font-size:1.2rem;line-height:1.3;margin-bottom:.75rem}
+p{max-width:62ch}
+p+p{margin-top:1rem}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--manganeso);outline-offset:3px;border-radius:3px}
+.chico{font-size:.9rem;line-height:1.5}
+.intro{font-size:1.2rem;line-height:1.5;margin-bottom:2rem}
+.saltar{position:absolute;left:-999px}
+.saltar:focus{left:1rem;top:1rem;background:var(--blanco);padding:.5rem 1rem;z-index:2}
+.dos{display:grid;gap:2.5rem 5rem}
+.dos>*{min-width:0}
+section{padding-block:clamp(3.5rem,8vw,6.5rem)}
+
+.barra{background:var(--cafe);color:var(--blanco);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:1.1rem 1.25rem}
+.marca{text-decoration:none;font-size:1.05rem;line-height:1.6;letter-spacing:-.01em}
+.barra nav{display:flex;gap:1.35rem}
+.barra :focus-visible,.portada :focus-visible{outline-color:var(--blanco)}
+
+.portada{background:var(--cafe);color:var(--blanco);padding-top:clamp(2.5rem,6vw,5rem)}
+.bajada{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.45;margin-top:1.6rem;max-width:44ch}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin-top:2rem}
+.boton{display:inline-block;border:0;border-radius:99px;background:var(--tinta);color:var(--blanco);font-family:inherit;font-weight:700;font-size:1.05rem;line-height:1.2;padding:.95rem 1.6rem;text-decoration:none;cursor:pointer}
+.boton:hover{background:var(--manganeso)}
+.portada .boton{background:var(--agua);color:var(--tinta)}
+.portada .boton:hover{background:var(--blanco)}
+.enlace{font-weight:700}
+
+.linea{margin-top:clamp(3rem,7vw,5.5rem)}
+.linea-cabeza{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem 2rem;margin-bottom:1.5rem}
+.linea h2{font-size:1.45rem;margin:0}
+.leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;font-size:.95rem}
+.punto{width:1rem;height:1rem;border-radius:50%;border:3px solid var(--agua);background:var(--cafe)}
+.leyenda .punto:not(:first-child){margin-left:1rem}
+.punto.medido{background:var(--manganeso);border-color:var(--blanco)}
+.estaciones{list-style:none;padding:0;position:relative}
+.estaciones::before{content:"";position:absolute;background:var(--agua);border-radius:9px;left:.75rem;top:1.4rem;bottom:1.4rem;width:.5rem}
+.estaciones button{position:relative;display:flex;align-items:center;gap:1rem;width:100%;min-height:2.8rem;background:none;border:0;color:inherit;font-family:inherit;font-weight:600;font-size:1.05rem;line-height:1.2;text-align:left;padding:0;cursor:pointer}
+.estaciones button::before{content:"";flex:none;width:2rem;height:2rem;border-radius:50%;border:5px solid var(--agua);background:var(--cafe)}
+.estaciones button.medido::before{background:var(--manganeso);border-color:var(--blanco)}
+.estaciones button:hover span{text-decoration:underline}
+.estaciones button[aria-pressed=true] span{background:var(--blanco);color:var(--cafe-osc);padding:.25rem .55rem;border-radius:5px;text-decoration:none}
+.paneles{margin-block:1.5rem 1rem}
+.panel{background:var(--cafe-osc);border-radius:12px;padding:clamp(1.25rem,3vw,2rem)}
+.panel+.panel{margin-top:1rem}
+.panel h3{font-size:1.4rem;margin-bottom:.15rem}
+.panel .chico{margin-top:1rem;max-width:75ch}
+.mediciones{display:flex;flex-wrap:wrap;gap:1.25rem 3.5rem;margin-top:1.25rem}
+.mediciones dd:nth-of-type(1){font-size:1.9rem;font-weight:800;line-height:1.2}
+
+.que-paso{background:var(--limo)}
+.hitos{list-style:none;padding:0;display:grid;gap:1.5rem}
+.hitos time,.hitos b{display:block;font-weight:800}
+.cuidado{background:var(--blanco);border-radius:12px;padding:clamp(1.25rem,3vw,2rem);align-self:start;order:-1}
+.ideas{background:var(--niebla)}
+.lista{display:grid;gap:1rem;margin-bottom:2rem}
+.idea{display:grid;grid-template-columns:4.2rem 1fr;gap:1.25rem;background:var(--blanco);border-radius:12px;padding:1.25rem;text-decoration:none}
+.idea:hover h3{text-decoration:underline}
+.idea>div{min-width:0;overflow-wrap:anywhere}
+.idea h3{margin-bottom:.3rem}
+.votos{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.proponer{background:var(--claro)}
+form label{display:block;font-weight:700;margin-bottom:.4rem}
+form label span{font-weight:400}
+form input,form textarea{width:100%;font:inherit;color:inherit;background:var(--blanco);border:2px solid var(--tinta);border-radius:8px;padding:.75rem .9rem;margin-bottom:1.25rem}
+form textarea{resize:vertical;display:block}
+.plata{background:var(--agua)}
+.cuentas{display:flex;gap:3.5rem;margin-bottom:2rem}
+.cuentas dd{font-size:3rem;font-weight:850;font-stretch:125%;line-height:1.1}
+.pasos{list-style:none;padding:0;margin-bottom:1rem}
+.pasos li{padding-left:2rem;position:relative;margin-bottom:.7rem}
+.pasos li::before{content:"";position:absolute;left:0;top:.25rem;width:1.1rem;height:1.1rem;border:2px solid var(--tinta);border-radius:50%}
+.pasos li.listo::before{background:var(--tinta)}
+footer{background:var(--tinta);color:var(--blanco);padding-block:3.5rem}
+footer :focus-visible{outline-color:var(--agua)}
+.cierre{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:1rem}
+
+@media (min-width:62rem){
+  .barra{padding-inline:max(1.25rem,calc((100% - 72rem)/2))}
+  .dos{grid-template-columns:1fr 1fr}
+  .cuidado{order:0}
+  .que-paso .dos{grid-template-columns:1.35fr 1fr}
+  .hitos li{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem}
+  .estaciones{display:grid;grid-template-columns:repeat(9,1fr)}
+  .estaciones::before{left:1rem;right:-50vw;width:auto;bottom:auto;top:.75rem;height:.5rem}
+  .estaciones button{flex-direction:column;align-items:flex-start;gap:.7rem;font-size:.95rem;padding-right:.6rem;height:100%}
+  .portada{overflow-x:clip}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
