@@ -8,9 +8,8 @@ const link = (nombre, url) => {
   if (!/^https:\/\//.test(url)) throw new Error(`Fuente sin https: ${nombre}`);
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
-const pesos = (n) => '$' + n.toLocaleString('es-CL');
 
-const [rio, hitos, fin] = await Promise.all(['rio', 'hitos', 'finanzas'].map(json));
+const [rio, hitos] = await Promise.all(['rio', 'hitos'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 for (const e of rio) {
@@ -28,10 +27,6 @@ const valores = {
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),
-  RECIBIDO: pesos(fin.recibido),
-  GASTADO: pesos(fin.gastado),
-  FINANZAS_FECHA: esc(fin.actualizado),
-  PASOS: fin.pasos.map((p) => `<li class="${p.listo ? 'listo' : ''}">${esc(p.texto)}${p.listo ? ' (listo)' : ''}</li>`).join(''),
 };
 const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (!(k in valores)) throw new Error(`Falta el valor ${k}`);

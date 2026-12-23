@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rescata el Mapocho</title>
-<meta name="description" content="Un proyecto abierto para juntar ideas, datos y recursos para recuperar el río Mapocho.">
+<meta name="description" content="Un proyecto abierto para juntar ideas e información y recuperar el río Mapocho.">
 <link rel="canonical" href="https://rescataelmapocho.cl/">
 <meta property="og:title" content="Rescata el Mapocho">
-<meta property="og:description" content="Ideas, datos y recursos para recuperar el río, a la vista de todos.">
+<meta property="og:description" content="Ideas e información para recuperar el río, hechas entre todos.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rescataelmapocho.cl/">
 <meta property="og:locale" content="es_CL">
@@ -25,7 +25,7 @@
   <nav aria-label="Principal">
     <a href="#que-paso">Qué pasó</a>
     <a href="#ideas">Ideas</a>
-    <a href="#plata">Plata</a>
+    <a href="#sumate">Súmate</a>
     <a href="{{REPO}}">GitHub</a>
   </nav>
 </header>
@@ -33,7 +33,7 @@
   <section class="portada">
     <div class="ancho">
       <h1>Rescatemos el Mapocho</h1>
-      <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas, datos y recursos para recuperarlo, y todo queda a la vista.</p>
+      <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
       <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#ideas">Ver las ideas</a></p>
     </div>
     <div class="linea ancho" aria-labelledby="titulo-linea">
@@ -93,19 +93,24 @@
     </div>
   </section>
 
-  <section class="plata" id="plata">
-    <div class="ancho dos">
-      <div>
-        <h2>La plata, con cuentas claras</h2>
-        <p class="intro"><strong>Todavía no recibimos aportes.</strong> Si alguien te pide plata a nombre de este proyecto, no es nuestro.</p>
-        <p>Reparar el daño le corresponde a quien resulte responsable. Lo que juntemos sería para lo que la ciudadanía puede empujar: análisis independientes, difusión de datos y proyectos de recuperación.</p>
-        <p><a class="enlace" href="{{REPO}}/issues?q=is%3Aissue+label%3Afinanciamiento">Opinar sobre el financiamiento</a></p>
-      </div>
-      <div>
-        <dl class="cuentas"><div><dt>Recibido</dt><dd>{{RECIBIDO}}</dd></div><div><dt>Gastado</dt><dd>{{GASTADO}}</dd></div></dl>
-        <h3>Qué falta para partir</h3>
-        <ul class="pasos">{{PASOS}}</ul>
-        <p class="chico">Actualizado el {{FINANZAS_FECHA}}.</p>
+  <section class="sumate" id="sumate">
+    <div class="ancho">
+      <h2>Súmate y mejora esta página</h2>
+      <p class="intro">Cualquiera puede aportar información o cambiar la página. Todo se revisa antes de publicarse.</p>
+      <div class="dos">
+        <ul class="formas">
+          <li><h3><a href="{{REPO}}/issues/new?template=dato.yml">Sube información</a></h3><p>Una medición, un informe, una noticia o una corrección, siempre con su fuente.</p></li>
+          <li><h3><a href="{{REPO}}/blob/main/CONTRIBUTING.md">Mejora la página</a></h3><p>Cambia un texto, el diseño o el código. Para los textos y los datos no necesitas programar.</p></li>
+          <li><h3><a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a></h3><p>Tu tiempo, lo que sabes o un contacto que sirva.</p></li>
+        </ul>
+        <div>
+          <h3>Cómo se publica un aporte</h3>
+          <ol class="pasos">
+            <li>Lo envías por GitHub con una cuenta gratis.</li>
+            <li>Quien administra el proyecto lo revisa. Si falta algo, te lo pregunta ahí mismo.</li>
+            <li>Si lo aprueba, aparece en la página y tu aporte queda registrado con tu usuario.</li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -113,7 +118,7 @@
 <footer>
   <div class="ancho">
     <p class="cierre">Esta página también es de todos.</p>
-    <p>El código, los datos y las cuentas están en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
+    <p>El código y los datos están en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
     <p class="chico">Iniciativa ciudadana independiente, sin relación con organismos públicos, empresas ni partidos.</p>
   </div>
 </footer>
