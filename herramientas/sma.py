@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Saca cobre y manganeso del último reporte diario que Anglo American entrega a la SMA.
+"""Saca los metales del último reporte diario que Anglo American entrega a la SMA.
 
 Lee el expediente público MP-016-2026 en SNIFA, baja el anexo más reciente (unos 40 MB)
 y copia los valores del Excel original a contenido/sma.json. Uso: npm run sma
@@ -9,7 +9,8 @@ import xml.etree.ElementTree as ET
 
 SNIFA = 'https://snifa.sma.gob.cl'
 PUNTOS = {'SF-AYL', 'RM-LA', 'Aguas arriba planta San Enrique'}
-METALES = {'Cobre Total': 'cobre', 'Manganeso Total': 'manganeso'}
+METALES = {'Cobre Total': 'cobre', 'Manganeso Total': 'manganeso',
+           'Hierro Total': 'hierro', 'Cadmio Total': 'cadmio', 'Arsénico Total': 'arsenico'}
 NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 
 def bajar(url):
@@ -49,10 +50,10 @@ def main():
         salida = {}
         for f in filas(z.read(libro[0])):
             if f.get('PuntoMonitoreo') in PUNTOS and f.get('Parametro') in METALES and f.get('Valor'):
-                assert f['UnidadMedida'] == 'mg/L' and f['ValorTipo'] == 'Igual', f
+                assert f['UnidadMedida'] == 'mg/L' and f['ValorTipo'] in ('Igual', 'Menor'), f
                 cuando = dt.datetime(1899, 12, 30) + dt.timedelta(minutes=round(float(f['Fecha']) * 1440))
                 punto = salida.setdefault(f['PuntoMonitoreo'], {'fecha': cuando.strftime('%Y-%m-%d %H:%M'), 'url': url})
-                punto[METALES[f['Parametro']]] = {'valor': round(float(f['Valor']), 4)}
+                punto[METALES[f['Parametro']]] = {'valor': round(float(f['Valor']), 4), **({'bajo': True} if f['ValorTipo'] == 'Menor' else {})}
         assert set(salida) == PUNTOS, f'Faltan puntos: {PUNTOS - set(salida)}'
         with open('contenido/sma.json', 'w') as a:
             json.dump(salida, a, ensure_ascii=False, indent=2)

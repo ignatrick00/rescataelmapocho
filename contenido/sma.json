@@ -2,8 +2,17 @@
   "SF-AYL": {
     "fecha": "2026-12-22 09:48",
     "url": "https://snifa.sma.gob.cl/General/Descargar/2071200009413",
+    "arsenico": {
+      "valor": 0.0051
+    },
+    "cadmio": {
+      "valor": 0.011
+    },
     "cobre": {
       "valor": 11.16
+    },
+    "hierro": {
+      "valor": 2.22
     },
     "manganeso": {
       "valor": 8.22
@@ -12,8 +21,17 @@
   "RM-LA": {
     "fecha": "2026-12-22 10:13",
     "url": "https://snifa.sma.gob.cl/General/Descargar/2071200009413",
+    "arsenico": {
+      "valor": 0.0032
+    },
+    "cadmio": {
+      "valor": 0.0044
+    },
     "cobre": {
       "valor": 5.58
+    },
+    "hierro": {
+      "valor": 0.968
     },
     "manganeso": {
       "valor": 3.3
@@ -22,8 +40,17 @@
   "Aguas arriba planta San Enrique": {
     "fecha": "2026-12-22 11:22",
     "url": "https://snifa.sma.gob.cl/General/Descargar/2071200009413",
+    "arsenico": {
+      "valor": 0.0023
+    },
+    "cadmio": {
+      "valor": 0.0022
+    },
     "cobre": {
       "valor": 2.51
+    },
+    "hierro": {
+      "valor": 0.911
     },
     "manganeso": {
       "valor": 1.92

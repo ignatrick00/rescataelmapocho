@@ -90,12 +90,31 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .pulso::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:currentColor;opacity:.55;margin-right:.55rem}
 .pulso.late::before{opacity:1;background:#ff5a4d;animation:latido 1.8s ease-out infinite}
 @keyframes latido{from{box-shadow:0 0 0 0 #ff5a4d99}70%,to{box-shadow:0 0 0 .7rem #ff5a4d00}}
-.mandos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
-.capas{display:flex;background:#002a7d;border-radius:12px;padding:.25rem}
-.mandos button{font:inherit;font-weight:600;color:var(--blanco);background:none;border:0;border-radius:9px;min-height:2.75rem;padding:.35rem clamp(.7rem,2.5vw,1.2rem);cursor:pointer;transition:background .15s,color .15s}
-.capas button[aria-pressed=true]{background:var(--blanco);color:var(--azul)}
-.mandos .recorrer{background:var(--rojo);border-radius:12px;padding-inline:1.3rem}
-.mandos .recorrer:hover{background:#b32015}
+/* Un color de tóxico para cada metal */
+[data-capa]{--tox:#00f0a0}
+[data-capa=manganeso]{--tox:#cf5cff}
+[data-capa=aluminio]{--tox:#2ee6ff}
+[data-capa=cobalto]{--tox:#ff5fa8}
+[data-capa=hierro]{--tox:#ff8a1f}
+[data-capa=cadmio]{--tox:#ffd91a}
+[data-capa=zinc]{--tox:#8dffd2}
+[data-capa=arsenico]{--tox:#b8ff1a}
+[data-capa=plomo]{--tox:#ff7468}
+[data-capa=ph]{--tox:#79b4ff}
+.mandos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
+.mandos h3{margin:0;font-size:1.35rem}
+.capas{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.capas button{display:flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;color:var(--blanco);background:var(--noche);border:2px solid transparent;border-radius:12px;min-height:2.85rem;padding:.3rem .95rem;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.capas button:hover{border-color:var(--tox)}
+.capas i{width:.8rem;height:.8rem;border-radius:50%;background:var(--tox)}
+.capas .alto i{animation:brillar 1.6s ease-in-out infinite}
+.capas b{color:var(--tox);font-variant-numeric:tabular-nums}
+.capas button[aria-pressed=true]{background:var(--tox);color:var(--noche)}
+.capas button[aria-pressed=true] :is(b){color:inherit}
+.capas button[aria-pressed=true] i{background:var(--noche)}
+@keyframes brillar{50%{box-shadow:0 0 .8rem .2rem var(--tox)}}
+.recorrer{font:inherit;font-weight:600;color:var(--blanco);background:var(--rojo);border:0;border-radius:12px;min-height:2.75rem;padding:.35rem 1.3rem;cursor:pointer}
+.recorrer:hover{background:#b32015}
 .tablero .estaciones{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-block:1rem;padding:4px}
 .tablero .estaciones li{flex:none}
 .vivo .estaciones button{border-color:transparent}
@@ -108,6 +127,15 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .lienzo>p{padding:1.5rem}
 .leaflet-container{font:inherit;font-size:.8rem}
 .leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.88) sepia(.35) hue-rotate(178deg) saturate(1.5)}
+/* El mapa del río va oscuro, para que los tóxicos brillen. */
+#tablero-rio .lienzo{background:#0b1a3d}
+#tablero-rio .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.85) contrast(.95) sepia(1) hue-rotate(188deg) saturate(2.6)}
+#tablero-rio .cauce-borde{stroke:#0b1a3d}
+#tablero-rio .cauce{stroke:#5a8ff0}
+.tramo{stroke:var(--tox)}
+.halo{stroke:var(--tox);opacity:.3}
+.visible .halo{animation:halo 1.5s ease-in-out infinite}
+@keyframes halo{50%{opacity:.65;stroke-width:32}}
 .leaflet-bar a{color:var(--azul)}
 .cauce-borde{stroke:var(--blanco)}
 .cauce{stroke:#2f6fe0}
@@ -122,19 +150,30 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .marca-mapa span{display:grid;place-items:center;min-width:2.7rem;height:2.7rem;padding-inline:.5rem;border-radius:1.5rem;background:var(--c);color:var(--t);border:3px solid var(--blanco);box-shadow:0 2px 8px #0a1f4d59;font-weight:700;font-size:.95rem;white-space:nowrap;transition:transform .2s}
 .marca-mapa:hover span,.marca-mapa.elegida span{transform:scale(1.18)}
 .marca-mapa.elegida span{outline:3px solid var(--noche)}
+#tablero-rio .marca-mapa.elegida span{outline-color:var(--blanco)}
 .marca-mapa b,.marca-mapa em,.marca-mina b{white-space:nowrap;font-size:.85rem;color:var(--noche);background:#ffffffe6;border-radius:6px;padding:0 .4rem}
 .marca-mapa b{top:2.6rem;display:none;z-index:1}
 .marca-mapa em{display:none;top:3.8rem;font-style:normal}
 .marca-mapa:is(:hover,.elegida,:focus-visible) :is(b,em){display:block}
 .n0{--c:var(--azul);--t:var(--blanco)}
-.n1{--c:#f6a79f;--t:#4a0c06}
-.n2{--c:var(--rojo);--t:var(--blanco)}
-.n3{--c:#7d1009;--t:var(--blanco)}
+.tox{--c:var(--tox);--t:var(--noche);--ritmo:2.6s}
+.tox.n2{--ritmo:1.6s}
+.tox.n3{--ritmo:.95s}
+.marca-mapa.tox span{border-color:var(--noche);box-shadow:0 0 1.1rem .15rem var(--tox)}
+.marca-mapa.tox.n2 span{min-width:3.1rem;height:3.1rem;border-radius:1.6rem}
+.marca-mapa.tox.n3 span{min-width:3.6rem;height:3.6rem;border-radius:1.8rem;font-size:1.1rem}
+.marca-mapa.tox span{animation:latir var(--ritmo) ease-in-out infinite}
+@keyframes latir{0%,45%,100%{scale:1}15%{scale:1.14}30%{scale:1.02}}
+.n2:not(.tox){--c:var(--rojo);--t:var(--blanco)}
 .viejo{--c:#dfe5ef;--t:#3a4661}
 .sin{--c:var(--blanco);--t:var(--tinta)}
 .marca-mapa.sin span{min-width:1.1rem;width:1.1rem;height:1.1rem;padding:0;border-color:#5d6b88}
 .marca-mapa.sin b{top:1.6rem}
-.marca-mapa.vivo-ya::before{content:"";width:2.7rem;height:2.7rem;border-radius:50%;background:var(--c);animation:onda 2s ease-out infinite}
+.marca-mapa:is(.vivo-ya,.tox,.foto)::before{content:"";width:2.7rem;height:2.7rem;border-radius:50%;background:var(--c);animation:onda var(--ritmo,2s) ease-out infinite}
+.marca-mapa.foto{--ritmo:3s}
+.marca-mapa.foto:is(.investigacion,.reporte){--ritmo:1.4s}
+.marca-mapa.foto::before{width:3.4rem;height:3.4rem}
+.marca-mapa.monitoreo:not(:has(img))::before{width:2rem;height:2rem}
 @keyframes onda{from{transform:scale(1);opacity:.55}to{transform:scale(2.3);opacity:0}}
 .marca-mapa.foto span{width:3.6rem;height:3.6rem;padding:0;border-radius:50%;border:4px solid var(--c);overflow:hidden}
 .marca-mapa.foto b{top:3rem}
@@ -149,6 +188,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .marca-mina i{width:1rem;height:1rem;background:var(--noche);border:2px solid var(--blanco);transform:rotate(45deg)}
 .marca-mina b{top:1.5rem}
 .leyenda{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;padding:.8rem 1.1rem;border-top:1px solid var(--linea)}
+.leyenda strong{flex-basis:100%}
 .leyenda i{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;background:var(--c);margin-right:.4rem;vertical-align:-.08em;box-shadow:inset 0 0 0 1px #0a1f4d40}
 .vistas{list-style:none;padding:0;display:flex;gap:.75rem;margin-block:1.1rem;font-size:.92rem}
 .vistas li{flex:1;max-width:11rem}
@@ -180,11 +220,15 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .muestras{display:grid;gap:.75rem;margin-top:1.25rem}
 .muestras>div{background:var(--nieve);border-radius:14px;padding:1.1rem 1.25rem}
 .muestras h4{margin-bottom:.6rem}
-.mediciones{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.8rem}
-.mediciones dt,.mediciones dd:last-child{color:var(--gris)}
-.mediciones dd:last-child{font-size:.9rem;line-height:1.4}
-.mediciones dd:nth-of-type(1){font-size:1.3rem;font-weight:600;line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.mediciones .alto dd:nth-of-type(1){color:var(--rojo)}
+.mediciones{display:grid;margin:0 -.6rem .6rem}
+.mediciones button{display:grid;grid-template-columns:5.6rem 1fr auto;gap:.5rem;align-items:baseline;font:inherit;font-size:.95rem;text-align:left;color:inherit;background:none;border:0;border-radius:8px;min-height:2.1rem;padding:.25rem .6rem;cursor:pointer}
+.mediciones button:hover{background:var(--hielo)}
+.mediciones button[aria-pressed=true]{background:var(--noche);color:var(--blanco)}
+.mediciones button[aria-pressed=true] span:last-child{color:var(--tox)}
+.mediciones span:last-child{font-size:.85rem}
+.mediciones i{font-style:normal}
+.mediciones b{white-space:nowrap}
+.mediciones .alto:not([aria-pressed=true]) :is(b,span:last-child){color:var(--rojo);font-weight:600}
 .fuentes ul{padding-left:1.2rem;margin-block:1rem;max-width:75ch}
 .fuentes li{margin-bottom:.6rem}
 .fuentes li::marker{color:var(--azul)}
@@ -296,8 +340,14 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .vista{grid-template-columns:1fr 25rem}
   .lienzo{height:auto;min-height:36rem}
   .vista .paneles{max-height:42rem;overflow-y:auto}
-  .tablero .estaciones{flex-wrap:wrap;overflow:visible}
+  .tablero .estaciones{flex-wrap:wrap;overflow:visible;padding-inline:0}
+  .tablero .estaciones button{padding-inline:.85rem}
   .tiempo{grid-template-columns:auto 1fr auto}
   .pista,.eje{grid-column:2}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.halo,.capas i,.marca-mapa span,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}
+@media (max-width:40rem){.mediciones i{display:none}}
+@media (max-width:61.99rem){
+  .capas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:.4rem}
+  .capas button{flex:none}
+}

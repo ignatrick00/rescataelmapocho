@@ -1,5 +1,5 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
-import { PUNTOS_DGA, fechaISO } from './lib/rio.js';
+import { PUNTOS_DGA, TOXICOS, fechaISO } from './lib/rio.js';
 import { cp, readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
 const REPO_API = 'ignatrick00/rescataelmapocho';
@@ -68,6 +68,7 @@ ${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<
 const aGeo = ([x, y]) => [+(mapa.norte - (y / mapa.alto) * (mapa.norte - mapa.sur)).toFixed(5), +(mapa.oeste + (x / mapa.ancho) * (mapa.este - mapa.oeste)).toFixed(5)];
 const puntos = (d) => d.slice(1).split('L').map((p) => aGeo(p.split(' ').map(Number)));
 const geo = {
+  toxicos: TOXICOS,
   mina: [-33.148, -70.283],
   rio: mapa.mapocho.map(aGeo),
   corte,
@@ -80,6 +81,7 @@ const cuando = (f) => `<time datetime="${fechaISO(f)}">${esc(f)}</time>`;
 
 const valores = {
   GEO: JSON.stringify(geo).replace(/</g, '\\u003c'),
+  TOXICOS: Object.entries(TOXICOS).map(([k, t]) => `<button type="button" data-capa="${k}" aria-pressed="false"><i></i>${t.nombre} <b></b></button>`).join(''),
   LUGARES: vida.lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
   FICHAS: vida.lugares.map((l) => `<article class="panel"><p class="estado ${l.tipo}">${TIPOS[l.tipo]}</p><h3>${esc(l.nombre)}</h3><p class="chico">${esc(l.lugar)}</p><p>${esc(l.texto)}</p>${l.fotos.length ? `<ul class="vistas">${l.fotos.map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="">${esc(e.nombre)}</li>`).join('')}</ul>` : ''}<p class="chico">${cuando(l.fecha)}. ${l.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></article>`).join(''),
   NOVEDAD: cuando(vida.reportes.map((x) => x.fecha).sort((a, z) => (fechaISO(a) < fechaISO(z) ? 1 : -1))[0]),
@@ -87,7 +89,7 @@ const valores = {
   REPO_API,
   INSTRUCCION: esc((await readFile('contenido/instruccion-ia.txt', 'utf8')).trim()),
   MAPA: svg,
-  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.medido ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
+  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}</button></li>`).join(''),
   PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
     e.medido
       ? `<div class="muestras">${e.siss ? `<div data-siss="${esc(JSON.stringify(siss))}"></div>` : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`

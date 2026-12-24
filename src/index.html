@@ -56,13 +56,10 @@
       </div>
       <div class="tablero" id="tablero-rio">
         <div class="mandos">
-          <div class="capas" role="group" aria-label="Qué mostrar en el mapa">
-            <button type="button" data-capa="cobre" aria-pressed="true">Cobre</button>
-            <button type="button" data-capa="manganeso" aria-pressed="false">Manganeso</button>
-            <button type="button" data-capa="ph" aria-pressed="false">pH en vivo</button>
-          </div>
+          <h3 id="elige">Elige el tóxico</h3>
           <button type="button" class="recorrer" hidden>Recorrer el río</button>
         </div>
+        <div class="capas" role="group" aria-labelledby="elige">{{TOXICOS}}<button type="button" data-capa="ph" aria-pressed="false"><i></i>pH en vivo <b></b></button></div>
         <ol class="estaciones">{{ESTACIONES}}</ol>
         <div class="vista">
           <figure class="mapa"><div class="lienzo">{{MAPA}}</div><figcaption class="leyenda chico"></figcaption></figure>
@@ -105,7 +102,7 @@
           <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
           <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
         </ul>
-        <p>El límite de 0,2 mg/L de cobre y de manganeso es el de agua para riego (NCh 1333). El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea de la DGA, la SISS o la empresa. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
+        <p>Los máximos son los de agua para riego de la <a href="https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf">norma NCh 1333</a> y se comparan con el metal total. Los límites para agua potable son otros, y en metales como el plomo son mucho más estrictos. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea de la DGA, la SISS o la empresa. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
         <p><a class="enlace" href="/api/rio">Descargar los datos que se actualizan solos (JSON)</a></p>
       </div>
     </div>

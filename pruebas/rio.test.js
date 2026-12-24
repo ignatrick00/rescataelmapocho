@@ -41,3 +41,14 @@ test('entiende las fechas escritas a mano', () => {
   assert.equal(fechaISO('1 de enero a las 19:00', hoy), '2027-01-01 19:00');
   assert.throws(() => fechaISO('ayer'));
 });
+
+test('lee todos los tóxicos y deja fuera los que no se midieron', () => {
+  const m = leerDGA({ informes: [{
+    numero: '9', archivo: 'api/informes/9.pdf',
+    estaciones: [{ nombre: 'Río Mapocho en Los Almendros', fecha: '17-12-2026', hora: '9:05' }],
+    parametros: [['Cu', '1,380'], ['As', '0,005'], ['Cd', '< 0,007'], ['Pb', '*']].map(([clave, v]) => ({ clave, unidad: 'mg/L', valores: [v] })),
+  }] })['los-almendros'];
+  assert.equal(m.arsenico.valor, 0.005);
+  assert.deepEqual(m.cadmio, { valor: 0.007, bajo: true });
+  assert.equal('plomo' in m, false);
+});
