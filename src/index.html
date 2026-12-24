@@ -109,7 +109,7 @@
   <section class="frutas" id="frutas">
     <div class="ancho">
       <h2>¿De dónde vienen tus frutas y verduras?</h2>
-      <p class="intro">Busca una y mira de qué región llegó a los mercados mayoristas, que abastecen a ferias y negocios.</p>
+      <p class="intro">Elige una y mira en el mapa de qué zona llegó a los mercados mayoristas, que abastecen a ferias y negocios.</p>
       <div class="lechugas">
         <h3>Cuidado con las lechugas</h3>
         <p>El 24 de diciembre el Ministerio de Salud pidió no vender las lechugas regadas por surcos con agua del Mapocho. Una de 12 muestras tomadas el 11 de diciembre tuvo más cobre de lo esperado, y no hay certeza de que sea por el riego. Es una medida preventiva, solo para esas lechugas. <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a></p>
@@ -119,15 +119,23 @@
           <li><b>En tu casa</b>Lávalas bien con agua de la llave, nunca con agua del río o de un canal.</li>
         </ul>
       </div>
-      <div class="buscar">
-        <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
-        <label>Mercados de<select id="mercado"></select></label>
+      <div class="mapa-frutas" id="mapa-frutas">
+        <div class="elegir">
+          <div class="buscar">
+            <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
+            <label>Mercados de<select id="mercado"></select></label>
+          </div>
+          <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
+          <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
+          <ul class="canasta" id="canasta"></ul>
+        </div>
+        <div class="origen">
+          <div class="lienzo" id="lienzo-frutas"></div>
+          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
+          <p class="leyenda chico"><span><i class="rm"></i>Viene de la Región Metropolitana</span><span><i class="chile"></i>Viene de otra región</span><span><i class="rio"></i>Río Mapocho</span></p>
+        </div>
       </div>
-      <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
-      <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
-      <ul class="canasta" id="canasta"></ul>
-      <button type="button" class="ver-todas" id="ver-todas" hidden></button>
-      <p class="chico frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>.</p>
+      <p class="chico frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
     </div>
   </section>
 

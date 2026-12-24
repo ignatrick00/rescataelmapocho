@@ -11,7 +11,8 @@
     "siss": "node herramientas/siss.mjs",
     "registros": "node herramientas/registros.mjs",
     "trazados": "node herramientas/trazados.mjs",
-    "frutas": "node herramientas/frutas.mjs"
+    "frutas": "node herramientas/frutas.mjs",
+    "zonas": "node herramientas/zonas.mjs"
   },
   "engines": {
     "node": ">=20"

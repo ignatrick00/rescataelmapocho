@@ -182,7 +182,7 @@ function corriente(mapa, caja, aguas, masAgua) {
   const Pausa = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() {
     const barra = L.DomUtil.create('div', 'leaflet-bar'), b = L.DomUtil.create('button', 'pausa', barra);
     b.type = 'button';
-    const pintar = () => { b.textContent = corre ? '❚❚' : '►'; b.title = corre ? 'Pausar el agua' : 'Mover el agua'; b.setAttribute('aria-label', b.title); };
+    const pintar = () => { b.textContent = corre ? '❚❚' : '►'; b.title = corre ? 'Pausar el movimiento' : 'Reanudar el movimiento'; b.setAttribute('aria-label', b.title); };
     L.DomEvent.disableClickPropagation(barra);
     b.addEventListener('click', () => { corre = !corre; pintar(); try { localStorage.setItem('pausa', corre ? 'no' : 'si'); } catch { /* sin almacenamiento */ } });
     pintar();
@@ -1089,28 +1089,95 @@ document.addEventListener('keydown', (e) => {
 const DIBUJO = { Cereza: '🍒', Palta: '🥑', Lechuga: '🥬', Tomate: '🍅', Limón: '🍋', Nectarín: '🍑', Cebolla: '🧅', Pimiento: '🫑', Manzana: '🍎', Naranja: '🍊', Frutilla: '🍓', Repollo: '🥬', Papa: '🥔', Plátano: '🍌', Sandía: '🍉', Piña: '🍍', Durazno: '🍑', Brócoli: '🥦', Choclo: '🌽', Arándano: '🫐', Ajo: '🧄', Coliflor: '🥦', Mango: '🥭', Zanahoria: '🥕', Ají: '🌶️', Damasco: '🍑', Mandarina: '🍊', Melón: '🍈', Uva: '🍇', Pepino: '🥒', Pera: '🍐', Berenjena: '🍆', Kiwi: '🥝', Pomelo: '🍊', Coco: '🥥', Camote: '🍠', Zapallo: '🎃', Arveja: '🫛' };
 const ORIGENES = {
   todas: ['Todas', () => true],
-  rm: ['Con origen en la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
-  otras: ['Solo de otras regiones o países', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
+  rm: ['De la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
+  otras: ['Solo de otros lugares', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
 };
+const PLAZAS = { Santiago: [-33.45, -70.66], Arica: [-18.48, -70.31], 'La Serena': [-29.91, -71.25], Ovalle: [-30.6, -71.2], 'La Calera': [-32.79, -71.2], Talca: [-35.43, -71.65], Chillán: [-36.61, -72.1], Concepción: [-36.82, -73.04], Temuco: [-38.74, -72.6], 'Puerto Montt': [-41.47, -72.94] };
+// Países que se alcanzan a dibujar. De los demás se dice solo el nombre.
+const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], Brasil: [-15, -50], Colombia: [4, -74], Argentina: [-34.6, -66] };
 {
   const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), mas = $('#ver-todas');
-  const POCAS = 12;
-  let datos, filtro = 'todas', abierta = false;
-  const ficha = (p, x) => {
-    const li = crear('li'), cab = crear('h3'), dibujo = crear('span', DIBUJO[p] ?? '🌿');
-    dibujo.setAttribute('aria-hidden', 'true');
-    cab.append(dibujo, p);
+  const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), caja = $('#lienzo-frutas'), cartel = $('#ficha-fruta');
+  let datos, zonas, filtro = 'todas', elegida = 'Lechuga', mapa, capas, rutas = [], mover;
+  const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
+  // El centro del pedazo más grande de cada zona.
+  const centro = (zona) => {
+    const a = zona[0]; let s = 0, y = 0, x = 0;
+    for (let i = 0; i < a.length; i++) {
+      const [p, q] = [a[i], a[(i + 1) % a.length]], c = p[1] * q[0] - q[1] * p[0];
+      s += c; y += (p[0] + q[0]) * c; x += (p[1] + q[1]) * c;
+    }
+    return [y / (3 * s), x / (3 * s)];
+  };
+  // Una curva suave desde el origen hasta el mercado.
+  const camino = (a, b) => {
+    const m = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .22, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .22];
+    return Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [0, 1].map((n) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * m[n] + t * t * b[n]); });
+  };
+  const crearMapa = () => {
+    if (!window.L || mapa) return;
+    caja.replaceChildren();
+    mapa = L.map(caja, { minZoom: 3, maxZoom: 11, zoomSnap: .25, scrollWheelZoom: false, zoomControl: false }).setView(PLAZAS.Santiago, 7);
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+    mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
+    mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
+    caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
+    L.polyline(trazado, { className: 'rio-frutas', weight: 3, interactive: false }).addTo(mapa);
+    capas = L.layerGroup().addTo(mapa);
+    mapa.on('zoomend', () => caja.classList.toggle('muy-lejos', mapa.getZoom() < 5.5));
+    mover = corriente(mapa, caja, [], () => rutas);
+    mapa.on('resize', () => dibujar());
+    new IntersectionObserver(([e]) => caja.classList.toggle('visible', e.isIntersecting)).observe(caja);
+  };
+  const dibujar = () => {
+    const x = datos?.mercados[mercado.value]?.[elegida];
+    if (!mapa || !zonas) return;
+    capas.clearLayers();
+    rutas = [];
+    const plaza = PLAZAS[mercado.value], cabe = L.latLngBounds([plaza]), lejos = [];
+    for (const o of x?.de ?? []) {
+      if (o.tipo === 'importado') { if (PAISES[o.region]) lejos.push([o.region, PAISES[o.region]]); continue; }
+      for (const { nombre, zona, tipo } of lugares(o)) {
+        if (!zona) continue;
+        const forma = L.polygon(zona, { className: `zona ${tipo}`, weight: 2 }).bindTooltip(nombre, { sticky: true }).addTo(capas);
+        cabe.extend(L.latLngBounds(zona[0]));
+        const c = centro(zona);
+        // Si el mercado está dentro de la misma zona, no hay camino que dibujar.
+        if (!forma.getBounds().contains(plaza)) rutas.push({ trazo: camino(c, plaza), tipo });
+      }
+    }
+    // Lo importado llega desde su país. Solo se aleja el mapa si no hay nada chileno que mostrar.
+    for (const [pais, c] of lejos) {
+      rutas.push({ trazo: camino(c, plaza), tipo: 'importado' });
+      L.marker(c, { icon: L.divIcon({ html: `<b>${pais}</b>`, className: 'plaza pais', iconSize: null }), interactive: false, keyboard: false }).addTo(capas);
+      if (lejos.length === x.de.length) cabe.extend(c);
+    }
+    for (const r of rutas) {
+      L.polyline(r.trazo, { className: `ruta ${r.tipo}`, weight: 6, interactive: false }).addTo(capas);
+      Object.assign(r, { ancho: 1.6, grosor: 1, cada: 7 });
+    }
+    for (const [m, en] of Object.entries(PLAZAS)) {
+      L.marker(en, { title: `Mercados de ${m}`, zIndexOffset: m === mercado.value ? 1000 : 0, icon: L.divIcon({ html: `<i></i><b>${m}</b>`, className: `plaza${m === mercado.value ? ' elegida' : ''}`, iconSize: null }) })
+        .on('click', () => { mercado.value = m; pintar(); }).addTo(capas);
+    }
+    if (cabe.getNorth() - cabe.getSouth() < 2) cabe.extend([plaza[0] + 1, plaza[1]]).extend([plaza[0] - 1, plaza[1]]);
+    const ancho = matchMedia('(min-width:62rem)').matches;
+    mapa.fitBounds(cabe, { paddingTopLeft: [ancho ? 270 : 24, 30], paddingBottomRight: [40, 30], animate: false });
+    mover();
+  };
+  const ficha = () => {
+    const x = datos.mercados[mercado.value][elegida];
+    cartel.hidden = false;
+    const titulo = crear('h3', `${DIBUJO[elegida] ?? '🌿'} ${elegida}`);
+    if (!x) { cartel.replaceChildren(titulo, crear('p', `No llegó en el último mes a los mercados de ${mercado.value}.`)); return; }
     const ul = crear('ul');
     ul.append(...x.de.map((o) => {
-      const fila = crear('li', o.region, o.tipo);
-      const nota = o.tipo === 'importado' ? 'Importado' : o.detalle.join(' y ');
-      if (nota) fila.append(' ', crear('small', nota));
-      return fila;
+      const li = crear('li', o.region, o.tipo), nota = o.tipo === 'importado' ? 'Importado' : o.detalle.join(' y ');
+      if (nota) li.append(' ', crear('small', nota));
+      return li;
     }));
-    li.append(cab, ul);
-    if (x.fecha !== datos.hasta) li.append(crear('p', `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
-    return li;
+    cartel.replaceChildren(titulo, ul, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
   };
   const pintar = () => {
     if (!datos) return;
@@ -1124,11 +1191,20 @@ const ORIGENES = {
       return b;
     }));
     const lista = calzan.filter(([, x]) => ORIGENES[filtro][1](x));
-    const visibles = q || abierta ? lista : lista.slice(0, POCAS);
-    canasta.replaceChildren(...visibles.map(([p, x]) => ficha(p, x)));
-    mas.hidden = q !== '' || lista.length <= POCAS;
-    mas.textContent = abierta ? 'Ver menos' : `Ver las ${lista.length}`;
-    let texto = `Origen informado el ${fecha(datos.hasta)} o el último día en que llegó cada producto.`;
+    // Al buscar, el mapa muestra la primera que calza.
+    if (q && lista.length && !lista.some(([p]) => p === elegida)) elegida = lista[0][0];
+    const corre = canasta.scrollTop;
+    canasta.replaceChildren(...lista.map(([p, x]) => {
+      const li = crear('li'), b = crear('button'), dibujo = crear('span', DIBUJO[p] ?? '🌿');
+      dibujo.setAttribute('aria-hidden', 'true');
+      b.type = 'button'; b.dataset.fruta = p;
+      b.setAttribute('aria-pressed', p === elegida);
+      b.append(dibujo, crear('b', p), crear('small', x.de.map((o) => o.region.replace('Región ', '')).join(', ')));
+      li.append(b);
+      return li;
+    }));
+    canasta.scrollTop = corre;
+    let texto = '';
     if (!lista.length) {
       const donde = Object.keys(datos.mercados).filter((m) => Object.keys(datos.mercados[m]).some((p) => sinTilde(p).includes(q)));
       texto = calzan.length ? 'Ninguna calza con ese origen. Prueba con "Todas".'
@@ -1136,9 +1212,12 @@ const ORIGENES = {
           : 'ODEPA no informa ese producto en el último mes. Revisa cómo está escrito o prueba con otro.';
     }
     $('#frutas-cuenta').textContent = texto;
+    ficha();
+    dibujar();
   };
   const cargar = async () => {
-    datos = await pedir('/api/frutas').catch(() => pedir('/frutas.json')).catch(() => null);
+    crearMapa();
+    [datos, zonas] = await Promise.all([pedir('/api/frutas').catch(() => pedir('/frutas.json')).catch(() => null), pedir('/zonas.json').catch(() => ({}))]);
     if (!datos) { $('#frutas-cuenta').textContent = 'No se pudieron cargar los datos. Recarga la página para intentar de nuevo.'; return; }
     mercado.replaceChildren(...Object.keys(datos.mercados).map((m) => crear('option', m)));
     $('#frutas-fuente').replaceChildren(enlace(`boletín de ODEPA del ${fecha(datos.hasta)}`, datos.boletin), ', Ministerio de Agricultura');
@@ -1149,12 +1228,16 @@ const ORIGENES = {
   filtros.addEventListener('click', (e) => {
     const k = e.target.closest('button')?.dataset.origen;
     if (!k) return;
-    filtro = k; pintar();
+    filtro = k; canasta.scrollTop = 0; pintar();
     filtros.querySelector(`[data-origen=${k}]`).focus();
   });
-  mas.addEventListener('click', () => {
-    abierta = !abierta; pintar();
-    if (!abierta) $('#frutas .buscar').scrollIntoView({ block: 'center' });
+  canasta.addEventListener('click', (e) => {
+    const p = e.target.closest('button')?.dataset.fruta;
+    if (!p) return;
+    elegida = p; pintar();
+    canasta.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+    // En el celular el mapa queda más abajo que la lista.
+    if (!matchMedia('(min-width:62rem)').matches) cartel.parentElement.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
   });
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); cargar(); } }, { rootMargin: '900px' }).observe($('#frutas'));
 }
