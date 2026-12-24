@@ -317,6 +317,22 @@ function marcaRio(e) {
   const clase = m.fecha < DERRAME ? 'viejo' : `${pasa(m, capa) ? `tox ${nivel(v)}` : 'n0'}${reciente(m) ? '' : ' antigua'}`;
   return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×<small>${fecha(m.fecha, false)}</small></span><b>${e.nombre}</b>`, clase };
 }
+// La ficha sobre el mapa se puede achicar, para ver el río completo. Se recuerda en la próxima visita.
+{
+  const b = $('#achicar'), vistaRio = b.parentElement;
+  let chica = false;
+  try { chica = localStorage.getItem('ficha') === 'chica'; } catch { /* sin almacenamiento */ }
+  const pintar = () => {
+    vistaRio.classList.toggle('chica', chica);
+    $('#resumen').scrollTop = 0;
+    b.setAttribute('aria-expanded', !chica);
+    b.title = chica ? 'Agrandar el resumen' : 'Achicar el resumen';
+    b.setAttribute('aria-label', b.title);
+  };
+  b.addEventListener('click', () => { chica = !chica; pintar(); try { localStorage.setItem('ficha', chica ? 'chica' : 'grande'); } catch { /* sin almacenamiento */ } });
+  b.hidden = false;
+  pintar();
+}
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
   icono: iconoRio,
   encuadre: () => (angosto() && !hastaElMar

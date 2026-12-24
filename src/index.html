@@ -70,7 +70,8 @@
         <ol class="estaciones">{{ESTACIONES}}</ol>
         <div class="vista">
           <figure class="mapa"><div class="lienzo">{{MAPA}}</div><figcaption class="leyenda chico"></figcaption></figure>
-          <div class="paneles">{{PANELES}}</div>
+          <div class="paneles" id="resumen">{{PANELES}}</div>
+          <button type="button" class="achicar" id="achicar" aria-controls="resumen" hidden></button>
         </div>
         <div class="comparar" id="comparar" hidden>
           <h3>Compara por fecha</h3>
