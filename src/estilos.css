@@ -107,6 +107,26 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .ver-capas button{font:inherit;font-weight:500;color:var(--blanco);background:none;border:1px solid #ffffff73;border-radius:12px;min-height:2.75rem;padding:.35rem 1.1rem;cursor:pointer}
 .ver-capas button:hover{background:#ffffff1f}
 .ver-capas button[aria-pressed=true]{background:var(--blanco);border-color:var(--blanco);color:var(--azul)}
+#limite{font:inherit;font-weight:500;color:var(--blanco);background:var(--azul);border:1px solid #ffffff73;border-radius:12px;min-height:2.75rem;padding:.35rem .8rem;cursor:pointer}
+#limite:hover{background:#1a4bb3}
+#limite option,#limite optgroup{color:var(--tinta);background:var(--blanco)}
+.limite{stroke:#3d5a99;stroke-opacity:.55;fill:var(--azul);fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
+.limite:hover{fill-opacity:.12}
+.limite:focus{outline:none}
+.velo{fill:var(--blanco);fill-opacity:.6}
+.limite-elegido{stroke:var(--azul)}
+.nombre-comuna{font:inherit;font-size:.9rem;font-weight:600;color:var(--azul);border:0;border-radius:8px;padding:.15rem .55rem}
+.ficha-comuna{position:relative;padding:1rem 1.15rem;font-size:.98rem;line-height:1.45}
+.ficha-comuna h4{font-family:var(--titulo);font-weight:500;font-size:1.6rem;line-height:1.15;color:var(--azul);margin:0 2.6rem .3rem 0}
+.ficha-comuna .titulo{font-weight:600;margin-top:.7rem}
+.ficha-comuna ul{list-style:none;padding:0;margin:0}
+.ficha-comuna li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .75rem}
+.ficha-comuna li button{font:inherit;color:var(--azul);background:none;border:0;padding:.25rem 0;min-height:2.2rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.ficha-comuna li span{font-variant-numeric:tabular-nums;color:var(--gris)}
+.ficha-comuna details{margin-top:.6rem}
+.ficha-comuna summary{cursor:pointer;font-weight:600}
+.ficha-comuna .quitar{position:absolute;right:.6rem;top:.6rem;width:2.5rem;height:2.5rem;border:0;border-radius:50%;background:var(--hielo);color:var(--azul);font-size:1.4rem;line-height:1;cursor:pointer}
+.ficha-comuna .quitar:hover{background:var(--azul);color:var(--blanco)}
 .canal{cursor:pointer}
 .canal.sin-medir{opacity:.6}
 .rotulo{width:0;height:0}
@@ -551,6 +571,7 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   #tablero-rio .paneles{position:absolute;left:1rem;top:1rem;width:20rem;max-height:29rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
   #tablero-rio .panel{padding:1.4rem}
   #tablero-rio .panel h3{padding-right:2.6rem}
+  .ficha-comuna{position:absolute;right:4rem;top:1rem;width:17rem;max-height:26rem;overflow-y:auto;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
   .achicar:not([hidden]){display:grid;place-items:center;position:absolute;left:17.4rem;top:1.9rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--hielo);color:var(--azul);cursor:pointer}
   .achicar:hover{background:var(--azul);color:var(--blanco)}
   .achicar::before{content:"";width:.6rem;height:.6rem;border:solid;border-width:2.5px 0 0 2.5px;transform:translateY(.15rem) rotate(45deg)}

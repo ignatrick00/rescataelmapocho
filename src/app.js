@@ -348,6 +348,7 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
     rotulo(geo.maipo.at(-1), 'Desemboca en el mar', 'mar');
     rotulo(geo.maipo[Math.round(geo.maipo.length * .5)], 'Río Maipo, sin mediciones aquí', 'maipo');
     crearCapas(mapa);
+    crearComunas(mapa);
     // Muy de lejos no caben los animales ni todos los números.
     const alejar = () => mapa.getContainer().classList.toggle('de-lejos', mapa.getZoom() < 9);
     mapa.on('zoomend', alejar);
@@ -361,6 +362,7 @@ let hastaElMar = false;
 function angosto() { return innerWidth < 992; }
 $('#hasta-mar').addEventListener('click', (e) => {
   hastaElMar = !hastaElMar;
+  elegirComuna('', false);
   mapaL.closePopup();
   e.currentTarget.textContent = hastaElMar ? 'Ver solo el Mapocho' : 'Ver hasta el mar';
   mapaRio.verTodo();
@@ -379,6 +381,69 @@ function crearCapas(mapa) {
   }));
   pedir('/canales.json').then((r) => { red = r; pintarRed(); mapaRio.moverAgua(); }).catch(() => { $('#ver-capas [data-ver=canales]').hidden = true; });
 }
+// Las comunas de la región. Al elegir una, en la lista o en el mapa, se marca su límite y el resto se aclara.
+let comunas = [], limites, marcada = '';
+function crearComunas(mapa) {
+  mapa.createPane('comunas').style.zIndex = 340;
+  limites = L.layerGroup().addTo(mapa);
+  pedir('/comunas.json').then((r) => {
+    comunas = r;
+    for (const c of comunas) {
+      c.forma = L.polygon(c.borde, { pane: 'comunas', className: 'limite', weight: 1.2, smoothFactor: .6 }).addTo(mapa)
+        .bindTooltip(c.nombre, { sticky: true, className: 'nombre-comuna' })
+        .on('click', () => elegirComuna(marcada === c.nombre ? '' : c.nombre));
+    }
+    if (marcada) elegirComuna(marcada);
+  }).catch(() => { $('#limite').hidden = true; });
+}
+function elegirComuna(nombre, mover = true) {
+  const habia = marcada;
+  marcada = nombre;
+  $('#limite').value = nombre;
+  if (!limites) return;
+  limites.clearLayers();
+  const c = comunas.find((x) => x.nombre === nombre);
+  pintarComuna();
+  if (c) {
+    const fuera = [[-36, -74], [-36, -67], [-31, -67], [-31, -74]];
+    L.polygon([fuera, ...c.borde], { pane: 'comunas', className: 'velo', stroke: false, interactive: false, smoothFactor: .6 }).addTo(limites);
+    L.polygon(c.borde, { pane: 'comunas', className: 'limite-elegido', weight: 3.5, fill: false, interactive: false, smoothFactor: .6 }).addTo(limites);
+    // En pantallas grandes, la comuna queda en el espacio libre entre la ficha del punto y la de la comuna.
+    const orilla = angosto() ? { padding: [24, 24] } : { paddingTopLeft: [350, 40], paddingBottomRight: [330, 40] };
+    // La ficha del punto acompaña a la comuna: muestra su primer punto, si no estaba ya en uno de ella.
+    const elegido = [...document.querySelectorAll('#tablero-rio .estaciones button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    if (mover && c.puntos.length && !c.puntos.includes(elegido)) { mapaRio.parar(); mapaRio.elegir(c.puntos[0], false); }
+    if (mover) mapaL.fitBounds(c.forma.getBounds(), { ...orilla, maxZoom: 13, animate: !quieto });
+  } else if (habia && mover) mapaRio.verTodo();
+}
+function pintarComuna() {
+  const c = comunas.find((x) => x.nombre === marcada), ficha = $('#ficha-comuna');
+  ficha.hidden = !c;
+  if (!c) return;
+  const quitar = crear('button', '×', 'quitar');
+  quitar.type = 'button'; quitar.title = 'Ver todas las comunas'; quitar.setAttribute('aria-label', quitar.title);
+  quitar.addEventListener('click', () => { elegirComuna(''); $('#limite').focus({ preventScroll: true }); });
+  const rio = { dentro: 'El Mapocho pasa por esta comuna.', limite: 'El Mapocho pasa por el límite de esta comuna.' }[c.rio] ?? 'El Mapocho no pasa por esta comuna.';
+  ficha.replaceChildren(quitar, crear('h4', c.nombre), crear('p', rio));
+  if (c.puntos.length) {
+    const lista = crear('ul');
+    lista.append(...c.puntos.map((i) => {
+      const e = geo.estaciones[i], li = crear('li'), b = crear('button', e.nombre), m = capa === 'ph' ? null : vista(e, capa);
+      b.type = 'button';
+      b.addEventListener('click', () => { mapaRio.parar(); mapaRio.elegir(i, false); });
+      const dato = capa === 'ph' ? '' : !m ? 'sin medir' : m.fecha < DERRAME ? 'sin medir desde el derrame' : `${pasa(m, capa) ? `${cifra(veces(m, capa))}×` : 'bajo el máximo'}, ${fecha(m.fecha, false)}`;
+      li.append(b, crear('span', dato));
+      return li;
+    }));
+    ficha.append(crear('p', capa === 'ph' ? 'Puntos en el río' : `${geo.toxicos[capa].nombre} en el río`, 'titulo'), lista);
+  } else if (c.rio) ficha.append(crear('p', 'No tenemos puntos de medición del río en esta comuna.'));
+  if (c.canales.length) {
+    const n = c.canales.length, d = crear('details');
+    d.append(crear('summary', n === 1 ? 'Un canal de riego con agua del Mapocho' : `${n} canales de riego con agua del Mapocho`), crear('p', `${c.canales.join(', ')}.`));
+    ficha.append(d);
+  }
+}
+$('#limite').addEventListener('change', (e) => elegirComuna(e.target.value));
 const fotoDe = (l) => l.grupos.todos.foto ?? Object.values(l.grupos).find((g) => g.foto)?.foto;
 function globoVida(l, i) {
   const { tipo } = l.grupos.todos, foto = fotoDe(l);
@@ -447,6 +512,7 @@ function pintarTodo() {
   pintarFichas();
   pintarCanales();
   pintarRed();
+  pintarComuna();
   mapaRio.pintar();
 }
 // Días con muestras de un metal desde el derrame, en el río o en los canales.

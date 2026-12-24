@@ -55,6 +55,7 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 | `contenido/trazados.json` | El Maipo hasta el mar (OpenStreetMap) y los canales de riego (CNR). Lo genera `npm run trazados` |
 | `contenido/frutas.json` | De qué región llegan las frutas y verduras a los mercados mayoristas. Es la copia de respaldo: `/api/frutas` le suma solo los boletines nuevos de [ODEPA](https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas). Se rehace con `npm run frutas` |
+| `contenido/comunas.json` | Límites oficiales de las 52 comunas de la Región Metropolitana para el mapa del río (DPA 2023). Lo genera `npm run comunas` |
 | `contenido/zonas.json` | Límites oficiales de regiones, provincias y comunas para el mapa de frutas (DPA 2023). Lo genera `npm run zonas` |
 
 Para verla en tu computador, con Node 20 o superior:

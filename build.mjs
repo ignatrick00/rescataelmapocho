@@ -1,4 +1,5 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
+import { cruzar } from './lib/comunas.js';
 import { PUNTOS_DGA, TOXICOS, fechaISO } from './lib/rio.js';
 import { cp, readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
@@ -10,7 +11,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos, trazados, frutas, zonas] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos', 'trazados', 'frutas', 'zonas'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos, trazados, frutas, zonas, limites] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos', 'trazados', 'frutas', 'zonas', 'comunas'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -186,6 +187,9 @@ const EN_CNR = {
 for (const n of Object.values(EN_CNR).flat()) if (!trazados.canales.some((c) => c.nombre === n)) throw new Error(`trazados.json: falta el canal ${n}`);
 const nombreCanal = (n) => n.replace(/^d /, 'derivado ').replace(/^sd /, 'subderivado ').replace(/^tuc /, 'tramo común ').replace(/(^|\s)(?!(?:de|del|y|la|las|los|el)\s)(\S)/g, (_, a, b) => a + b.toUpperCase()).replace(/^./, (c) => c.toUpperCase());
 const red = trazados.canales.map((c) => ({ nombre: nombreCanal(c.nombre), mide: Object.keys(EN_CNR).find((k) => EN_CNR[k].includes(c.nombre)), trazo: c.trazo }));
+const comunas = cruzar(limites, { rio: geo.rio, estaciones: geo.estaciones, canales: red });
+const opciones = (rio) => comunas.filter((c) => Boolean(c.rio) === rio).map((c) => `<option>${c.nombre}</option>`).join('');
+valores.LIMITES = `<optgroup label="Por donde pasa el Mapocho">${opciones(true)}</optgroup><optgroup label="Otras de la región">${opciones(false)}</optgroup>`;
 const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (!(k in valores)) throw new Error(`Falta el valor ${k}`);
   return valores[k];
@@ -199,6 +203,7 @@ await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 await writeFile('public/canales.json', JSON.stringify(red));
 await writeFile('public/frutas.json', JSON.stringify(frutas));
+await writeFile('public/comunas.json', JSON.stringify(comunas));
 await writeFile('public/zonas.json', JSON.stringify(zonas));
 for (const f of ['estilos.css', 'icono.svg', 'icono-180.png', 'favicon.ico', 'logo.svg', 'logo-completo.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 // Los mismos datos, para abrir en una planilla.

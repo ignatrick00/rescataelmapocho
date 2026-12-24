@@ -62,6 +62,7 @@
         <div class="mandos">
           <h3 id="elige">Elige el tóxico</h3>
           <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué mostrar en el mapa" hidden>
+            <select id="limite" aria-label="Marcar una comuna en el mapa"><option value="">Elige una comuna</option>{{LIMITES}}</select>
             <button type="button" data-ver="vida" aria-pressed="false">Animales y plantas</button>
             <button type="button" data-ver="canales" aria-pressed="false">Canales de riego</button>
             <button type="button" id="hasta-mar">Ver hasta el mar</button>
@@ -72,7 +73,7 @@
         <div class="fechas" id="fechas" role="group" aria-label="Elige la fecha de la muestra" hidden></div>
         <ol class="estaciones">{{ESTACIONES}}</ol>
         <div class="vista">
-          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><figcaption class="leyenda chico"></figcaption></figure>
+          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div><figcaption class="leyenda chico"></figcaption></figure>
           <div class="paneles" id="resumen">{{PANELES}}</div>
           <button type="button" class="achicar" id="achicar" aria-controls="resumen" hidden></button>
         </div>

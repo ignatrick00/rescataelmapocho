@@ -12,7 +12,8 @@
     "registros": "node herramientas/registros.mjs",
     "trazados": "node herramientas/trazados.mjs",
     "frutas": "node herramientas/frutas.mjs",
-    "zonas": "node herramientas/zonas.mjs"
+    "zonas": "node herramientas/zonas.mjs",
+    "comunas": "node herramientas/comunas.mjs"
   },
   "engines": {
     "node": ">=20"
