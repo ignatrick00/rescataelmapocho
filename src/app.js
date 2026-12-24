@@ -220,7 +220,7 @@ const trazado = [...geo.sanFrancisco, ...geo.rio];
 let tramos, mapaL;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
-  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['ani', 'Animales: borde rojo si hay muertes en investigación'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 23 de diciembre, las 19 bocatomas de riego estaban cerradas']],
+  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['ani', 'Animales: borde rojo si hay muertes en investigación'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego']],
   ph: [['n0', 'pH dentro de la norma'], ['n3', 'pH fuera de la norma'], ['gris', 'No se mide en vivo']],
   vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
@@ -1046,6 +1046,79 @@ $('#nav').addEventListener('click', cerrarMenu);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { cerrarMenu(); menu.focus(); }
 });
+// Frutas y verduras: de qué región llegó cada una a los mercados mayoristas, según ODEPA.
+const DIBUJO = { Cereza: '🍒', Palta: '🥑', Lechuga: '🥬', Tomate: '🍅', Limón: '🍋', Nectarín: '🍑', Cebolla: '🧅', Pimiento: '🫑', Manzana: '🍎', Naranja: '🍊', Frutilla: '🍓', Repollo: '🥬', Papa: '🥔', Plátano: '🍌', Sandía: '🍉', Piña: '🍍', Durazno: '🍑', Brócoli: '🥦', Choclo: '🌽', Arándano: '🫐', Ajo: '🧄', Coliflor: '🥦', Mango: '🥭', Zanahoria: '🥕', Ají: '🌶️', Damasco: '🍑', Mandarina: '🍊', Melón: '🍈', Uva: '🍇', Pepino: '🥒', Pera: '🍐', Berenjena: '🍆', Kiwi: '🥝', Pomelo: '🍊', Coco: '🥥', Camote: '🍠', Zapallo: '🎃', Arveja: '🫛' };
+const ORIGENES = {
+  todas: ['Todas', () => true],
+  rm: ['Con origen en la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
+  otras: ['Solo de otras regiones o países', (x) => x.de.every((o) => o.tipo !== 'rm')],
+};
+{
+  const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), mas = $('#ver-todas');
+  const POCAS = 12;
+  let datos, filtro = 'todas', abierta = false;
+  const ficha = (p, x) => {
+    const li = crear('li'), cab = crear('h3'), dibujo = crear('span', DIBUJO[p] ?? '🌿');
+    dibujo.setAttribute('aria-hidden', 'true');
+    cab.append(dibujo, p);
+    const ul = crear('ul');
+    ul.append(...x.de.map((o) => {
+      const fila = crear('li', o.region, o.tipo);
+      const nota = o.tipo === 'importado' ? 'Importado' : o.detalle.join(' y ');
+      if (nota) fila.append(' ', crear('small', nota));
+      return fila;
+    }));
+    li.append(cab, ul);
+    if (x.fecha !== datos.hasta) li.append(crear('p', `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
+    return li;
+  };
+  const pintar = () => {
+    if (!datos) return;
+    const q = sinTilde(buscar.value), aqui = datos.mercados[mercado.value];
+    const calzan = Object.entries(aqui).filter(([p]) => sinTilde(p).includes(q));
+    filtros.replaceChildren(...Object.entries(ORIGENES).map(([k, [texto, va]]) => {
+      const b = crear('button', texto);
+      b.type = 'button'; b.dataset.origen = k;
+      b.setAttribute('aria-pressed', k === filtro);
+      b.append(' ', crear('b', calzan.filter(([, x]) => va(x)).length));
+      return b;
+    }));
+    const lista = calzan.filter(([, x]) => ORIGENES[filtro][1](x));
+    const visibles = q || abierta ? lista : lista.slice(0, POCAS);
+    canasta.replaceChildren(...visibles.map(([p, x]) => ficha(p, x)));
+    mas.hidden = q !== '' || lista.length <= POCAS;
+    mas.textContent = abierta ? 'Ver menos' : `Ver las ${lista.length}`;
+    let texto = `Origen informado el ${fecha(datos.hasta)} o el último día en que llegó cada producto.`;
+    if (!lista.length) {
+      const donde = Object.keys(datos.mercados).filter((m) => Object.keys(datos.mercados[m]).some((p) => sinTilde(p).includes(q)));
+      texto = calzan.length ? 'Ninguna calza con ese origen. Prueba con "Todas".'
+        : donde.length ? `No llegó en diciembre a los mercados de ${mercado.value}. Sí aparece en: ${donde.join(', ')}.`
+          : 'ODEPA no informa ese producto en diciembre. Revisa cómo está escrito o prueba con otro.';
+    }
+    $('#frutas-cuenta').textContent = texto;
+  };
+  const cargar = async () => {
+    datos = await pedir('/frutas.json').catch(() => null);
+    if (!datos) { $('#frutas-cuenta').textContent = 'No se pudieron cargar los datos. Recarga la página para intentar de nuevo.'; return; }
+    mercado.replaceChildren(...Object.keys(datos.mercados).map((m) => crear('option', m)));
+    $('#frutas-fuente').replaceChildren(enlace(`boletín de ODEPA del ${fecha(datos.hasta)}`, datos.boletin), ', Ministerio de Agricultura');
+    pintar();
+  };
+  buscar.addEventListener('input', pintar);
+  mercado.addEventListener('change', pintar);
+  filtros.addEventListener('click', (e) => {
+    const k = e.target.closest('button')?.dataset.origen;
+    if (!k) return;
+    filtro = k; pintar();
+    filtros.querySelector(`[data-origen=${k}]`).focus();
+  });
+  mas.addEventListener('click', () => {
+    abierta = !abierta; pintar();
+    if (!abierta) $('#frutas .buscar').scrollIntoView({ block: 'center' });
+  });
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); cargar(); } }, { rootMargin: '900px' }).observe($('#frutas'));
+}
 cargarIdeas();
 cargarCambios();
 contarVisita();

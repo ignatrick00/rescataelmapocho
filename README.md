@@ -52,6 +52,7 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/registros.json` | Registros de flora y fauna antes del derrame. Lo genera `npm run registros` desde [GBIF](https://www.gbif.org) |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 | `contenido/trazados.json` | El Maipo hasta el mar (OpenStreetMap) y los canales de riego (CNR). Lo genera `npm run trazados` |
+| `contenido/frutas.json` | De qué región llegan las frutas y verduras a los mercados mayoristas. Lo genera `npm run frutas` desde [ODEPA](https://datos.odepa.gob.cl/dataset/precios-mayoristas-de-frutas-y-hortalizas) (CC BY) |
 
 Para verla en tu computador, con Node 20 o superior:
 

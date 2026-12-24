@@ -332,6 +332,36 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .fuentes p{max-width:75ch}
 
 .vida{background:var(--hielo)}
+/* Frutas y verduras */
+.frutas{background:var(--nieve)}
+.lechugas{background:var(--blanco);border-radius:var(--radio);padding:clamp(1.25rem,2.5vw,2rem);margin-bottom:2.5rem}
+.lechugas h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;color:var(--rojo);margin-bottom:.5rem}
+.lechugas>p{max-width:80ch}
+.lechugas ul{list-style:none;padding:0;margin-top:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.25rem 2.5rem}
+.lechugas li b{display:block}
+.buscar{display:flex;flex-wrap:wrap;gap:1rem}
+.buscar label{flex:1 1 14rem;font-weight:600}
+.buscar label:first-child{flex:3 1 18rem}
+.buscar input,.buscar select{display:block;width:100%;margin-top:.35rem;font:inherit;font-weight:500;color:var(--tinta);background:var(--blanco);border:1px solid #8291b0;border-radius:12px;min-height:3.1rem;padding:.4rem 1rem}
+.filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem}
+.filtros button,.ver-todas{font:inherit;font-weight:500;color:var(--azul);background:var(--blanco);border:1px solid var(--linea);border-radius:12px;min-height:2.75rem;padding:.4rem 1rem;cursor:pointer;text-align:left}
+.filtros button:hover,.ver-todas:hover{border-color:var(--azul)}
+.filtros button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--blanco)}
+#frutas-cuenta{color:var(--gris)}
+.canasta{list-style:none;padding:0;margin-top:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.5rem),1fr));gap:.9rem}
+.canasta>li{background:var(--blanco);border-radius:var(--radio);padding:1.15rem 1.25rem}
+.canasta h3{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.canasta h3 span{font-size:1.75rem;line-height:1}
+.canasta ul{list-style:none;padding:0}
+.canasta ul li{position:relative;padding-left:1.15rem;line-height:1.5}
+.canasta ul li::before{content:"";position:absolute;left:0;top:.5em;width:.6rem;height:.6rem;border-radius:50%;background:var(--cielo)}
+.canasta .rm{font-weight:600}
+.canasta .rm::before{background:var(--azul)}
+.canasta .importado::before{background:#a5adbd}
+.canasta small{font-size:.92rem;font-weight:400;color:var(--gris)}
+.canasta .chico{color:var(--gris);margin-top:.5rem}
+.ver-todas{display:block;margin-top:1.25rem;font-weight:600}
+.frutas-pie{margin-top:2rem;max-width:80ch}
 .vida h3:not(.aviso h3,.panel h3){color:var(--azul)}
 .vida h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;margin-top:4rem;margin-bottom:1.25rem}
 .reportes,.especies,.monitoreos{list-style:none;padding:0;display:grid;gap:1.5rem}

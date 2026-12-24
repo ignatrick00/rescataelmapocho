@@ -10,7 +10,8 @@
     "test": "node --test pruebas/*.test.js",
     "siss": "node herramientas/siss.mjs",
     "registros": "node herramientas/registros.mjs",
-    "trazados": "node herramientas/trazados.mjs"
+    "trazados": "node herramientas/trazados.mjs",
+    "frutas": "node herramientas/frutas.mjs"
   },
   "engines": {
     "node": ">=20"

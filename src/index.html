@@ -29,6 +29,7 @@
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menú</button>
     <nav id="nav" aria-label="Principal">
       <a href="#vivo">El río</a>
+      <a href="#frutas">Frutas y verduras</a>
       <a href="#vida">Flora y fauna</a>
       <a href="#que-paso">Qué pasó</a>
       <a href="#ideas">Soluciones</a>
@@ -105,12 +106,37 @@
     </div>
   </section>
 
+  <section class="frutas" id="frutas">
+    <div class="ancho">
+      <h2>¿De dónde vienen tus frutas y verduras?</h2>
+      <p class="intro">Busca una y mira de qué región llegó a los mercados mayoristas, que abastecen a ferias y negocios.</p>
+      <div class="lechugas">
+        <h3>Cuidado con las lechugas</h3>
+        <p>El 24 de diciembre el Ministerio de Salud pidió no vender las lechugas regadas por surcos con agua del Mapocho. Una de 12 muestras tomadas el 11 de diciembre tuvo más cobre de lo esperado, y no hay certeza de que sea por el riego. Es una medida preventiva, solo para esas lechugas. <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a></p>
+        <ul>
+          <li><b>Qué lechugas comprar</b>Hidropónicas, regadas con agua de pozo o de origen conocido.</li>
+          <li><b>El resto de los cultivos</b>La medida no los incluye. El Gobierno dice que las hortalizas que hoy se venden son seguras. <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a></li>
+          <li><b>En tu casa</b>Lávalas bien con agua de la llave, nunca con agua del río o de un canal.</li>
+        </ul>
+      </div>
+      <div class="buscar">
+        <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
+        <label>Mercados de<select id="mercado"></select></label>
+      </div>
+      <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
+      <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
+      <ul class="canasta" id="canasta"></ul>
+      <button type="button" class="ver-todas" id="ver-todas" hidden></button>
+      <p class="chico frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>.</p>
+    </div>
+  </section>
+
   <section class="puntos" id="puntos">
     <div class="ancho">
       <h2>Los canales que riegan los cultivos</h2>
       <p class="intro" id="canales-texto">Cargando las mediciones de la DGA…</p>
       <ol class="barras canales" id="canales"></ol>
-      <p class="chico canales-pie">Muestras de la DGA y de ACHIPIA del 7 de diciembre en adelante. Según ACHIPIA, el 20 de diciembre el cadmio superó el máximo en Las Mercedes y el 21 volvió a estar bajo. El canal Mallarauco cumplía el 21 en todos los metales, pero no en sulfatos. Al 23 de diciembre estaban cerradas las 19 bocatomas de riego, según el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>.</p>
+      <p class="chico canales-pie">Muestras de la DGA y de ACHIPIA del 7 de diciembre en adelante. Según ACHIPIA, el 20 de diciembre el cadmio superó el máximo en Las Mercedes y el 21 volvió a estar bajo. El canal Mallarauco cumplía el 21 en todos los metales, pero no en sulfatos. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego. Se autorizó abrir la de Mallarauco, que llevaba cuatro días con los metales bajo la norma, según el <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a>.</p>
       <div class="fuentes">
         <h2>De dónde salen los datos</h2>
         <p>Usamos documentos oficiales, no notas de prensa. Cada número tiene el enlace a su informe.</p>
@@ -121,6 +147,7 @@
           <li><strong>Gobierno de Santiago:</strong> manganeso en El Arrayán y Quinta Normal, <a href="https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/">4 de diciembre</a>.</li>
           <li><strong>Canales de riego:</strong> además de la DGA, la <a href="https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf">minuta 12 de ACHIPIA</a>, la agencia del Estado para la inocuidad de los alimentos, con muestras del 21 de diciembre. La actualizamos a mano.</li>
           <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
+          <li><strong>Frutas y verduras:</strong> <a href="https://datos.odepa.gob.cl/dataset/precios-mayoristas-de-frutas-y-hortalizas">datos abiertos de ODEPA</a>, con licencia CC BY, y su <a href="https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas">boletín diario</a>. Los actualizamos a mano.</li>
           <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
         </ul>
         <p>Los máximos son los de agua para riego de la <a href="https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf">norma NCh 1333</a> y se comparan con el metal total. Los límites para agua potable son otros, y en metales como el plomo son mucho más estrictos. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea del Estado, del municipio, del Gobierno de Santiago o de la empresa. Los puntos vecinos no siempre son el mismo lugar exacto. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Entre un punto medido y el siguiente, el color del río es una estimación. Los canales son los que la <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Recursos_hidricos_glaciares/MapServer/3">red de la Comisión Nacional de Riego (2020)</a> registra con agua del Mapocho, y el punto de color de cada uno es su última muestra, no el lugar exacto donde se tomó. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>

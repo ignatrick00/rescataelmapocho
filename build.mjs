@@ -10,7 +10,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos, trazados] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos', 'trazados'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos, trazados, frutas] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos', 'trazados', 'frutas'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -20,6 +20,7 @@ const citas = [
   ...otras.map((o) => [`${o.quien}, ${o.lugar}`, o.url]),
   ...canales.map((c) => [`Canal ${c.nombre}`, c.url]),
   ...hitos.map((h) => [h.fecha, h.url]),
+  ['Frutas y verduras', frutas.boletin],
   ...[...vida.reportes, ...vida.monitoreos].map((x) => [x.fecha ?? x.quien, x.fuente.url]),
   ...[...vida.especies, ...vida.lugares].flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
 ];
@@ -197,6 +198,7 @@ await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 await writeFile('public/canales.json', JSON.stringify(red));
+await writeFile('public/frutas.json', JSON.stringify(frutas));
 for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 // Los mismos datos, para abrir en una planilla.
 const csv = (filas) => `\ufeff${filas.map((f) => f.map((x) => (/[",\n]/.test(x ?? '') ? `"${String(x).replace(/"/g, '""')}"` : x ?? '')).join(',')).join('\n')}\n`;
