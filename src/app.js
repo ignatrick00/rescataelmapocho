@@ -174,7 +174,7 @@ async function cargarRio() {
   pintarMetales(datos.metales);
 }
 
-// Ideas publicadas en GitHub. Las marcadas "por-revisar" no se muestran aquí.
+// Soluciones publicadas en GitHub. Las marcadas "por-revisar" no se muestran aquí.
 const lista = document.querySelector('#lista-ideas');
 function crear(tag, texto, clase) {
   const el = document.createElement(tag);
@@ -182,38 +182,95 @@ function crear(tag, texto, clase) {
   if (clase) el.className = clase;
   return el;
 }
-function tarjeta(idea) {
-  const a = crear('a', '', 'idea');
-  a.href = idea.html_url;
-  const votos = idea.reactions?.['+1'] ?? 0;
-  const v = crear('span', `👍 ${votos}`, 'votos');
-  v.setAttribute('aria-label', `${votos} ${votos === 1 ? 'voto' : 'votos'}`);
-  const cuerpo = crear('div');
-  const n = idea.comments;
-  cuerpo.append(
-    crear('h3', idea.title),
-    crear('p', `${n === 0 ? 'Sin comentarios todavía' : n === 1 ? '1 comentario' : `${n} comentarios`}. Leer y votar en GitHub`, 'chico'),
-  );
-  a.append(v, cuerpo);
-  return a;
+const ESTADOS = [['lista', 'Lista'], ['en-marcha', 'En marcha'], ['en-estudio', 'En estudio']];
+const tiene = (idea, etiqueta) => idea.labels.some((l) => l.name === etiqueta);
+const votos = (idea) => idea.reactions?.['+1'] ?? 0;
+function estado(idea) {
+  if (idea.state === 'closed') return ESTADOS[0];
+  return ESTADOS.find(([id]) => tiene(idea, id)) ?? ['propuesta', 'Propuesta'];
 }
+// El primer párrafo, sin el formato de GitHub.
+function resumen(texto) {
+  const p = (texto ?? '').split(/\r?\n\s*\r?\n/).map((x) => x.trim()).find((x) => x && !/^(#|!|<|_No response_)/.test(x)) ?? '';
+  const limpio = p.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`>]/g, '').replace(/\s+/g, ' ');
+  return limpio.length > 260 ? `${limpio.slice(0, 260).replace(/\s\S*$/, '')}…` : limpio;
+}
+function tarjeta(idea) {
+  const [id, nombre] = estado(idea);
+  const art = crear('article', '', 'idea');
+  const h = crear('h3');
+  const a = crear('a', idea.title);
+  a.href = idea.html_url;
+  h.append(a);
+  const v = votos(idea), n = idea.comments;
+  art.append(
+    crear('p', nombre, `estado ${id}`),
+    h,
+    crear('p', resumen(idea.body)),
+    crear('p', `👍 ${v} ${v === 1 ? 'voto' : 'votos'}, ${n} ${n === 1 ? 'comentario' : 'comentarios'}. Propuesta por ${idea.user.login}.`, 'chico'),
+  );
+  return art;
+}
+async function deGitHub(ruta) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${ruta}`);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const cuantos = (l) => (l.length === 100 ? '100 o más' : fmt(l.length));
 async function cargarIdeas() {
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?labels=idea&state=open&per_page=100`);
-    if (!r.ok) throw new Error(r.status);
-    const ideas = (await r.json())
-      .filter((i) => !i.pull_request && !i.labels.some((l) => l.name === 'por-revisar'))
-      .sort((a, b) => (b.reactions?.['+1'] ?? 0) - (a.reactions?.['+1'] ?? 0));
+    const ideas = (await deGitHub('issues?labels=idea&state=all&per_page=100'))
+      .filter((i) => !i.pull_request && !tiene(i, 'por-revisar') && (i.state === 'open' || (i.state_reason === 'completed' && tiene(i, 'lista'))))
+      .sort((a, b) => votos(b) - votos(a) || a.number - b.number);
+    $('#n-ideas').textContent = cuantos(ideas);
     lista.replaceChildren(...(ideas.length
       ? ideas.slice(0, 12).map(tarjeta)
-      : [crear('p', 'Todavía no hay ideas publicadas. Propón la primera más abajo.')]));
+      : [crear('p', 'Todavía no hay soluciones publicadas. Propón la primera más abajo.')]));
   } catch {
-    lista.replaceChildren(crear('p', 'No pudimos cargar las ideas desde GitHub. Puedes verlas directamente en el enlace de abajo.'));
+    lista.replaceChildren(crear('p', 'No pudimos cargar las soluciones desde GitHub. Puedes verlas directamente en el enlace de abajo.'));
   }
+}
+async function cargarCambios() {
+  try {
+    const cambios = (await deGitHub('commits?per_page=100')).filter((c) => c.parents.length < 2);
+    $('#n-cambios').textContent = cuantos(cambios);
+    $('#cambios').replaceChildren(...cambios.slice(0, 5).map((c) => {
+      const li = crear('li');
+      const a = crear('a', c.commit.message.split('\n')[0]);
+      a.href = c.html_url;
+      const dia = new Date(c.commit.committer.date).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', timeZone: 'America/Santiago' });
+      li.append(crear('b', dia), a);
+      return li;
+    }));
+  } catch {
+    $('#cambios').replaceChildren(crear('li', 'No pudimos cargar los cambios desde GitHub.'));
+  }
+}
+// Una visita por navegador al día. Solo se guarda la fecha, y en el propio navegador.
+async function contarVisita() {
+  const hoy = new Date().toLocaleDateString('sv-SE');
+  let nueva = true;
+  try { nueva = localStorage.getItem('visita') !== hoy; } catch { /* sin almacenamiento */ }
+  try {
+    const r = await fetch('/api/visitas', { method: nueva ? 'POST' : 'GET' });
+    if (!r.ok) return;
+    $('#n-visitas').textContent = fmt((await r.json()).total);
+    if (nueva) localStorage.setItem('visita', hoy);
+  } catch { /* queda el guion */ }
+}
+// El río se dibuja cuando el mapa entra en pantalla.
+const mapa = $('.mapa');
+if ('IntersectionObserver' in window) {
+  mapa.classList.add('espera');
+  new IntersectionObserver(([e], o) => {
+    if (e.isIntersecting) { mapa.classList.remove('espera'); o.disconnect(); }
+  }, { threshold: .25 }).observe(mapa);
 }
 document.querySelectorAll('[data-siss]').forEach(pintarSISS);
 document.querySelectorAll('[data-sma]').forEach((caja) => {
   caja.replaceChildren(bloque('Reporte de Anglo American a la SMA', JSON.parse(caja.dataset.sma), 'Descargar el original (zip)'));
 });
 cargarIdeas();
+cargarCambios();
+contarVisita();
 cargarRio();

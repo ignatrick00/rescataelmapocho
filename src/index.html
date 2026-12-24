@@ -10,6 +10,8 @@
 <meta property="og:description" content="Ideas e información para recuperar el río, hechas entre todos.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rescataelmapocho.cl/">
+<meta property="og:image" content="https://rescataelmapocho.cl/fotos/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="es_CL">
 <meta name="theme-color" content="#0039a6">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
@@ -20,31 +22,29 @@
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
+<div class="inicio">
+<img class="fondo" src="/fotos/mapocho-2400.webp" srcset="/fotos/mapocho-1200.webp 1200w, /fotos/mapocho-2400.webp 2400w" sizes="(max-width: 40rem) 135vw, 100vw" width="2400" height="1799" alt="El río Mapocho al atardecer, entre la ciudad y el cerro San Cristóbal" fetchpriority="high">
 <header class="barra">
   <a class="marca" href="/">Rescata el Mapocho</a>
   <nav aria-label="Principal">
     <a href="#vivo">El río</a>
     <a href="#que-paso">Qué pasó</a>
-    <a href="#ideas">Ideas</a>
+    <a href="#ideas">Soluciones</a>
     <a href="#sumate">Súmate</a>
     <a href="{{REPO}}">GitHub</a>
   </nav>
 </header>
-<main id="contenido">
+<div class="ancho titular" id="contenido" tabindex="-1">
+  <h1>Rescatemos el Mapocho</h1>
+  <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
+  <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#sumate">Sumarme</a></p>
+</div>
+<p class="ancho credito">El Mapocho en Providencia, enero de 2018. Foto: <a href="https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg">Deensel</a>, <a href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>, recortada.</p>
+</div>
+<main>
   <section class="portada">
-    <div class="ancho rejilla">
-      <div class="titular">
-        <h1>Rescatemos el Mapocho</h1>
-        <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
-        <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#sumate">Sumarme</a></p>
-      </div>
-      <figure class="mapa">
-        {{MAPA}}
-        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros.</figcaption>
-      </figure>
-    </div>
-
-    <div class="ancho vivo" id="vivo" aria-labelledby="titulo-vivo">
+    <div class="ancho vivo" id="vivo">
+      <div class="rejilla">
       <div class="lectura">
         <div>
           <h2 id="titulo-vivo">Así está el río</h2>
@@ -56,6 +56,11 @@
           <div><dt>Conductividad</dt><dd id="sales">–</dd></div>
           <div><dt>Turbiedad</dt><dd id="turbiedad">–</dd></div>
         </dl>
+      </div>
+      <figure class="mapa">
+        {{MAPA}}
+        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros.</figcaption>
+      </figure>
       </div>
       <div class="tiempo">
         <button type="button" id="play" disabled>Reproducir</button>
@@ -110,9 +115,9 @@
 
   <section class="ideas" id="ideas">
     <div class="ancho">
-      <h2>Ideas para salvarlo</h2>
-      <p class="intro">Cada idea se discute en público en GitHub. Las que tienen más 👍 suben en la lista.</p>
-      <div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las ideas…</p></div>
+      <h2>Soluciones para salvarlo</h2>
+      <p class="intro">Propuestas de la gente y en qué va cada una. Las que tienen más 👍 suben en la lista.</p>
+      <div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las soluciones…</p></div>
       <p><a class="enlace" href="{{REPO}}/issues?q=is%3Aissue+label%3Aidea">Ver todas en GitHub</a></p>
     </div>
   </section>
@@ -135,6 +140,25 @@
         <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
         <button class="boton" type="submit">Continuar en GitHub</button>
       </form>
+    </div>
+  </section>
+
+  <section class="movimiento" id="movimiento">
+    <div class="ancho dos">
+      <div>
+        <h2>Cómo se mueve</h2>
+        <dl class="cuentas">
+          <div><dt>Visitas</dt><dd id="n-visitas">–</dd></div>
+          <div><dt>Soluciones propuestas</dt><dd id="n-ideas">–</dd></div>
+          <div><dt>Cambios a la página</dt><dd id="n-cambios">–</dd></div>
+        </dl>
+        <p class="chico">Las visitas se cuentan desde el 23 de diciembre de 2026, una por navegador al día. No usamos cookies ni seguimos a nadie.</p>
+      </div>
+      <div>
+        <h3>Últimos cambios publicados</h3>
+        <ol id="cambios" class="cambios"><li>Cargando los cambios…</li></ol>
+        <p><a class="enlace" href="{{REPO}}/commits/main">Ver el historial completo</a></p>
+      </div>
     </div>
   </section>
 

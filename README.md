@@ -10,7 +10,23 @@ Sitio: [rescataelmapocho.cl](https://rescataelmapocho.cl)
 - **Quieres ayudar:** [cuéntanos en qué](../../issues/new?template=ayuda.yml).
 - **Quieres votar:** ponle 👍 a las [ideas](../../issues?q=is%3Aissue+label%3Aidea) que te gusten.
 
-Las ideas nuevas entran con la etiqueta `por-revisar`. Al quitarla, aparecen en el sitio. Se revisa que no sean spam ni ataques, no si estamos de acuerdo.
+## Para quien administra
+
+**Ideas.** Las nuevas entran con la etiqueta `por-revisar` y no se ven en el sitio. Se revisa que no sean spam ni ataques, no si estamos de acuerdo.
+
+| Para | En la idea, en GitHub |
+| --- | --- |
+| Publicarla | Quita la etiqueta `por-revisar` |
+| Mostrar que se está estudiando | Agrega `en-estudio` |
+| Mostrar que ya partió | Agrega `en-marcha` |
+| Mostrarla como lista | Agrega `lista` y ciérrala como completada |
+| Rechazarla | Ciérrala como no planificada |
+
+El sitio cambia solo, en segundos. Si el autor edita una idea publicada, vuelve a `por-revisar`.
+
+**Cambios a la página.** Llegan como *pull request*. Revisa la pestaña **Files changed**, aprueba y aprieta **Merge**: se publica en cerca de un minuto. Nadie más puede hacerlo.
+
+**Visitas.** `api/visitas.js` suma una por navegador al día, sin cookies. Es un número referencial.
 
 ## Cambiar la página
 
@@ -53,4 +69,4 @@ El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://g
 
 ## Licencia
 
-Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL).
+Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL). La foto de portada es [Mapocho river, Santiago](https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg), de Deensel, recortada, con licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).

@@ -1,0 +1,15 @@
+# Si el autor cambia una idea ya aprobada, vuelve a quedar por revisar y sale de la página.
+name: Revisar edición
+on:
+  issues: { types: [edited] }
+permissions: { issues: write }
+jobs:
+  revisar:
+    if: github.event.sender.login != github.repository_owner && contains(github.event.issue.labels.*.name, 'idea')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh issue edit "$NUMERO" --add-label por-revisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}

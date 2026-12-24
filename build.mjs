@@ -1,6 +1,6 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
 import { PUNTOS_DGA } from './lib/rio.js';
-import { readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
+import { cp, readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
 const REPO_API = 'ignatrick00/rescataelmapocho';
 const json = async (n) => JSON.parse(await readFile(`contenido/${n}.json`, 'utf8'));
@@ -69,6 +69,7 @@ const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
 await rm('public', { recursive: true, force: true });
 await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
+await cp('src/fotos', 'public/fotos', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 for (const f of ['estilos.css', 'icono.svg']) await copyFile(`src/${f}`, `public/${f}`);
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);
