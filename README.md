@@ -26,7 +26,7 @@ Sitio: [rescataelmapocho.cl](https://rescataelmapocho.cl)
 
 El sitio cambia solo, en segundos. Si el autor edita una idea publicada, vuelve a `por-revisar`.
 
-**Datos e ideas sin cuenta.** Los formularios (`api/aporte.js`) crean una *issue* en un repositorio privado. Nada se publica solo: para publicar una idea, ponle la etiqueta `publicada` (también sirven `en-estudio`, `en-marcha` y `lista`). Los 👍 (`api/voto.js`) son referenciales. En Vercel hay que definir `APORTES_REPO` (dueño/nombre) y `APORTES_TOKEN` (clave con permiso *Issues* solo para ese repositorio).
+**Datos e ideas sin cuenta.** Los formularios (`api/aporte.js`) crean una *issue* en un repositorio privado. Nada se publica solo: para publicar una idea, ponle la etiqueta `publicada` (también sirven `en-estudio`, `en-marcha` y `lista`). Los comentarios llegan igual, como «Comentario en…»: se ven solo con la etiqueta `publicada`. Los 👍 (`api/voto.js`) son referenciales. En Vercel hay que definir `APORTES_REPO` (dueño/nombre) y `APORTES_TOKEN` (clave con permiso *Issues* solo para ese repositorio).
 
 **Agente de propuestas.** `herramientas/agente.mjs` analiza cada idea, comenta y pone `recomendada`, `repetida` o `descartar`. No publica. Se copia `herramientas/agente.yml` al repositorio privado como `.github/workflows/agente.yml` y ahí se definen las variables `IA_URL` e `IA_MODELO` y el secreto `IA_CLAVE`.
 

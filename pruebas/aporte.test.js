@@ -27,6 +27,23 @@ test('guarda el dato como texto literal y descarta robots y envíos vacíos', as
   assert.match(llamadas[0][1].body, /Sin fuente/);
 });
 
+test('un comentario queda pendiente y solo se muestra aprobado', async (t) => {
+  process.env.APORTES_REPO = 'dueño/privado';
+  process.env.APORTES_TOKEN = 'de-prueba';
+  let guardado;
+  const fila = (number, labels) => ({ number, title: guardado.title, body: guardado.body, state: 'open', labels: labels.map((name) => ({ name })) });
+  t.mock.method(globalThis, 'fetch', async (url, op) => {
+    if (op.method === 'POST') { guardado = JSON.parse(op.body); return { ok: true }; }
+    return { ok: true, json: async () => [fila(5, []), fila(6, ['publicada'])] };
+  });
+  assert.equal((await enviar({ tipo: 'comentario', sobre: 'x', dato: 'Muy buena' })).codigo, 400);
+  assert.equal((await enviar({ tipo: 'comentario', sobre: 'p2', dato: 'Muy buena' })).codigo, 200);
+  assert.equal(guardado.title, 'Comentario en p2: Muy buena');
+  const res = { setHeader() {}, status() { return this; }, json(j) { this.cuerpo = j; } };
+  await ideas({ method: 'GET' }, res);
+  assert.deepEqual(res.cuerpo, { ideas: [], comentarios: { p2: ['Muy buena'] } });
+});
+
 test('avisa si falta la configuración', async () => {
   delete process.env.APORTES_TOKEN;
   assert.equal((await enviar({ dato: 'Manganeso medido hoy' })).codigo, 503);

@@ -892,6 +892,32 @@ function botonVoto(idea) {
   });
   return b;
 }
+// Comentarios sin cuenta: se ven solo los aprobados.
+function comentar(idea) {
+  const d = crear('details', '', 'comentarios'), ul = crear('ul'), form = crear('form'), aviso = crear('p', '', 'chico');
+  d.append(crear('summary', `💬 ${idea.comentarios.length || 'Comentar'}`), ul, form);
+  ul.append(...idea.comentarios.map((t) => crear('li', t)));
+  const campo = crear('textarea'), trampa = crear('input'), boton = crear('button', 'Enviar', 'boton');
+  Object.assign(campo, { required: true, minLength: 4, maxLength: 3000, rows: 2, placeholder: 'Escribe un comentario', ariaLabel: `Comentar: ${idea.titulo}` });
+  Object.assign(trampa, { name: 'web', hidden: true, tabIndex: -1, autocomplete: 'off' });
+  aviso.setAttribute('role', 'status');
+  aviso.textContent = 'Lo revisamos antes de publicarlo. No pongas datos personales.';
+  form.append(campo, trampa, boton, aviso);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    boton.disabled = true;
+    try {
+      const r = await fetch('/api/aporte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'comentario', sobre: idea.id, dato: campo.value, web: trampa.value }) });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      aviso.textContent = '¡Gracias! Aparecerá cuando lo aprobemos.';
+    } catch {
+      aviso.textContent = 'No se pudo enviar. Inténtalo más tarde.';
+    }
+    boton.disabled = false;
+  });
+  return d;
+}
 function tarjeta(idea) {
   const [id, nombre] = idea.estado;
   const art = crear('article', '', 'idea');
@@ -900,8 +926,9 @@ function tarjeta(idea) {
   art.id = `idea-${idea.id}`;
   const acciones = crear('div', '', 'acciones-idea');
   acciones.append(botonVoto(idea));
-  // Se comenta en GitHub. Las ideas enviadas sin cuenta todavía no tienen dónde.
-  if (idea.url) acciones.append(enlace(`💬 Comentar en GitHub${idea.comentarios ? ` (${idea.comentarios})` : ''}`, idea.url));
+  // Las ideas de GitHub además se pueden comentar allá.
+  acciones.append(comentar(idea));
+  if (idea.url) acciones.append(enlace(`Ver en GitHub${idea.enGitHub ? ` (${idea.enGitHub} comentarios)` : ''}`, idea.url));
   art.append(crear('p', nombre, `estado ${id}`), h, crear('p', resumen(idea.texto)), acciones);
   return art;
 }
@@ -925,27 +952,36 @@ function pintarCinta() {
   if (ahora === antes) return; // no reiniciar el movimiento si nada cambió
   antes = ahora;
   const items = orden.length
-    ? orden.map((i) => [`#idea-${i.id}`, i.estado[1], i.titulo, `👍 ${i.votos}`])
+    ? orden.map((i) => [`#idea-${i.id}`, i.estado[1], i.titulo, `👍 ${i.votos}   💬 ${i.comentarios.length || 'Comentar'}`])
     : [['#proponer', 'Propuesta', 'Todavía no hay propuestas publicadas. Propón la primera', '→']];
-  const ul = crear('ul', '', 'ancho');
+  const ul = crear('ul');
   ul.append(...items.map(([destino, etiqueta, titulo, marca]) => {
-    const li = crear('li'), a = enlace('', destino), barra = crear('span', '', 'ventana');
-    barra.append(crear('i'), crear('i'), crear('i'), crear('small', etiqueta));
-    a.append(barra, crear('strong', titulo), crear('b', marca));
+    const li = crear('li'), a = enlace('', destino);
+    a.append(crear('small', etiqueta), crear('strong', titulo), crear('b', marca));
+    // Al tocar la tarjeta se abren sus comentarios.
+    a.addEventListener('click', () => { const d = document.querySelector(`${destino} details`); if (d) d.open = true; });
     li.append(a);
     return li;
   }));
-  cinta.replaceChildren(ul);
+  const pausa = crear('button', '', 'cinta-pausa');
+  pausa.type = 'button';
+  const pintar = () => { pausa.textContent = cintaParada ? '►' : '❚❚'; pausa.setAttribute('aria-label', cintaParada ? 'Seguir rotando' : 'Pausar'); };
+  pausa.addEventListener('click', () => { cintaParada = !cintaParada; pintar(); });
+  pintar();
+  const caja = crear('div', '', 'ancho');
+  caja.append(ul, pausa);
+  cinta.replaceChildren(caja);
   cinta.hidden = false;
+  pausa.hidden = ul.scrollWidth <= ul.clientWidth + 1;
 }
-// Rotan de a una. Se detienen con el mouse o el teclado encima.
+// Ruedan de a una. Se detienen con el botón, o con el mouse o el teclado encima.
+let cintaParada = false;
 setInterval(() => {
   const cinta = $('#cinta'), ul = cinta.querySelector('ul');
-  if (!ul || document.hidden || cinta.matches(':hover, :focus-within') || ul.scrollWidth <= ul.clientWidth + 1) return;
-  ul.append(ul.firstElementChild);
-  ul.classList.remove('gira');
-  void ul.offsetWidth; // reinicia la animación
-  ul.classList.add('gira');
+  if (!ul || cintaParada || document.hidden || cinta.matches(':hover, :focus-within') || ul.scrollWidth <= ul.clientWidth + 1) return;
+  const paso = ul.children[1].offsetLeft - ul.children[0].offsetLeft;
+  const rodar = [...ul.children].map((li) => li.animate([{ transform: 'none' }, { transform: `translateX(${-paso}px)` }], { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)' }));
+  rodar[0].onfinish = () => ul.append(ul.firstElementChild);
 }, 3500);
 // Los 👍 de otras personas se ven sin recargar la página.
 setInterval(async () => {
@@ -964,11 +1000,14 @@ async function cargarIdeas() {
   const ideas = [
     ...(github.value ?? [])
       .filter((i) => !i.pull_request && !tiene(i, 'por-revisar') && (i.state === 'open' || (i.state_reason === 'completed' && tiene(i, 'lista'))))
-      .map((i) => ({ id: `g${i.number}`, titulo: i.title, texto: i.body, estado: estado(i), url: i.html_url, comentarios: i.comments, base: i.reactions?.['+1'] ?? 0 })),
+      .map((i) => ({ id: `g${i.number}`, titulo: i.title, texto: i.body, estado: estado(i), url: i.html_url, enGitHub: i.comments, base: i.reactions?.['+1'] ?? 0 })),
     ...(propias.value?.ideas ?? []).map((i) => ({ ...i, estado: ESTADOS.find(([e]) => e === i.estado) ?? ['propuesta', 'Propuesta'], base: 0 })),
   ];
   const { votos = {} } = ideas.length ? await deAqui(`/api/voto?ids=${ideas.map((i) => i.id).join(',')}`).catch(() => ({})) : {};
-  for (const i of ideas) i.votos = i.base + (votos[i.id] ?? 0);
+  for (const i of ideas) {
+    i.votos = i.base + (votos[i.id] ?? 0);
+    i.comentarios = propias.value?.comentarios?.[i.id] ?? [];
+  }
   ideas.sort((a, b) => b.votos - a.votos);
   enCinta = ideas.slice(0, 12);
   pintarCinta();
