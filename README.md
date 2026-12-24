@@ -51,6 +51,7 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/tramos.json` y `contenido/fauna.json` | Tramos del río por comuna, y especies que se buscan en cada uno |
 | `contenido/registros.json` | Registros de flora y fauna antes del derrame. Lo genera `npm run registros` desde [GBIF](https://www.gbif.org) |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
+| `contenido/trazados.json` | El Maipo hasta el mar (OpenStreetMap) y los canales de riego (CNR). Lo genera `npm run trazados` |
 
 Para verla en tu computador, con Node 20 o superior:
 

@@ -27,7 +27,7 @@ function hace(t) {
 // Mapas. Usan Leaflet; si no carga, quedan el dibujo del río y las fichas.
 const geo = JSON.parse($('#geo').textContent);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function tablero(raiz, lugares, { alCrear, alElegir, icono }) {
+function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre }) {
   const botones = [...raiz.querySelectorAll('.estaciones button')];
   const paneles = [...raiz.querySelectorAll('.panel')];
   const caja = raiz.querySelector('.lienzo');
@@ -53,12 +53,14 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono }) {
     if (mapa && mover && !mapa.getBounds().pad(-.05).contains(lugares[i].en)) verTodo(!quieto);
   }
   function verTodo(animate) {
-    mapa.fitBounds(L.latLngBounds([...trazado, geo.mina]), { padding: [30, 44], animate });
+    const [puntos, opciones] = encuadre?.() ?? [[...trazado, geo.mina], { padding: [30, 44] }];
+    mapa.fitBounds(L.latLngBounds(puntos), { ...opciones, animate });
   }
   function crearMapa() {
     if (!window.L) return;
     caja.replaceChildren();
-    mapa = L.map(caja, { minZoom: 9, maxZoom: 14, zoomSnap: .25, scrollWheelZoom: false, maxBounds: L.latLngBounds(trazado).pad(.6) });
+    mapa = L.map(caja, { minZoom: 8, maxZoom: 14, zoomSnap: .25, scrollWheelZoom: false, zoomControl: false, maxBounds: L.latLngBounds([...trazado, ...geo.maipo]).pad(.6) });
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
     verTodo(false);
@@ -67,10 +69,11 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono }) {
     mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
     caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
     const trazo = (p, className, weight) => L.polyline(p, { className, weight, interactive: false }).addTo(mapa);
-    trazo(trazado, 'cauce-borde', 9);
-    trazo(trazado, 'cauce', 5);
-    alCrear?.(trazo);
-    trazo(trazado, 'corriente', 2);
+    const aguas = [...trazado, ...geo.maipo];
+    trazo(aguas, 'cauce-borde', 12);
+    trazo(aguas, 'cauce', 8);
+    alCrear?.(trazo, mapa);
+    corriente(mapa, caja, aguas);
     L.marker(geo.mina, { icon: L.divIcon({ html: '<i></i><b>Mina Los Bronces</b>', className: 'marca-mina', iconSize: null }), interactive: false, keyboard: false }).addTo(mapa);
     marcas = lugares.map((l, n) => L.marker(l.en, { title: l.nombre, icon: L.divIcon({ iconSize: null }) }).addTo(mapa).on('click', () => { parar(); elegir(n, false); }));
     pintar();
@@ -100,17 +103,64 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono }) {
     o.disconnect(); crearMapa();
     if (mapa && recorrer) recorrer.hidden = false;
   }, { rootMargin: '400px' }).observe(caja);
-  return { elegir, pintar };
+  return { elegir, pintar, parar, verTodo: () => mapa && verTodo(!quieto) };
+}
+// Flechas que bajan por el río, en el sentido de la corriente.
+function corriente(mapa, caja, aguas) {
+  const linea = L.polyline(aguas, { className: 'guia', weight: 1, interactive: false, noClip: true, smoothFactor: 0 }).addTo(mapa);
+  const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'flechas');
+  let puntos = [], largos = [], total = 0, avance = 0, antes = 0;
+  const CADA = 26;
+  function medir() {
+    puntos = linea.getLatLngs().map((p) => mapa.latLngToLayerPoint(p));
+    largos = [0];
+    for (let i = 1; i < puntos.length; i++) largos.push(largos[i - 1] + puntos[i].distanceTo(puntos[i - 1]));
+    total = largos.at(-1);
+    const n = Math.min(170, Math.floor(total / CADA));
+    while (g.childElementCount > n) g.lastChild.remove();
+    while (g.childElementCount < n) {
+      const f = document.createElementNS(NS, 'path');
+      f.setAttribute('d', 'M-1.8-2.7 1.4 0-1.8 2.7');
+      g.append(f);
+    }
+    linea.getElement().parentNode.append(g);
+    poner();
+  }
+  function poner() {
+    const n = g.childElementCount, paso = total / n;
+    let i = 1;
+    for (let k = 0; k < n; k++) {
+      const d = k * paso + (avance % paso);
+      while (i < largos.length - 1 && largos[i] < d) i++;
+      const a = puntos[i - 1], b = puntos[i], x = (d - largos[i - 1]) / (largos[i] - largos[i - 1] || 1);
+      // La dirección se toma de un tramo más largo, para que la flecha no tiemble en las curvas.
+      const u = puntos[Math.max(0, i - 3)], v = puntos[Math.min(puntos.length - 1, i + 2)];
+      g.children[k].setAttribute('transform', `translate(${(a.x + (b.x - a.x) * x).toFixed(1)} ${(a.y + (b.y - a.y) * x).toFixed(1)}) rotate(${(Math.atan2(v.y - u.y, v.x - u.x) * 180 / Math.PI).toFixed(0)})`);
+    }
+  }
+  medir();
+  mapa.on('zoomend viewreset', medir);
+  if (quieto) return;
+  (function andar(ahora) {
+    // Unas 30 veces por segundo, y solo con el mapa a la vista.
+    if (caja.classList.contains('visible') && ahora - antes > 32) {
+      avance += Math.min(100, ahora - antes) * .014;
+      antes = ahora;
+      poner();
+    }
+    requestAnimationFrame(andar);
+  })(0);
 }
 
 // Mapa del río: un color según cuántas veces se supera el máximo para riego.
 const cifra = (v) => fmt(v, v < 1.1 ? 2 : v < 10 ? 1 : 0);
 const trazado = [...geo.sanFrancisco, ...geo.rio];
-let halo, tramo, tramoLejos;
+let tramos, mapaL;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
-  metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['tox antigua', 'Muestra de hace más de dos semanas'], ['raya', 'Entre puntos lejanos o con muestras antiguas'], ['n0', 'Bajo el máximo'], ['azul', 'Río en azul: bajo el máximo o sin medir'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
-  ph: [['n0', 'pH dentro de la norma'], ['n2', 'pH fuera de la norma'], ['sin', 'No se mide en vivo']],
+  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['ani', 'Animales: borde rojo si hay muertes en investigación']],
+  ph: [['n0', 'pH dentro de la norma'], ['n3', 'pH fuera de la norma'], ['gris', 'No se mide en vivo']],
   vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
 function leyenda(raiz, id) {
@@ -134,25 +184,42 @@ const pasado = (e, metal) => {
   const m = ultima(e, metal);
   return m && m.fecha >= DERRAME && reciente(m) && !m[metal].bajo ? m[metal].valor / geo.toxicos[metal].max : 0;
 };
-// El río se tiñe entre dos puntos seguidos que, tras el derrame, dieron sobre el máximo.
+// Verde bajo el máximo; amarillo, naranjo y rojo mientras más se pasa.
+const nivel = (v) => (v <= 1 ? 'n0' : v <= 5 ? 'n1' : v <= 20 ? 'n2' : 'n3');
+const COLORES = [[0, [31, 157, 91]], [.15, [31, 157, 91]], [.45, [242, 183, 5]], [1, [240, 122, 26]], [1.5, [213, 43, 30]]];
+// Color continuo para el agua entre dos puntos, según el logaritmo de las veces que se pasa.
+function tinte(v) {
+  const x = Math.max(0, Math.log10(Math.max(v, .01)));
+  const i = COLORES.findIndex(([hasta]) => x <= hasta);
+  if (i === 0) return `rgb(${COLORES[0][1].join(' ')})`;
+  if (i < 0) return `rgb(${COLORES.at(-1)[1].join(' ')})`;
+  const [[d, de], [h, a]] = [COLORES[i - 1], COLORES[i]], p = (x - d) / (h - d);
+  return `rgb(${de.map((c, n) => Math.round(c + (a[n] - c) * p)).join(' ')})`;
+}
+// El río se pinta entre dos puntos seguidos medidos después del derrame, pasando de un color al otro.
 // Va punteado si entremedio hay puntos sin medir o si una de las muestras es antigua.
 const lugarEnRio = geo.estaciones.map(({ en }) => trazado.reduce((m, [a, b], i) => {
   const d = Math.hypot(a - en[0], b - en[1]);
   return d < m.d ? { d, i } : m;
 }, { d: Infinity }).i);
 function tenir() {
-  if (!tramo) return;
-  const llenas = [], lejos = [];
-  const medidos = capa === 'ph' ? [] : geo.estaciones
+  if (!tramos) return;
+  tramos.clearLayers();
+  if (capa === 'ph') return;
+  const medidos = geo.estaciones
     .map((e, i) => ({ i, m: ultima(e, capa) }))
     .filter(({ m }) => m && m.fecha >= DERRAME);
   medidos.slice(1).forEach((b, n) => {
     const a = medidos[n];
-    if (!pasa(a.m, capa) || !pasa(b.m, capa)) return;
     const seguro = b.i === a.i + 1 && reciente(a.m) && reciente(b.m);
-    (seguro ? llenas : lejos).push(trazado.slice(lugarEnRio[a.i], lugarEnRio[b.i] + 1));
+    const camino = trazado.slice(lugarEnRio[a.i], lugarEnRio[b.i] + 1);
+    const [va, vb] = [a.m, b.m].map((m) => Math.log10(Math.max(.05, veces(m, capa))));
+    const trozos = Math.min(14, camino.length - 1);
+    for (let k = 0; k < trozos; k++) {
+      const [i, j] = [k, k + 1].map((x) => Math.round((x / trozos) * (camino.length - 1)));
+      L.polyline(camino.slice(i, j + 1), { className: `tramo${seguro ? '' : ' lejos'}`, color: tinte(10 ** (va + (vb - va) * ((k + .5) / trozos))), weight: 8, interactive: false }).addTo(tramos);
+    }
   });
-  halo.setLatLngs(llenas); tramo.setLatLngs(llenas); tramoLejos.setLatLngs(lejos);
 }
 // En cada botón, lo peor que se midió de ese metal.
 function pintarCapas() {
@@ -162,7 +229,7 @@ function pintarCapas() {
     const peor = Math.max(...geo.estaciones.map((e) => pasado(e, id)));
     const medido = geo.estaciones.some((e) => { const m = ultima(e, id); return m && m.fecha >= DERRAME && reciente(m); });
     b.querySelector('b').textContent = peor > 1 ? `${cifra(peor)}×` : medido ? 'bajo' : 'sin datos';
-    b.classList.toggle('alto', peor > 1);
+    b.className = medido || peor > 1 ? nivel(peor) : '';
   });
   tenir();
 }
@@ -176,24 +243,99 @@ function marcaRio(e) {
   const nombre = `<b>${e.nombre}</b>`;
   if (capa === 'ph') {
     if (e.nombre !== 'Los Almendros' || phVisto === null) return { html: `<span></span>${nombre}`, clase: 'sin' };
-    return { html: `<span>${fmt(phVisto, 2)}</span><b>${e.nombre}, ${fecha(tVisto)}</b>`, clase: `${tVisto === ultimoDato ? 'vivo-ya ' : ''}${phVisto < 6.5 || phVisto > 8.5 ? 'n2' : 'n0'}` };
+    return { html: `<span>${fmt(phVisto, 2)}</span><b>${e.nombre}, ${fecha(tVisto)}</b>`, clase: `${tVisto === ultimoDato ? 'vivo-ya ' : ''}${phVisto < 6.5 || phVisto > 8.5 ? 'n3' : 'n0'}` };
   }
   const m = ultima(e, capa);
   if (!m) return { html: `<span></span>${nombre}`, clase: 'sin' };
   const v = veces(m, capa);
-  const nivel = m.fecha < DERRAME ? 'viejo' : !pasa(m, capa) ? 'n0' : `tox ${v <= 5 ? 'n1' : v <= 20 ? 'n2' : 'n3'}${reciente(m) ? '' : ' antigua'}`;
-  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span><b>${e.nombre}, ${fecha(m.fecha, false)}</b>`, clase: nivel };
+  const clase = m.fecha < DERRAME ? 'viejo' : `${pasa(m, capa) ? `tox ${nivel(v)}` : 'n0'}${reciente(m) ? '' : ' antigua'}`;
+  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span><b>${e.nombre}, ${fecha(m.fecha, false)}</b>`, clase };
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
   icono: iconoRio,
-  alCrear: (trazo) => {
+  encuadre: () => (angosto() && !hastaElMar
+    ? [[...trazado, geo.mina], { padding: [30, 44] }]
+    : [[...trazado, ...geo.maipo, geo.mina], { padding: angosto() ? [18, 24] : [40, 46] }]),
+  alCrear: (trazo, mapa) => {
+    mapaL = mapa;
     trazo([...geo.sanFrancisco, ...geo.rio.slice(0, geo.corte + 1)], 'cauce-medido', 8);
-    halo = trazo([], 'halo', 15);
-    tramo = trazo([], 'tramo', 7);
-    tramoLejos = trazo([], 'tramo lejos', 7);
+    tramos = L.layerGroup().addTo(mapa);
+    const rotulo = (en, texto, clase) => L.marker(en, { icon: L.divIcon({ html: `<b>${texto}</b>`, className: `rotulo ${clase}`, iconSize: null }), interactive: false, keyboard: false }).addTo(mapa);
+    rotulo(geo.maipo.at(-1), 'Desemboca en el mar', 'mar');
+    rotulo(geo.maipo[Math.round(geo.maipo.length * .5)], 'Río Maipo, sin mediciones aquí', 'maipo');
+    crearCapas(mapa);
+    // Muy de lejos no caben los animales ni todos los números.
+    const alejar = () => mapa.getContainer().classList.toggle('de-lejos', mapa.getZoom() < 9);
+    mapa.on('zoomend', alejar);
+    alejar();
     tenir();
+    $('#ver-capas').hidden = false;
   },
 });
+// En el celular el mapa parte en el Mapocho; el botón lo aleja hasta el mar.
+let hastaElMar = false;
+function angosto() { return innerWidth < 992; }
+$('#hasta-mar').addEventListener('click', (e) => {
+  hastaElMar = !hastaElMar;
+  mapaL.closePopup();
+  e.currentTarget.textContent = hastaElMar ? 'Ver solo el Mapocho' : 'Ver hasta el mar';
+  mapaRio.verTodo();
+});
+// Lo que se suma sobre el río: animales y plantas, y los canales que riegan con su agua.
+let capaVida, capaCanales, red = [];
+const CORRIDO = { 'Nacimiento del Mapocho': 'corrido-a', 'Club de Golf Los Leones': 'corrido-b', 'Santiago Centro': 'corrido-c' };
+function crearCapas(mapa) {
+  mapa.createPane('canales').style.zIndex = 350;
+  capaCanales = L.layerGroup().addTo(mapa);
+  capaVida = L.layerGroup(geo.lugares.map((l, i) => {
+    const { tipo } = l.grupos.todos, foto = fotoDe(l);
+    const html = `<span>${foto ? `<img src="/fotos/especies/${foto}.webp" alt="">` : ''}</span>`;
+    return L.marker(l.en, { title: `Animales y plantas: ${l.nombre}`, icon: L.divIcon({ html, className: `marca-vida ${tipo} ${CORRIDO[l.nombre] ?? ''}`, iconSize: null }), zIndexOffset: -200 })
+      .bindPopup(() => globoVida(l, i), { maxWidth: 270 });
+  })).addTo(mapa);
+  pedir('/canales.json').then((r) => { red = r; pintarRed(); }).catch(() => { $('#ver-capas [data-ver=canales]').hidden = true; });
+}
+const fotoDe = (l) => l.grupos.todos.foto ?? Object.values(l.grupos).find((g) => g.foto)?.foto;
+function globoVida(l, i) {
+  const { tipo } = l.grupos.todos, foto = fotoDe(l);
+  const caja = crear('div', '', 'globo');
+  if (foto) { const img = crear('img'); img.src = `/fotos/especies/${foto}.webp`; img.alt = ''; caja.append(img); }
+  const ver = crear('button', 'Ver qué vive aquí');
+  ver.type = 'button';
+  ver.addEventListener('click', () => {
+    verGrupo('todos');
+    mapaVida.elegir(i);
+    $('#tablero-vida').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+  });
+  caja.append(crear('b', l.nombre), crear('p', LEYENDA.vida.find(([t]) => t === tipo)[1], `estado ${tipo}`), crear('p', Object.keys(l.grupos).filter((g) => g !== 'todos').map((g) => NOMBRE_GRUPO[g]).join(', ')), ver);
+  return caja;
+}
+const NOMBRE_GRUPO = { aves: 'Aves', peces: 'peces', anfibios: 'ranas y sapos', mamiferos: 'mamíferos', fondo: 'vida del fondo', plantas: 'plantas' };
+function pintarRed() {
+  if (!capaCanales) return;
+  const id = capa === 'ph' ? null : capa;
+  const medidas = id ? Object.fromEntries(canalesDe(id).map((m) => [m.nombre.toLowerCase(), m])) : {};
+  capaCanales.clearLayers();
+  for (const c of [...red].sort((a, b) => Boolean(medidas[a.mide]) - Boolean(medidas[b.mide]))) {
+    const m = medidas[c.mide];
+    const globo = crear('div', '', 'globo');
+    globo.append(crear('b', `Canal ${m ? m.nombre : c.nombre}`));
+    if (m) {
+      const v = veces(m, id), p = crear('p', `${fecha(m.fecha, false)}, `);
+      p.append(enlace(`${m.quien}, ${m.documento}`, m.url));
+      globo.append(crear('p', `${geo.toxicos[id].nombre}: ${pasa(m, id) ? `${cifra(v)} veces el máximo para riego` : 'bajo el máximo para riego'}`), p);
+    } else globo.append(crear('p', id ? `Sin mediciones de ${geo.toxicos[id].nombre.toLowerCase()}. Riega con agua del Mapocho.` : 'Riega con agua del Mapocho.'));
+    L.polyline(c.trazo, { pane: 'canales', className: `canal${m ? '' : ' sin-medir'}`, color: m ? tinte(veces(m, id)) : '#7d8db0', weight: m ? 3.5 : 1.5 }).bindPopup(globo).addTo(capaCanales);
+    // Una línea invisible más gruesa, para poder tocar el canal con el dedo.
+    L.polyline(c.trazo, { pane: 'canales', opacity: 0, weight: 14 }).bindPopup(globo).addTo(capaCanales);
+  }
+}
+document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEventListener('click', () => {
+  const ver = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', ver);
+  const c = b.dataset.ver === 'vida' ? capaVida : capaCanales;
+  if (ver) c.addTo(mapaL); else c.remove();
+}));
 const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;
@@ -205,6 +347,7 @@ function verCapa(id) {
   tenir();
   pintarFichas();
   pintarCanales();
+  pintarRed();
   mapaRio.pintar();
 }
 $('#tablero-rio').addEventListener('click', (e) => {
@@ -330,16 +473,19 @@ function pintarFichas() {
 }
 // Canales de riego, para el mismo metal que se eligió en el mapa.
 let canales = [];
-function pintarCanales() {
-  const id = capa === 'ph' ? 'manganeso' : capa;
-  const nombre = geo.toxicos[id].nombre.toLowerCase();
+function canalesDe(id) {
   // De cada canal, la muestra más nueva, sea de la DGA o de ACHIPIA, y la del día anterior en que se midió.
   const porCanal = {};
   for (const m of [...geo.canales, ...canales.map((c) => ({ quien: 'DGA', documento: `informe ${c.informe}`, ...c }))]) if (m[id]) (porCanal[m.nombre.toLowerCase()] ??= []).push(m);
-  const lista = Object.values(porCanal).map((todas) => {
+  return Object.values(porCanal).map((todas) => {
     const [m, ...antes] = todas.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     return { ...m, antes: antes.find((x) => x.fecha.slice(0, 10) !== m.fecha.slice(0, 10)) };
   }).sort((a, b) => veces(b, id) - veces(a, id));
+}
+function pintarCanales() {
+  const id = capa === 'ph' ? 'manganeso' : capa;
+  const nombre = geo.toxicos[id].nombre.toLowerCase();
+  const lista = canalesDe(id);
   const n = lista.filter((m) => pasa(m, id)).length;
   $('#canales-texto').textContent = !lista.length ? `No hay mediciones de ${nombre} en los canales. Elige otro tóxico en el mapa.`
     : n ? `${n} de ${lista.length} canales tenían más ${nombre} que el máximo para riego en su última medición oficial.`
@@ -358,15 +504,16 @@ function pintarMetales(nuevos) {
   pintarCapas();
   pintarFichas();
   pintarCanales();
+  pintarRed();
 }
 
 // Línea de tiempo. La interacción sigue el patrón "Time Slider" de open-ui (ref. 1490070453).
 const pista = $('#tiempo');
 const rio = $('#tablero-rio');
 function color(ph) {
-  // Azul claro dentro de la norma (6,5 o más), rojo cuando se acidifica.
+  // Verde dentro de la norma (6,5 o más), rojo cuando se acidifica.
   const x = Math.min(1, Math.max(0, (6.5 - ph) / 1.2));
-  const mezcla = [[79, 163, 255], [213, 43, 30]];
+  const mezcla = [[31, 157, 91], [213, 43, 30]];
   return `rgb(${mezcla[0].map((v, i) => Math.round(v + (mezcla[1][i] - v) * x)).join(' ')})`;
 }
 function juicio(ph) {

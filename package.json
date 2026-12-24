@@ -9,7 +9,8 @@
     "sma": "python3 herramientas/sma.py",
     "test": "node --test pruebas/*.test.js",
     "siss": "node herramientas/siss.mjs",
-    "registros": "node herramientas/registros.mjs"
+    "registros": "node herramientas/registros.mjs",
+    "trazados": "node herramientas/trazados.mjs"
   },
   "engines": {
     "node": ">=20"

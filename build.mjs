@@ -10,7 +10,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos, trazados] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos', 'trazados'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -128,6 +128,7 @@ const geo = {
   corte,
   canales,
   sanFrancisco: puntos(mapa.sanFrancisco),
+  maipo: trazados.maipo,
   estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: muestras(e) })),
   lugares: lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo ?? x.foto }])) })),
 };
@@ -175,6 +176,15 @@ const valores = {
   MONITOREOS: vida.monitoreos.map((m) => `<li><h4>${esc(m.quien)}</h4><p>${esc(m.que)}</p><p class="chico"><strong>Resultados: ${esc(m.resultado.toLowerCase())}.</strong> ${link(m.fuente.nombre, m.fuente.url)}</p></li>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),
 };
+// Cada canal medido, con su nombre en la red de la CNR. Si cambia un nombre allá, la construcción avisa.
+const EN_CNR = {
+  'las mercedes': ['las mercedes'], 'esperanza alto': ['esperanza alto'], 'esperanza bajo': ['esperanza bajo'], bombilla: ['bombilla'],
+  'tuc castillo y santa cruz': ['tuc castillo y santa cruz', 'castillo', 'santa cruz'], chinihue: ['chiñihue'], manresa: ['las manresas'],
+  'san josé': ['san jose dos'], 'lo aguirre': ['lo aguirre'], paico: ['el paico'], 'san miguel': ['san miguel'], romero: ['romero'], mallarauco: ['mallarauco'],
+};
+for (const n of Object.values(EN_CNR).flat()) if (!trazados.canales.some((c) => c.nombre === n)) throw new Error(`trazados.json: falta el canal ${n}`);
+const nombreCanal = (n) => n.replace(/^d /, 'derivado ').replace(/^sd /, 'subderivado ').replace(/^tuc /, 'tramo común ').replace(/(^|\s)(?!(?:de|del|y|la|las|los|el)\s)(\S)/g, (_, a, b) => a + b.toUpperCase()).replace(/^./, (c) => c.toUpperCase());
+const red = trazados.canales.map((c) => ({ nombre: nombreCanal(c.nombre), mide: Object.keys(EN_CNR).find((k) => EN_CNR[k].includes(c.nombre)), trazo: c.trazo }));
 const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (!(k in valores)) throw new Error(`Falta el valor ${k}`);
   return valores[k];
@@ -186,6 +196,7 @@ for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(
 await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
+await writeFile('public/canales.json', JSON.stringify(red));
 for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 // Los mismos datos, para abrir en una planilla.
 const csv = (filas) => `\ufeff${filas.map((f) => f.map((x) => (/[",\n]/.test(x ?? '') ? `"${String(x).replace(/"/g, '""')}"` : x ?? '')).join(',')).join('\n')}\n`;
