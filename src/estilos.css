@@ -103,7 +103,9 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .capas button[aria-pressed=true]{background:var(--tox);color:var(--blanco)}
 .capas button[aria-pressed=true] b{color:inherit}
 #tablero-rio .capas b::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.4rem;vertical-align:.05em;background:var(--c,#7c97cc)}
-.ver-capas{display:flex;flex-wrap:wrap;gap:.5rem;margin-left:auto}
+.ver-capas:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1.75rem}
+.ver-capas span{font-weight:600;margin-right:.25rem}
+.ver-capas button[aria-pressed=true]::before{content:"✓";margin-right:.4rem}
 .ver-capas button{font:inherit;font-weight:500;color:var(--blanco);background:none;border:1px solid #ffffff73;border-radius:12px;min-height:2.75rem;padding:.35rem 1.1rem;cursor:pointer}
 .ver-capas button:hover{background:#ffffff1f}
 .ver-capas button[aria-pressed=true]{background:var(--blanco);border-color:var(--blanco);color:var(--azul)}
@@ -133,9 +135,9 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .rotulo b{position:absolute;translate:-50% 0;white-space:nowrap;font-size:.85rem;color:var(--noche);background:#ffffffe6;border-radius:6px;padding:0 .4rem}
 .rotulo.mar b{top:.9rem;translate:-1rem 0}
 .rotulo.maipo b{top:1rem;font-weight:500;color:var(--gris)}
-#tablero-rio .de-lejos .marca-mapa:not(.elegida) :is(span,b),.de-lejos .rotulo.maipo{display:none}
+.de-lejos .marca-mapa.rio:not(.elegida) :is(span,b),.de-lejos .rotulo.maipo{display:none}
 .de-lejos .rotulo.mar b{top:-2.3rem}
-#tablero-rio .de-lejos .elegida b{display:none}
+.de-lejos .marca-mapa.rio.elegida b{display:none}
 .leaflet-popup-content-wrapper{border-radius:14px}
 .leaflet-popup-content{margin:1rem 1.1rem;font-size:.95rem;line-height:1.45}
 .globo{min-width:11rem}
@@ -226,25 +228,25 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .sin{--c:var(--blanco);--t:var(--tinta)}
 .marca-mapa:is(.vivo-ya,.tox,.foto)::before{content:"";width:2.7rem;height:2.7rem;border-radius:50%;background:var(--c);animation:onda var(--ritmo,2s) ease-out infinite}
 /* En el mapa del río: un punto sobre el cauce y el número al lado. */
-#tablero-rio .marca-mapa::after{content:"";position:absolute;translate:-50% -50%;width:.95rem;height:.95rem;border-radius:50%;background:var(--c);border:2px solid var(--blanco);box-shadow:0 1px 4px #0a1f4d73}
-#tablero-rio .marca-mapa.sin::after{border-color:#5d6b88}
-#tablero-rio .marca-mapa::before{width:1rem;height:1rem}
-#tablero-rio .marca-mapa span{min-width:0;height:auto;padding:.22rem .5rem .3rem;line-height:1.15;text-align:center;border-width:2px;border-radius:9px;z-index:1}
-#tablero-rio .marca-mapa.sin span{display:none}
-#tablero-rio .marca-mapa.elegida span{outline-width:2px}
-#tablero-rio .arriba{--y:-1.95rem;--ny:-3.75rem}
-#tablero-rio .abajo{--y:1.95rem;--ny:3.75rem}
+.mapa .marca-mapa.rio::after{content:"";position:absolute;translate:-50% -50%;width:.95rem;height:.95rem;border-radius:50%;background:var(--c);border:2px solid var(--blanco);box-shadow:0 1px 4px #0a1f4d73}
+.mapa .marca-mapa.rio.sin::after{border-color:#5d6b88}
+.mapa .marca-mapa.rio::before{width:1rem;height:1rem}
+.mapa .marca-mapa.rio span{min-width:0;height:auto;padding:.22rem .5rem .3rem;line-height:1.15;text-align:center;border-width:2px;border-radius:9px;z-index:1}
+.mapa .marca-mapa.rio.sin span{display:none}
+.mapa .marca-mapa.rio.elegida span{outline-width:2px}
+.mapa .marca-mapa.rio.arriba{--y:-1.95rem;--ny:-3.75rem}
+.mapa .marca-mapa.rio.abajo{--y:1.95rem;--ny:3.75rem}
 .marca-mapa span small{display:block;font-size:.68rem;font-weight:500;line-height:1}
-#tablero-rio .marca-mapa span{top:var(--y,0)}
-#tablero-rio .marca-mapa b{top:var(--ny,1.7rem);z-index:2}
-#tablero-rio .sin b{top:var(--y)}
-#tablero-rio .derecha span{left:2.3rem}
-#tablero-rio .izquierda span{left:-2.5rem}
-#tablero-rio .corrido span{left:-.55rem}
-#tablero-rio .marca-mapa.elegida span{transform:scale(1.08)}
-#tablero-rio .marca-mapa.sin::after{width:.8rem;height:.8rem}
-#tablero-rio .antigua::before{display:none}
-#tablero-rio .antigua span{background:var(--blanco);color:var(--noche);border:2px dashed var(--c)}
+.mapa .marca-mapa.rio span{top:var(--y,0)}
+.mapa .marca-mapa.rio b{top:var(--ny,1.7rem);z-index:2}
+.mapa .marca-mapa.rio.sin b{top:var(--y)}
+.mapa .marca-mapa.rio.derecha span{left:2.3rem}
+.mapa .marca-mapa.rio.izquierda span{left:-2.5rem}
+.mapa .marca-mapa.rio.corrido span{left:-.55rem}
+.mapa .marca-mapa.rio.elegida span{transform:scale(1.08)}
+.mapa .marca-mapa.rio.sin::after{width:.8rem;height:.8rem}
+.mapa .marca-mapa.rio.antigua::before{display:none}
+.mapa .marca-mapa.rio.antigua span{background:var(--blanco);color:var(--noche);border:2px dashed var(--c)}
 .marca-mapa.foto{--ritmo:3s}
 .marca-mapa.foto:is(.investigacion,.reporte){--ritmo:1.4s}
 .marca-mapa.foto::before{width:3.4rem;height:3.4rem}
@@ -276,8 +278,8 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .monitoreo{--c:var(--azul)}
 .registro{--c:#8fb4f5}
 .estado.registro{background:var(--cielo);color:var(--noche)}
-#tablero-vida .sin span{min-width:0;width:1rem;height:1rem;padding:0;border-color:#5d6b88}
-#tablero-vida .sin b{top:1.5rem}
+.mapa .marca-mapa.vida.sin span{min-width:0;width:1rem;height:1rem;padding:0;border-color:#5d6b88}
+.mapa .marca-mapa.vida.sin b{top:1.5rem}
 .estado.investigacion{background:var(--rojo);color:var(--blanco)}
 .estado.reporte{background:#f6a79f;color:#4a0c06}
 .estado.monitoreo{background:var(--azul);color:var(--blanco)}
@@ -383,39 +385,47 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 #mapa-frutas .leyenda i{border-radius:3px}
 #mapa-frutas .leyenda .chile{background:#6f97e0}
 #mapa-frutas .leyenda .rio{width:1.5rem;height:.25rem;vertical-align:middle;background:var(--rojo)}
-.zona{fill:#6f97e0;fill-opacity:.42;stroke:#3d6cc4}
-.zona.rm{fill:var(--azul);fill-opacity:.5;stroke:var(--azul)}
+.zona{fill:#6f97e0;fill-opacity:.24;stroke:#3d6cc4}
+.zona.rm{fill:var(--azul);fill-opacity:.08;stroke:var(--azul)}
 .via{fill:none;stroke-linecap:round}
 .via.orilla{stroke:var(--blanco)}
 .via.asfalto{stroke:#3b4660}
 .via.linea{stroke:var(--blanco);stroke-dasharray:6 7;stroke-linecap:butt}
 #mapa-frutas .leyenda .via{width:1.7rem;height:.5rem;border-radius:3px;box-shadow:none;vertical-align:.05em;background:linear-gradient(90deg,var(--blanco) 60%,transparent 0) 0 50%/.5rem 1.5px repeat-x #3b4660}
-.camion{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
-.mapa .camion svg{position:absolute;z-index:0;left:-1.55rem;top:-1.6rem;width:3.1rem;height:2rem;filter:drop-shadow(0 2px 3px #0a1f4d59)}
-.camion span{position:absolute;z-index:1;left:-1.35rem;top:-1.38rem;width:1.65rem;text-align:center;font-size:1rem;line-height:1.35rem}
-.mapa .camion.izquierda svg{transform:scaleX(-1)}
-.camion.izquierda span{left:-.3rem}
-.leaflet-camiones-pane{pointer-events:none}
 /* Lo que se esconde del mapa según lo que se esté mirando. */
-.mapa:not([data-modo=frutas]) .rio-frutas,.mapa[data-modo=frutas] :is(.cauce,.cauce-borde,.cauce-medido,.tramo,.flujo,.rotulo,.marca-mina,.punto-canal,.leaflet-comunas-pane,.leaflet-canales-pane),.mapa[data-modo=vida] :is(.rotulo,.punto-canal,.leaflet-canales-pane),.mapa[data-modo] .ficha-comuna:not([data-modo=agua] *){display:none!important}
+.mapa[data-modo]:not([data-modo=agua]) .ficha-comuna{display:none}
+/* Mientras se elige otra cosa, las fotos de animales van chicas, al lado del río. */
+.corrido-a{--dx:3.7rem}
+.corrido-b{--dx:3rem;--dy:3rem}
+.corrido-c{--dx:1.6rem;--dy:-1.9rem}
+.mapa:not([data-modo=vida]) .marca-mapa.vida span{left:var(--dx,1.7rem);top:var(--dy,1.7rem);width:2.1rem;height:2.1rem;min-width:0;border-width:3px;outline:0;transform:none;box-shadow:0 0 0 1.5px var(--blanco),0 2px 6px #0a1f4d59}
+.mapa:not([data-modo=vida]) .marca-mapa.vida:hover span{transform:scale(1.2)}
+.mapa:not([data-modo=vida]) .marca-mapa.vida:is(.sin,:not(:has(img))),.mapa:not([data-modo=vida]) .marca-mapa.vida b,.mapa:not([data-modo=vida]) .marca-mapa.vida::before,.de-lejos .marca-mapa.vida{display:none!important}
+/* Al elegir animales, los puntos del río quedan solo con su color. */
+.mapa[data-modo=vida] .marca-mapa.rio :is(span,b){display:none}
+.letrero{white-space:nowrap}
+.letrero b{position:absolute;translate:-50% -50%;background:var(--blanco);color:var(--noche);border:2px solid #3b4660;border-radius:8px;padding:.15rem .5rem;font-size:.92rem;font-weight:600;line-height:1.3;cursor:pointer}
+.recorrido{font:inherit;font-weight:600;color:var(--azul);background:var(--hielo);border:0;border-radius:10px;min-height:2.75rem;padding:.3rem .9rem;margin-top:.8rem;cursor:pointer}
+.recorrido:hover{background:#d7e2f6}
+.muy-lejos :is(.cauce,.tramo){stroke-width:3px}
+.muy-lejos .cauce-borde{stroke-width:5px}
+.muy-lejos .plaza:not(.elegida) b,.muy-lejos .marca-mapa.rio,.muy-lejos :is(.rotulo,.marca-mina,.leaflet-comunas-pane,.leaflet-canales-pane,.punto-canal){display:none!important}
 #mapa-frutas .mapa{order:-2}
 .ficha-fruta{order:-1}
-.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;padding:.3rem;margin-bottom:1.75rem;border-radius:16px;background:#002a7d;scroll-margin-top:5.5rem}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;padding:.3rem;margin-bottom:.9rem;border-radius:16px;background:#002a7d;scroll-margin-top:5.5rem}
 .modos button{font:inherit;font-size:1.15rem;font-weight:600;line-height:1.2;color:var(--blanco);background:none;border:0;border-radius:12px;min-height:3.4rem;padding:.4rem .5rem;cursor:pointer}
 .modos button:hover{background:#ffffff1f}
 .modos button[aria-pressed=true]{background:var(--blanco);color:var(--azul)}
 .vivo .grupos{--tox:var(--noche)}
 .frutas-pie,.solo-vida{max-width:85ch;margin-top:1.25rem!important}
 .vivo :is(.frutas-pie,.solo-vida) a{color:inherit}
-.rio-frutas{stroke:var(--rojo);fill:none}
 .plaza{white-space:nowrap;font:500 .85rem/1 "Instrument Sans",Arial,sans-serif;color:var(--tinta)}
 .plaza i{position:absolute;left:0;top:0;width:.8rem;height:.8rem;border-radius:50%;background:var(--blanco);border:2px solid var(--noche);transform:translate(-50%,-50%)}
 .plaza i::after{content:"";position:absolute;inset:-1rem}
 .plaza b{position:absolute;left:.75rem;top:0;transform:translateY(-50%);background:#fffffff0;border-radius:6px;padding:.25rem .4rem;font-weight:500}
 .plaza.elegida i{width:1.15rem;height:1.15rem;background:var(--noche);border-color:var(--blanco)}
 .plaza.elegida b{left:.95rem;font-weight:600;background:var(--noche);color:var(--blanco)}
-.muy-lejos .plaza:not(.elegida,.pais) b{display:none}
-.plaza.pais b{left:0;transform:translate(-50%,-50%)}
+.mapa:not([data-modo=frutas]) .plaza:not(.elegida){display:none}
 .frutas-pie{margin-top:2rem;max-width:80ch}
 .vida h3:not(.aviso h3,.panel h3){color:var(--azul)}
 .vida h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;margin-top:4rem;margin-bottom:1.25rem}
@@ -569,12 +579,13 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .vista .paneles{max-height:42rem;overflow-y:auto}
   #hasta-mar{display:none}
   .canasta{max-height:none;flex:1;min-height:0}
-  .ficha-fruta{position:absolute;right:4rem;top:1rem;width:16rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
+  .buscar{grid-template-columns:1fr 8rem;gap:.6rem}
+  .filtros button{min-height:2.4rem}
+  .ficha-fruta{position:absolute;right:1rem;bottom:5.5rem;width:16rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
   /* La ficha va sobre el mapa, en la esquina donde no pasa el río. */
   .vivo .vista{display:block;position:relative}
   .vivo .lienzo{flex:none;height:45rem}
-  .mapa[data-modo=frutas] .leaflet-bottom.leaflet-left{left:21.5rem}
-  .elegir{position:absolute;left:1rem;top:1rem;z-index:2;width:20rem;height:43rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
+  .elegir{position:absolute;left:1rem;top:1rem;z-index:2;width:20rem;height:29rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
   .vivo .paneles{position:absolute;left:1rem;top:1rem;width:20rem;max-height:29rem;background:var(--blanco);border-radius:var(--radio);box-shadow:0 6px 24px #0a1f4d33}
   .vivo .panel{padding:1.4rem}
   #tablero-rio .panel h3{padding-right:2.6rem}
@@ -604,8 +615,12 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   #tablero-rio .mandos{gap:.5rem;justify-content:start}
   .recorrer{padding-inline:1rem;font-size:.95rem}
   #tablero-rio .mandos h3{order:1;flex-basis:100%}
-  .ver-capas:not([hidden]){display:contents}
-  .ver-capas button{padding-inline:.8rem;font-size:.95rem}
+  .ver-capas:not([hidden]){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:1.25rem}
+  .ver-capas>*{flex:none}
+  .ver-capas button,#limite{padding-inline:.8rem;font-size:.95rem}
+  .letrero b{font-size:.78rem;padding:.05rem .35rem;border-width:1.5px}
+  .plaza.elegida b{display:none}
+  .mapa:not([data-modo=vida]) .marca-mapa.vida span{width:1.7rem;height:1.7rem;border-width:2px}
   .vivo .lienzo{height:27rem}
   .globo img{display:none}
   .comparar tbody:not(.grupo) th:first-child{white-space:normal;max-width:6.2rem;line-height:1.25}

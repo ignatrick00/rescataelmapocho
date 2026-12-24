@@ -27,7 +27,7 @@ function hace(t) {
 // Mapas. Usan Leaflet; si no carga, quedan el dibujo del río y las fichas.
 const geo = JSON.parse($('#geo').textContent);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function tablero(raiz, lugares, { alCrear, alListo, alElegir, icono, encuadre, masAgua }) {
+function tablero(raiz, lugares, { tipo, alTocar, alCrear, alListo, alElegir, icono, encuadre, masAgua }) {
   const botones = [...raiz.querySelectorAll('.estaciones button')];
   const paneles = [...raiz.querySelectorAll('.panel')];
   const caja = raiz.querySelector('.lienzo');
@@ -36,8 +36,9 @@ function tablero(raiz, lugares, { alCrear, alListo, alElegir, icono, encuadre, m
   function pintar() {
     marcas.forEach((m, n) => {
       const { html, clase } = icono(lugares[n], n);
-      m.setIcon(L.divIcon({ html, className: `marca-mapa ${clase}${n === actual ? ' elegida' : ''}`, iconSize: null }));
-      m.setZIndexOffset(n === actual ? 1000 : clase.startsWith('sin') ? -500 : 0);
+      m.setIcon(L.divIcon({ html, className: `marca-mapa ${tipo} ${clase}${n === actual ? ' elegida' : ''}`, iconSize: null }));
+      // Los números del río van siempre encima de las fotos, salvo al elegir animales.
+      m.setZIndexOffset(tipo === 'vida' && modo !== 'vida' ? -800 : n === actual ? 1000 : clase.startsWith('sin') ? -500 : 0);
     });
   }
   function elegir(i, mover = true) {
@@ -81,7 +82,7 @@ function tablero(raiz, lugares, { alCrear, alListo, alElegir, icono, encuadre, m
     new IntersectionObserver(([e]) => caja.classList.toggle('visible', e.isIntersecting)).observe(caja);
   }
   function ponerMarcas() {
-    marcas = lugares.map((l, n) => L.marker(l.en, { title: l.nombre, icon: L.divIcon({ iconSize: null }) }).on('click', () => { parar(); elegir(n, false); }));
+    marcas = lugares.map((l, n) => L.marker(l.en, { title: l.nombre, icon: L.divIcon({ iconSize: null }) }).on('click', () => { parar(); alTocar(); elegir(n, false); }));
     grupoMarcas = L.layerGroup(marcas);
     pintar();
   }
@@ -175,8 +176,8 @@ function corriente(mapa, caja, aguas, masAgua) {
   function dibujar() {
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
     ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
-    // Se dibujan juntos los trozos del mismo grosor y brillo: es mucho más liviano.
-    for (const { grosor, luz, grupo } of grupos) {
+    // Se dibujan juntos los trozos del mismo grosor y brillo: es mucho más liviano. Muy de lejos, el agua no se nota.
+    for (const { grosor, luz, grupo } of mapa.getZoom() < 7.5 ? [] : grupos) {
       // La cola se desvanece: eso muestra hacia dónde va el agua, aunque esté en pausa.
       for (let k = 0; k < 4; k++) {
         ctx.globalAlpha = luz * [.15, .35, .65, 1][k];
@@ -191,6 +192,7 @@ function corriente(mapa, caja, aguas, masAgua) {
       }
     }
     ctx.globalAlpha = 1;
+    frutas.pintarCamiones(ctx, origen);
   }
   medir();
   mapa.on('moveend resize viewreset', medir);
@@ -220,11 +222,9 @@ function corriente(mapa, caja, aguas, masAgua) {
     const t = ahora - antes;
     // Al ritmo de la pantalla, y solo con el mapa a la vista.
     if (corre && !moviendo && ahora > ocupado && caja.classList.contains('visible')) {
-      if (modo === 'frutas') frutas.andar(Math.min(100, t) / 1000);
-      else {
-        for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
-        dibujar();
-      }
+      for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
+      frutas.andar(Math.min(100, t) / 1000);
+      dibujar();
     }
     antes = ahora;
     requestAnimationFrame(andar);
@@ -232,7 +232,7 @@ function corriente(mapa, caja, aguas, masAgua) {
   return medir;
 }
 
-// Un solo mapa para todo. Al cambiar entre el agua, las frutas y la vida, el mapa se mueve a ese tablero.
+// Un solo mapa para todo, siempre con el Mapocho a la vista. Los botones grandes cambian lo que se elige, no lo que se ve.
 let modo = 'agua';
 const TABLEROS = { agua: '#tablero-rio', frutas: '#mapa-frutas', vida: '#tablero-vida' };
 const figura = $('#tablero-rio .mapa');
@@ -246,23 +246,18 @@ function verModo(m) {
     $('.solo-vida').hidden = m !== 'vida';
     figura.dataset.modo = m;
     $(`${TABLEROS[m]} .vista`).prepend(figura);
+    mapaVida.pintar();
   }
-  if (m === 'frutas') frutas.cargar();
+  // Al elegir frutas o animales, se prenden si estaban apagados.
+  const capaDe = $(`#ver-capas [data-ver=${m}]`);
+  if (capaDe?.getAttribute('aria-pressed') === 'false') capaDe.click();
   if (!mapaL) return;
   mapaL.closePopup();
-  // Las frutas llegan de todo Chile y de otros países; el agua y la vida se miran de cerca.
-  if (m === 'frutas') { mapaL.setMaxBounds(null); mapaL.setMinZoom(3); }
   mapaL.invalidateSize({ pan: false });
-  mapaRio.mostrar(m === 'agua');
-  mapaVida.mostrar(m === 'vida');
-  frutas.mostrar(m === 'frutas');
-  encuadrar();
-  if (m !== 'frutas') { mapaL.setMinZoom(8); mapaL.setMaxBounds(L.latLngBounds([...trazado, ...geo.maipo]).pad(.6)); }
+  if (m !== 'frutas') frutas.volver();
 }
 function encuadrar() {
-  if (modo === 'frutas') frutas.dibujar();
-  else if (modo === 'vida') mapaVida.verTodo(false);
-  else mapaRio.verTodo(false);
+  if (!frutas.alejado()) mapaRio.verTodo(false);
 }
 $('#modos').addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.modo; if (m) verModo(m); });
 // Los enlaces al mapa abren la vista que corresponde.
@@ -395,11 +390,16 @@ function marcaRio(e) {
   pintar();
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
-  alListo: () => verModo(modo),
+  tipo: 'rio',
+  alTocar: () => verModo('agua'),
+  alListo: () => {
+    mapaVida.mostrar(true);
+    frutas.mostrar(true);
+    frutas.cargar();
+    verModo(modo);
+  },
   icono: iconoRio,
-  encuadre: () => (angosto() && !hastaElMar
-    ? [[...trazado, geo.mina], { padding: [30, 44] }]
-    : [[...trazado, ...geo.maipo, geo.mina], { padding: angosto() ? [18, 24] : [40, 46] }]),
+  encuadre: () => encuadreRio(),
   // Los canales vienen dibujados aguas abajo en la red de la CNR.
   masAgua: () => (mapaL?.hasLayer(capaCanales) ? red.flatMap((c) => c.trazo.map((trazo) => (c.mide ? { trazo, ancho: 1.8, grosor: .8, cada: 9 } : { trazo, ancho: .6, grosor: .6, cada: 13 }))) : []),
   alCrear: (trazo, mapa) => {
@@ -422,8 +422,14 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
 // En el celular el mapa parte en el Mapocho; el botón lo aleja hasta el mar.
 let hastaElMar = false;
 function angosto() { return innerWidth < 992; }
+function encuadreRio() {
+  return angosto() && !hastaElMar
+    ? [[...trazado, geo.mina], { padding: [30, 44] }]
+    : [[...trazado, ...geo.maipo, geo.mina], { padding: angosto() ? [18, 24] : [40, 46] }];
+}
 $('#hasta-mar').addEventListener('click', (e) => {
   hastaElMar = !hastaElMar;
+  frutas.volver();
   elegirComuna('', false);
   mapaL.closePopup();
   e.currentTarget.textContent = hastaElMar ? 'Ver solo el Mapocho' : 'Ver hasta el mar';
@@ -534,16 +540,20 @@ function pintarRed() {
 document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEventListener('click', () => {
   const ver = b.getAttribute('aria-pressed') !== 'true';
   b.setAttribute('aria-pressed', ver);
-  if (ver) capaCanales.addTo(mapaL); else capaCanales.remove();
-  mapaRio.moverAgua();
+  const cual = b.dataset.ver;
+  if (cual === 'vida') mapaVida.mostrar(ver);
+  else if (cual === 'frutas') { frutas.mostrar(ver); $('#frutas-pie').hidden = !ver; }
+  else { if (ver) capaCanales.addTo(mapaL); else capaCanales.remove(); mapaRio.moverAgua(); }
+  // Si se apaga lo que se estaba eligiendo, se vuelve al agua.
+  if (!ver && cual === modo) verModo('agua');
   $('#tablero-rio').classList.toggle(`con-${b.dataset.ver}`, ver);
 }));
 const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;
   capa = id;
-  $('#tablero-rio').dataset.capa = id;
-  document.querySelectorAll('#tablero-rio [data-capa]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.capa === id));
+  $('#tablero-rio').dataset.capa = figura.dataset.capa = id;
+  capas.forEach((b) => b.setAttribute('aria-pressed', b.dataset.capa === id));
   leyenda($('#tablero-rio'), id === 'ph' ? 'ph' : 'metal');
   if (id !== 'ph') $('#tablero-rio .leyenda').append(crear('strong', `Máximo de ${geo.toxicos[id].nombre.toLowerCase()} para riego: ${fmt(geo.toxicos[id].max, 3)} mg/L. No es el límite para beber.`));
   if (!fechasDe(id).includes(dia)) dia = '';
@@ -652,16 +662,20 @@ $('#tablero-rio').addEventListener('click', (e) => {
 });
 
 // Mapa de flora y fauna.
+// De acompañantes, las fotos van chicas y al lado del punto, para no tapar los números del río.
+const CORRIDO = { 'Nacimiento del Mapocho': 'corrido-a', 'Club de Golf Los Leones': 'corrido-b', 'Santiago Centro': 'corrido-c' };
 let grupo = 'todos';
 const comuna = $('#comuna');
 const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
-  encuadre: () => [[...trazado, geo.mina], angosto() ? { padding: [30, 44] } : { paddingTopLeft: [350, 50], paddingBottomRight: [70, 50] }],
+  tipo: 'vida',
+  alTocar: () => verModo('vida'),
+  encuadre: () => encuadreRio(),
   // El selector de comuna sigue al lugar elegido.
   alElegir: (i) => { if (comuna.value !== '' && Number(comuna.value) !== i) comuna.value = ''; },
   icono: (l) => {
-    const x = l.grupos[grupo];
-    if (!x) return { html: `<span></span><b>${l.nombre}</b>`, clase: 'sin' };
-    return { html: `<span>${x.foto ? `<img src="/fotos/especies/${x.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${x.tipo}` };
+    const x = l.grupos[grupo], lado = CORRIDO[l.nombre] ?? '';
+    if (!x) return { html: `<span></span><b>${l.nombre}</b>`, clase: `sin ${lado}` };
+    return { html: `<span>${x.foto ? `<img src="/fotos/especies/${x.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${x.tipo} ${lado}` };
   },
 });
 const vidaBotones = [...document.querySelectorAll('#tablero-vida .estaciones button')];
@@ -1205,17 +1219,16 @@ document.addEventListener('keydown', (e) => {
 const DIBUJO = { Cereza: '🍒', Palta: '🥑', Lechuga: '🥬', Tomate: '🍅', Limón: '🍋', Nectarín: '🍑', Cebolla: '🧅', Pimiento: '🫑', Manzana: '🍎', Naranja: '🍊', Frutilla: '🍓', Repollo: '🥬', Papa: '🥔', Plátano: '🍌', Sandía: '🍉', Piña: '🍍', Durazno: '🍑', Brócoli: '🥦', Choclo: '🌽', Arándano: '🫐', Ajo: '🧄', Coliflor: '🥦', Mango: '🥭', Zanahoria: '🥕', Ají: '🌶️', Damasco: '🍑', Mandarina: '🍊', Melón: '🍈', Uva: '🍇', Pepino: '🥒', Pera: '🍐', Berenjena: '🍆', Kiwi: '🥝', Pomelo: '🍊', Coco: '🥥', Camote: '🍠', Zapallo: '🎃', Arveja: '🫛' };
 const ORIGENES = {
   todas: ['Todas', () => true],
-  rm: ['De la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
-  otras: ['Solo de otros lugares', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
+  rm: ['Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
+  otras: ['De otros lugares', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
 };
-const CAMION = '<svg viewBox="0 0 50 32" aria-hidden="true"><path d="M31 10h8.500l7.500 7.500V26H31z" fill="#d52b1e"/><path d="M34.500 13h4l4 4.500h-8z" fill="#fff"/><rect x="2" y="3" width="29" height="23" rx="3" fill="#fff" stroke="#0a1f4d" stroke-width="2"/><g fill="#0a1f4d"><circle cx="11" cy="27" r="4"/><circle cx="38" cy="27" r="4"/></g></svg>';
-const PLAZAS = { Santiago: [-33.45, -70.66], Arica: [-18.48, -70.31], 'La Serena': [-29.91, -71.25], Ovalle: [-30.6, -71.2], 'La Calera': [-32.79, -71.2], Talca: [-35.43, -71.65], Chillán: [-36.61, -72.1], Concepción: [-36.82, -73.04], Temuco: [-38.74, -72.6], 'Puerto Montt': [-41.47, -72.94] };
+const PLAZAS = { Santiago: [-33.478, -70.69], Arica: [-18.48, -70.31], 'La Serena': [-29.91, -71.25], Ovalle: [-30.6, -71.2], 'La Calera': [-32.79, -71.2], Talca: [-35.43, -71.65], Chillán: [-36.61, -72.1], Concepción: [-36.82, -73.04], Temuco: [-38.74, -72.6], 'Puerto Montt': [-41.47, -72.94] };
 // Países que se alcanzan a dibujar. De los demás se dice solo el nombre.
 const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], Brasil: [-15, -50], Colombia: [4, -74], Argentina: [-34.6, -66] };
 const frutas = (() => {
   const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), caja = figura.querySelector('.lienzo'), cartel = $('#ficha-fruta');
-  let datos, zonas, filtro = 'todas', elegida = 'Lechuga', mapa, capas, garaje, cargando, rutas = [], camiones = [];
+  let datos, zonas, filtro = 'todas', elegida = 'Lechuga', mapa, capas, cargando, rutas = [], camiones = [], cabe, vias, puesto = false, viaje = false, antes = 'Santiago';
   const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
   // El centro del pedazo más grande de cada zona.
   const centro = (zona) => {
@@ -1227,85 +1240,136 @@ const frutas = (() => {
     return [y / (3 * s), x / (3 * s)];
   };
   // Una curva suave desde el origen hasta el mercado.
-  const camino = (a, b) => {
-    const m = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .22, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .22];
-    return Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [0, 1].map((n) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * m[n] + t * t * b[n]); });
+  const camino = (a, b, n) => {
+    // Se curva hacia el mar, cada camino un poco distinto, para que no se monten.
+    const c = (.24 - .1 * n) * Math.sign(b[0] - a[0] || 1);
+    const m = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * c, (a[1] + b[1]) / 2 - (b[0] - a[0]) * c];
+    return Array.from({ length: 501 }, (_, i) => { const t = i / 500; return [0, 1].map((n) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * m[n] + t * t * b[n]); });
   };
   const dibujar = () => {
     const x = datos?.mercados[mercado.value]?.[elegida];
-    if (!mapa || !zonas || modo !== 'frutas') return;
+    if (!mapa || !zonas) return;
     capas.clearLayers();
     rutas = [];
-    const plaza = PLAZAS[mercado.value], cabe = L.latLngBounds([plaza]), lejos = [];
+    const plaza = PLAZAS[mercado.value];
+    cabe = L.latLngBounds([plaza]);
     for (const o of x?.de ?? []) {
-      if (o.tipo === 'importado') { if (PAISES[o.region]) lejos.push([o.region, PAISES[o.region]]); continue; }
-      for (const { nombre, zona, tipo } of lugares(o)) {
-        if (!zona) continue;
-        const forma = L.polygon(zona, { className: `zona ${tipo}`, weight: 2 }).bindTooltip(nombre, { sticky: true }).addTo(capas);
-        cabe.extend(L.latLngBounds(zona[0]));
-        const c = centro(zona);
-        // Si el mercado está dentro de la misma zona, no hay camino que dibujar.
-        if (!forma.getBounds().contains(plaza)) rutas.push({ trazo: camino(c, plaza), tipo });
+      if (o.tipo === 'importado') {
+        const c = PAISES[o.region];
+        if (c) { rutas.push({ trazo: camino(c, plaza, rutas.length), nombre: o.region }); cabe.extend(c); }
+        continue;
       }
-    }
-    // Lo importado llega desde su país. Solo se aleja el mapa si no hay nada chileno que mostrar.
-    for (const [pais, c] of lejos) {
-      rutas.push({ trazo: camino(c, plaza), tipo: 'importado' });
-      L.marker(c, { icon: L.divIcon({ html: `<b>${pais}</b>`, className: 'plaza pais', iconSize: null }), interactive: false, keyboard: false }).addTo(capas);
-      if (lejos.length === x.de.length) cabe.extend(c);
-    }
-    for (const r of rutas) {
-      // Un caminito: borde blanco, asfalto y la línea del medio.
-      for (const [clase, weight] of [['orilla', 12], ['asfalto', 8.5], ['linea', 1.6]]) L.polyline(r.trazo, { className: `via ${clase}`, weight, interactive: false, smoothFactor: .5 }).addTo(capas);
+      // Un camino por región, desde el medio de las zonas que informa ODEPA.
+      const formas = lugares(o).filter((l) => l.zona), centros = formas.map((l) => centro(l.zona));
+      for (const { zona, tipo } of formas) { L.polygon(zona, { pane: 'zonas', className: `zona ${tipo}`, weight: 2, interactive: false }).addTo(capas); cabe.extend(L.latLngBounds(zona[0])); }
+      // Si el mercado está dentro de la misma zona, no hay camino que dibujar.
+      if (!formas.length || formas.some((l) => L.latLngBounds(l.zona[0]).contains(plaza))) continue;
+      const c = [0, 1].map((n) => centros.reduce((t, p) => t + p[n], 0) / centros.length);
+      rutas.push({ trazo: camino(c, plaza, rutas.length), nombre: o.tipo === 'rm' && o.detalle.length ? o.detalle.join(' y ') : o.region });
     }
     for (const [m, en] of Object.entries(PLAZAS)) {
-      L.marker(en, { title: `Mercados de ${m}`, zIndexOffset: m === mercado.value ? 1000 : 0, icon: L.divIcon({ html: `<i></i><b>${m}</b>`, className: `plaza${m === mercado.value ? ' elegida' : ''}`, iconSize: null }) })
-        .on('click', () => { mercado.value = m; pintar(); }).addTo(capas);
+      L.marker(en, { title: `Mercados de ${m}`, zIndexOffset: m === mercado.value ? 300 : 0, icon: L.divIcon({ html: `<i></i><b>${m === 'Santiago' ? 'Mercados' : m}</b>`, className: `plaza${m === mercado.value ? ' elegida' : ''}`, iconSize: null }) })
+        .on('click', () => { mercado.value = m; verModo('frutas'); pintar(); }).addTo(capas);
     }
-    if (cabe.getNorth() - cabe.getSouth() < 2) cabe.extend([plaza[0] + 1, plaza[1]]).extend([plaza[0] - 1, plaza[1]]);
-    const ancho = matchMedia('(min-width:62rem)').matches;
-    mapa.fitBounds(cabe, { paddingTopLeft: [ancho ? 370 : 24, 34], paddingBottomRight: [ancho ? 330 : 40, 34], maxZoom: 9, animate: false });
-    estacionar();
+    trazar();
+  };
+  // Dibuja la parte de cada camino que se alcanza a ver. Lo que viene de lejos entra por el borde del mapa, con un letrero que dice de dónde.
+  const trazar = () => {
+    vias.clearLayers();
+    camiones = [];
+    hechos = {};
+    if (!puesto) return mapaRio.moverAgua();
+    const t = mapa.getSize(), orilla = angosto() ? 8 : 350;
+    const seVe = (p) => p.x > orilla && p.x < t.x - 8 && p.y > 6 && p.y < t.y - 6;
+    rutas.forEach(({ trazo, nombre }, k) => {
+      const enCaja = trazo.map((p) => mapa.latLngToContainerPoint(p));
+      let b = enCaja.length - 1;
+      while (b >= 0 && !seVe(enCaja[b])) b--;
+      let a = b;
+      while (a > 0 && seVe(enCaja[a - 1])) a--;
+      if (b - a < 3) return;
+      const tramo = trazo.slice(a, b + 1);
+      // Un caminito: borde blanco, asfalto y la línea del medio.
+      for (const [clase, weight] of [['orilla', 12], ['asfalto', 8.5], ['linea', 1.6]]) L.polyline(tramo, { pane: 'vias', className: `via ${clase}`, weight, interactive: false, smoothFactor: .5 }).addTo(vias);
+      // Los letreros van a distinta altura para que no se tapen.
+      let s = a, falta = a > 0 ? 18 + k * (angosto() ? 26 : 36) : 0;
+      while (s < b && falta > 0) { falta -= enCaja[s + 1].distanceTo(enCaja[s]); s++; }
+      L.marker(trazo[s], { icon: L.divIcon({ html: '<b></b>', className: 'letrero', iconSize: null }), title: `Ver ${elegida}` }).on('click', () => verModo('frutas')).addTo(vias)
+        .getElement().firstChild.textContent = `${DIBUJO[elegida] ?? '🌿'} ${nombre}`;
+      estacionar(tramo, k);
+    });
+    mapaRio.moverAgua();
   };
   // Los camiones salen de la zona, siguen el caminito y llegan al mercado con la fruta en la carga.
-  const estacionar = () => {
-    garaje.replaceChildren();
-    camiones = rutas.flatMap(({ trazo }) => {
-      const p = trazo.map((x) => mapa.latLngToLayerPoint(x)), hasta = [0];
-      for (let i = 1; i < p.length; i++) hasta.push(hasta[i - 1] + p[i].distanceTo(p[i - 1]));
-      const largo = hasta.at(-1), n = largo < 45 ? 0 : Math.min(2, Math.ceil(largo / 260));
-      return Array.from({ length: n }, (_, k) => {
-        const el = crear('div', '', 'camion leaflet-zoom-hide');
-        el.innerHTML = CAMION;
-        el.append(crear('span', DIBUJO[elegida] ?? '🌿'));
-        garaje.append(el);
-        return { el, p, hasta, largo, d: largo * (k + .45) / n };
-      });
-    });
-    andar(0);
+  const estacionar = (tramo, r) => {
+    const p = tramo.map((x) => mapa.latLngToLayerPoint(x)), hasta = [0];
+    for (let i = 1; i < p.length; i++) hasta.push(hasta[i - 1] + p[i].distanceTo(p[i - 1]));
+    const largo = hasta.at(-1), n = largo < 45 ? 0 : Math.min(angosto() ? 1 : 2, Math.ceil(largo / 260));
+    for (let k = 0; k < n; k++) camiones.push({ p, hasta, largo, d: largo * ((k + .45 + r * .37) / n % 1) });
   };
-  const andar = (s) => {
+  // El camión se dibuja una sola vez con su fruta, mirando a cada lado, y después solo se copia: así el mapa sigue liviano.
+  const ANCHO = 54, ALTO = 36;
+  let hechos = {};
+  const dibujo = (izquierda) => {
+    const clave = `${elegida} ${izquierda}`;
+    if (hechos[clave]) return hechos[clave];
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = ANCHO * 2; c.height = ALTO * 2;
+    x.scale(2, 2);
+    if (izquierda) { x.translate(ANCHO, 0); x.scale(-1, 1); }
+    const forma = (color, trazo) => { x.fillStyle = color; x.fill(new Path2D(trazo)); };
+    x.shadowColor = '#0a1f4d66'; x.shadowBlur = 4; x.shadowOffsetY = 2;
+    forma('#d52b1e', 'M33 11h8.500l7.500 7.500V28H33z');
+    forma('#0a1f4d', 'M6 3h26a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z');
+    x.shadowColor = 'transparent';
+    forma('#fff', 'M6 5h26a1 1 0 0 1 1 1v20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM36.500 14h4l4 4.500h-8z');
+    forma('#0a1f4d', 'M9 29a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM36 29a4 4 0 1 0 8 0a4 4 0 1 0-8 0z');
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.font = '17px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(DIBUJO[elegida] ?? '🌿', izquierda ? ANCHO - 19 : 19, 17);
+    return (hechos[clave] = c);
+  };
+  const andar = (s) => { for (const c of camiones) c.d = (c.d + 38 * s) % c.largo; };
+  const pintarCamiones = (ctx, origen) => {
+    const e = angosto() ? .8 : 1;
     for (const c of camiones) {
-      c.d = (c.d + 38 * s) % c.largo;
       let i = 1;
       while (i < c.hasta.length - 1 && c.hasta[i] < c.d) i++;
       const [a, b] = [c.p[i - 1], c.p[i]], t = (c.d - c.hasta[i - 1]) / (c.hasta[i] - c.hasta[i - 1] || 1);
-      c.el.style.transform = `translate(${(a.x + (b.x - a.x) * t).toFixed(1)}px,${(a.y + (b.y - a.y) * t).toFixed(1)}px)`;
-      c.el.classList.toggle('izquierda', b.x < a.x);
-      c.el.style.opacity = Math.min(1, c.d / 18, (c.largo - c.d) / 18).toFixed(2);
+      ctx.globalAlpha = Math.max(0, Math.min(1, c.d / 18, (c.largo - c.d) / 18));
+      ctx.drawImage(dibujo(b.x < a.x), a.x + (b.x - a.x) * t - origen.x - ANCHO * e / 2, a.y + (b.y - a.y) * t - origen.y - ALTO * e * .72, ANCHO * e, ALTO * e);
     }
+    ctx.globalAlpha = 1;
   };
   const mostrar = (ver) => {
     if (!mapa) {
       if (!ver) return;
       mapa = mapaL;
+      for (const [n, z] of [['zonas', 330], ['vias', 380]]) mapa.createPane(n).style.zIndex = z;
       capas = L.layerGroup();
-      garaje = mapa.createPane('camiones');
-      garaje.style.zIndex = 640;
-      L.polyline(trazado, { className: 'rio-frutas', weight: 3, interactive: false }).addTo(mapa);
-      mapa.on('zoomend', () => { caja.classList.toggle('muy-lejos', mapa.getZoom() < 5.5); if (modo === 'frutas') estacionar(); });
+      vias = L.layerGroup();
+      mapa.on('moveend', trazar);
+      mapa.on('zoomend', () => caja.classList.toggle('muy-lejos', mapa.getZoom() < 7.5));
     }
-    if (ver) capas.addTo(mapa); else { capas.remove(); garaje.replaceChildren(); camiones = []; }
+    puesto = ver;
+    if (!ver) volver();
+    for (const c of [capas, vias]) if (ver) c.addTo(mapa); else c.remove();
+    trazar();
+  };
+  // El mapa se queda en el Mapocho. Con un botón se aleja para ver el recorrido completo.
+  const alejar = () => {
+    viaje = true;
+    mapa.setMaxBounds(null);
+    mapa.setMinZoom(3);
+    mapa.fitBounds(cabe.pad(.02).extend(L.latLngBounds(trazado)), { paddingTopLeft: [angosto() ? 24 : 370, 34], paddingBottomRight: [angosto() ? 40 : 330, 34], animate: false });
+  };
+  const volver = () => {
+    if (!viaje) return;
+    viaje = false;
+    mapaRio.verTodo(false);
+    mapa.setMinZoom(8);
+    mapa.setMaxBounds(L.latLngBounds([...trazado, ...geo.maipo]).pad(.6));
+    if (datos) ficha();
   };
   const ficha = () => {
     const x = datos.mercados[mercado.value][elegida];
@@ -1321,6 +1385,13 @@ const frutas = (() => {
     // Si todo viene de la misma región del mercado, no hay camino que dibujar.
     const cerca = !rutas.length && x.de.every((o) => o.tipo !== 'importado') ? [crear('p', `Llega desde la misma región donde están los mercados de ${mercado.value}.`)] : [];
     cartel.replaceChildren(titulo, ul, ...cerca, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
+    // Lo que parte fuera del mapa se puede ver completo.
+    if (viaje || rutas.length) {
+      const b = crear('button', viaje ? 'Volver al Mapocho' : 'Ver el recorrido completo', 'recorrido');
+      b.type = 'button';
+      b.addEventListener('click', () => { if (viaje) volver(); else { alejar(); ficha(); } cartel.querySelector('.recorrido')?.focus({ preventScroll: true }); });
+      cartel.append(b);
+    }
   };
   const pintar = () => {
     if (!datos) return;
@@ -1356,6 +1427,9 @@ const frutas = (() => {
     }
     $('#frutas-cuenta').textContent = texto;
     dibujar();
+    // Los mercados de otras ciudades quedan lejos del Mapocho: ahí sí se aleja el mapa.
+    if (mapa && puesto && (viaje || mercado.value !== 'Santiago')) { if (mercado.value === 'Santiago' && antes !== 'Santiago') volver(); else alejar(); }
+    antes = mercado.value;
     ficha();
   };
   const cargar = async () => {
@@ -1384,7 +1458,7 @@ const frutas = (() => {
     // En el celular el mapa queda más abajo que la lista.
     if (angosto()) figura.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
   });
-  return { cargar, mostrar, dibujar, andar };
+  return { cargar, mostrar, andar, pintarCamiones, camiones: () => camiones, volver, alejado: () => viaje };
 })();
 cargarIdeas();
 cargarCambios();
