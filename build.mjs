@@ -82,5 +82,5 @@ await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
 await cp('src/fotos', 'public/fotos', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
-for (const f of ['estilos.css', 'icono.svg']) await copyFile(`src/${f}`, `public/${f}`);
+for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);

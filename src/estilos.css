@@ -12,6 +12,8 @@ body{margin:0;background:var(--blanco);color:var(--tinta);font:400 1.0625rem/1.6
 .ancho{width:min(100% - 2.5rem,74rem);margin-inline:auto}
 h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0}
 h1,h2,.cierre{font-family:var(--titulo);font-weight:500;line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
+h2{color:var(--azul)}
+.vivo h2,.llamado h2{color:var(--blanco)}
 h1{font-size:clamp(3rem,8vw,6.4rem);line-height:.98;letter-spacing:-.032em}
 h2{font-size:clamp(2.15rem,4.6vw,3.6rem);margin-bottom:1.25rem}
 h3{font-size:1.25rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin-bottom:.75rem}
@@ -34,7 +36,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .barra{position:sticky;top:0;z-index:5;background:var(--blanco)}
 .barra .ancho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 2rem;padding-block:.9rem}
 .marca{display:flex;align-items:center;gap:.6rem;font-family:var(--titulo);font-weight:600;font-size:1.3rem;letter-spacing:-.015em;text-decoration:none}
-.marca img{border-radius:7px}
+.marca img,.bandera{box-shadow:0 0 0 1px #0a1f4d26}
 .barra nav{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem}
 .barra nav a{text-decoration:none;font-weight:500;font-size:1rem;padding-block:.35rem}
 .barra nav a:hover{color:var(--azul)}
@@ -44,9 +46,10 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .inicio{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:min(calc(100svh - 5.5rem),54rem);margin-inline:var(--margen);border-radius:clamp(18px,2.4vw,30px);overflow:hidden;background:var(--noche);color:var(--blanco)}
 .inicio :focus-visible,.vivo :focus-visible,.llamado :focus-visible,.aviso :focus-visible,footer :focus-visible{outline-color:var(--blanco)}
 .fondo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
-.inicio::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#071740f2,#07174099 42%,#07174000 78%),linear-gradient(90deg,#07174099,#07174000 62%)}
+.inicio::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#00256ef5,#00256ea6 42%,#00256e00 80%),linear-gradient(90deg,#00256e8c,#00256e00 62%)}
 .titular{padding-block:6rem 2.5rem}
 .titular:focus{outline:none}
+.bandera{display:block;width:clamp(7rem,13vw,11.5rem);height:auto;margin-bottom:1.75rem}
 .bajada{font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.5;margin-top:1.5rem;max-width:42ch}
 .acciones{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin-top:2rem}
 .credito{font-size:.85rem;padding-bottom:1.5rem;max-width:none}
@@ -124,7 +127,8 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .fuentes li::marker{color:var(--azul)}
 .fuentes p{max-width:75ch}
 
-.vida{background:var(--nieve)}
+.vida{background:var(--hielo)}
+.vida h3:not(.aviso h3){color:var(--azul)}
 .vida h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;margin-top:4rem;margin-bottom:1.25rem}
 .reportes,.especies,.monitoreos{list-style:none;padding:0;display:grid;gap:1.5rem}
 .reportes b,.hitos b{font-weight:600;color:var(--azul)}
@@ -142,7 +146,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .estado.lista,.estado.sin-efecto{background:var(--noche);color:var(--blanco)}
 .estado.afectada{background:var(--rojo);color:var(--blanco)}
 .monitoreos p+p{margin-top:.3rem}
-.aviso{background:var(--noche);color:var(--blanco);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.5rem);align-self:start;margin-top:4rem}
+.aviso{background:var(--azul);color:var(--blanco);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.5rem);align-self:start;margin-top:4rem}
 .vida .aviso h3{margin-top:0}
 
 /* Cronología: la línea une los hechos en orden. */
@@ -151,11 +155,12 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .hitos li::before{content:"";position:absolute;left:0;top:.5rem;width:11px;height:11px;border-radius:50%;background:var(--azul)}
 .hitos li:not(:last-child)::after{content:"";position:absolute;left:5px;top:1.45rem;bottom:-.2rem;width:1px;background:var(--cielo)}
 .hitos b{display:block;margin-bottom:.15rem}
-.cuidado{background:#fdeeec;border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.5rem);align-self:start;order:-1}
-.cuidado h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;color:#a81c12}
+.cuidado{background:var(--rojo);color:var(--blanco);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.5rem);align-self:start;order:-1}
+.cuidado h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15}
+.cuidado :focus-visible{outline-color:var(--blanco)}
 
 .llamado{padding-block:0}
-.llamado>.ancho{width:auto;margin-inline:var(--margen);background:var(--noche);color:var(--blanco);border-radius:clamp(18px,2.4vw,30px);padding:clamp(3rem,8vw,7rem) max(clamp(1.25rem,4vw,4rem),calc((100% - 74rem)/2 - var(--margen)))}
+.llamado>.ancho{width:auto;margin-inline:var(--margen);background:var(--azul);color:var(--blanco);border-radius:clamp(18px,2.4vw,30px);padding:clamp(3rem,8vw,7rem) max(clamp(1.25rem,4vw,4rem),calc((100% - 74rem)/2 - var(--margen)))}
 .llamado h2{font-size:clamp(2.6rem,6.6vw,5.2rem);max-width:12em;margin-bottom:2rem}
 .discurso p{font-family:var(--titulo);font-size:clamp(1.35rem,2.3vw,1.8rem);line-height:1.42;max-width:44ch}
 .discurso p+p{margin-top:1.4rem}
@@ -176,7 +181,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .idea p+p{margin-top:.75rem}
 .idea>.chico{color:var(--gris)}
 
-.proponer{background:var(--nieve)}
+.proponer{background:var(--hielo)}
 form{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.25rem)}
 form label{display:block;font-weight:600;margin-bottom:.45rem}
 form label span{font-weight:400;color:var(--gris)}
@@ -192,12 +197,20 @@ form textarea{resize:vertical;display:block}
 .cambios b{display:block;font-size:.92rem;font-weight:500;color:var(--gris)}
 
 .sumate{background:var(--hielo)}
+.pabellon{display:grid;grid-template-columns:1fr 2fr;margin-inline:var(--margen);border-radius:clamp(18px,2.4vw,30px);overflow:hidden;background:var(--blanco)}
+.estrella{background:var(--azul);display:grid;place-items:center}
+.estrella svg{display:block;width:100%;fill:var(--blanco)}
+.franja{align-self:center;padding:clamp(1.1rem,4.5vw,4.5rem)}
+.franja h2{font-size:clamp(1.75rem,4.8vw,4rem)}
+.franja .intro{margin-bottom:0;font-size:clamp(1.0625rem,1.6vw,1.3rem)}
+.pabellon>.dos{grid-column:1/-1;background:var(--rojo);color:var(--blanco);padding:clamp(2.25rem,5vw,4.5rem) max(clamp(1.25rem,4vw,4rem),calc((100vw - 74rem)/2 - var(--margen)))}
+.pabellon>.dos :focus-visible{outline-color:var(--blanco)}
 .formas{list-style:none;padding:0;display:grid;gap:2rem}
 .formas h3{font-family:var(--titulo);font-weight:500;font-size:1.65rem;line-height:1.2;margin-bottom:.35rem}
 .pasos{padding-left:1.4rem}
 .pasos li{padding-left:.5rem;margin-bottom:1rem}
-.pasos li::marker{font-weight:600;color:var(--azul)}
-footer{background:var(--noche);color:var(--blanco);padding-block:clamp(3.5rem,7vw,5.5rem)}
+.pasos li::marker{font-weight:600}
+footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw,5.5rem)}
 .cierre{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:1.5rem;max-width:none}
 
 @media (max-width:40rem){

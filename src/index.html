@@ -24,7 +24,7 @@
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <header class="barra">
   <div class="ancho">
-    <a class="marca" href="/"><img src="/icono.svg" width="28" height="28" alt="">Rescata el Mapocho</a>
+    <a class="marca" href="/"><img src="/bandera.svg" width="39" height="26" alt="">Rescata el Mapocho</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menú</button>
     <nav id="nav" aria-label="Principal">
       <a href="#vivo">El río</a>
@@ -39,7 +39,8 @@
 <div class="inicio">
 <img class="fondo" src="/fotos/mapocho-2400.webp" srcset="/fotos/mapocho-1200.webp 1200w, /fotos/mapocho-2400.webp 2400w" sizes="(max-width: 40rem) 135vw, 100vw" width="2400" height="1799" alt="El río Mapocho al atardecer, entre la ciudad y el cerro San Cristóbal" fetchpriority="high">
 <div class="ancho titular" id="contenido" tabindex="-1">
-  <h1>Rescatemos el Mapocho</h1>
+  <img class="bandera" src="/bandera.svg" width="900" height="600" alt="Bandera de Chile">
+    <h1>Rescatemos el Mapocho</h1>
   <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
   <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#sumate">Sumarme</a></p>
 </div>
@@ -224,9 +225,13 @@
   </section>
 
   <section class="sumate" id="sumate">
-    <div class="ancho">
-      <h2>Súmate y mejora esta página</h2>
-      <p class="intro">Cualquiera puede aportar información o cambiar la página. Todo se revisa antes de publicarse.</p>
+    <!-- Esta sección es una bandera chilena: cuadro azul con la estrella, franja blanca y franja roja. -->
+    <div class="pabellon">
+      <div class="estrella"><svg viewBox="0 0 300 300" aria-hidden="true"><polygon points="150.0,75.0 166.8,126.8 221.3,126.8 177.2,158.9 194.1,210.7 150.0,178.6 105.9,210.7 122.8,158.9 78.7,126.8 133.2,126.8"/></svg></div>
+      <div class="franja">
+        <h2>Súmate y mejora esta página</h2>
+        <p class="intro">Cualquiera puede aportar información o cambiar la página. Todo se revisa antes de publicarse.</p>
+      </div>
       <div class="dos">
         <ul class="formas">
           <li><h3><a href="{{REPO}}/issues/new?template=dato.yml">Sube información</a></h3><p>Una medición, un informe oficial, un estudio o una corrección, siempre con el documento original.</p></li>
