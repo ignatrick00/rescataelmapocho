@@ -102,7 +102,7 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre, masAgua })
     if (!e.isIntersecting) return;
     o.disconnect(); crearMapa();
     if (mapa && recorrer) recorrer.hidden = false;
-  }, { rootMargin: '400px' }).observe(caja);
+  }, { rootMargin: '1200px' }).observe(caja);
   return { elegir, pintar, parar, verTodo: () => mapa && verTodo(!quieto), moverAgua: () => moverAgua?.() };
 }
 // El agua corre por el río: hilos de luz que bajan en el sentido de la corriente, sobre los colores.
@@ -115,8 +115,9 @@ function corriente(mapa, caja, aguas, masAgua) {
   plano.style.zIndex = 450;
   plano.style.pointerEvents = 'none';
   const lienzo = L.DomUtil.create('canvas', 'flujo leaflet-zoom-hide', plano), ctx = lienzo.getContext('2d');
-  const PASO = 3, MARGEN = .15;
-  let hilos = [], origen, antes = 0;
+  const PASO = 3, MARGEN = .04;
+  const agrupar = (l) => { const o = {}; for (const h of l) (o[`${h.grosor} ${h.luz}`] ??= []).push(h); return Object.values(o); };
+  let hilos = [], grupos = [], origen, antes = 0;
   // Pasa un trazo a puntos cada 3 píxeles y lo suaviza, para que el agua no salte en las esquinas.
   // Solo guarda lo que está a la vista: así hay la misma agua de lejos que de cerca.
   function caminos(trazo, ancho, alto) {
@@ -137,17 +138,18 @@ function corriente(mapa, caja, aguas, masAgua) {
     }));
   }
   function medir() {
-    const t = mapa.getSize(), nitidez = Math.min(2, devicePixelRatio || 1);
+    const t = mapa.getSize(), nitidez = Math.min(1.5, devicePixelRatio || 1);
     origen = mapa.containerPointToLayerPoint([-t.x * MARGEN, -t.y * MARGEN]).round();
     L.DomUtil.setPosition(lienzo, origen);
     const [ancho, alto] = [t.x, t.y].map((x) => Math.round(x * (1 + 2 * MARGEN)));
     lienzo.width = ancho * nitidez; lienzo.height = alto * nitidez;
     lienzo.style.width = `${ancho}px`; lienzo.style.height = `${alto}px`;
     ctx.scale(nitidez, nitidez);
-    hilos = [{ trazo: aguas, ancho: 4.4, grosor: 1, cada: 3.4 }, ...(masAgua?.() ?? [])].flatMap((r) => caminos(r.trazo, ancho, alto).flatMap((camino) => {
+    hilos = [{ trazo: aguas, ancho: 4.4, grosor: 1, cada: 5.2 }, ...(masAgua?.() ?? [])].flatMap((r) => caminos(r.trazo, ancho, alto).flatMap((camino) => {
       const n = Math.max(1, Math.round(camino.length / r.cada));
-      return Array.from({ length: n }, (_, k) => ({ camino, grosor: r.grosor, d: ((k + Math.random()) / n) * camino.length, lado: (Math.random() - .5) * r.ancho, vel: 10 + Math.random() * 7, cola: 5 + Math.random() * 6, luz: .55 + Math.random() * .45 }));
+      return Array.from({ length: n }, (_, k) => ({ camino, grosor: r.grosor, d: ((k + Math.random()) / n) * camino.length, lado: (Math.random() - .5) * r.ancho, vel: 20 + Math.random() * 14, cola: 8 + Math.random() * 9, luz: [.6, .8, 1][k % 3] }));
     }));
+    grupos = agrupar(hilos).map((grupo) => ({ grupo, grosor: grupo[0].grosor, luz: grupo[0].luz }));
     dibujar();
   }
   function punto({ camino, lado }, d) {
@@ -158,14 +160,19 @@ function corriente(mapa, caja, aguas, masAgua) {
   function dibujar() {
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
     ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
-    for (const h of hilos) {
+    // Se dibujan juntos los trozos del mismo grosor y brillo: es mucho más liviano.
+    for (const { grosor, luz, grupo } of grupos) {
       // La cola se desvanece: eso muestra hacia dónde va el agua, aunque esté en pausa.
       for (let k = 0; k < 4; k++) {
-        const de = h.d - h.cola * (1 - k / 4), a = h.d - h.cola * (1 - (k + 1) / 4);
-        if (de < 0) continue;
-        ctx.globalAlpha = h.luz * [.15, .35, .65, 1][k];
-        ctx.lineWidth = (.7 + k * .35) * h.grosor;
-        ctx.beginPath(); ctx.moveTo(...punto(h, de)); ctx.lineTo(...punto(h, a)); ctx.stroke();
+        ctx.globalAlpha = luz * [.15, .35, .65, 1][k];
+        ctx.lineWidth = (.7 + k * .35) * grosor;
+        ctx.beginPath();
+        for (const h of grupo) {
+          const de = h.d - h.cola * (1 - k / 4), a = h.d - h.cola * (1 - (k + 1) / 4);
+          if (de < 0) continue;
+          ctx.moveTo(...punto(h, de)); ctx.lineTo(...punto(h, a));
+        }
+        ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
@@ -184,12 +191,12 @@ function corriente(mapa, caja, aguas, masAgua) {
   new Pausa().addTo(mapa);
   (function andar(ahora) {
     const t = ahora - antes;
-    // Unas 30 veces por segundo, y solo con el mapa a la vista.
-    if (corre && t > 30 && caja.classList.contains('visible')) {
-      antes = ahora;
+    // Al ritmo de la pantalla, y solo con el mapa a la vista.
+    if (corre && caja.classList.contains('visible')) {
       for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
       dibujar();
     }
+    antes = ahora;
     requestAnimationFrame(andar);
   })(0);
   return medir;
@@ -299,7 +306,7 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
     ? [[...trazado, geo.mina], { padding: [30, 44] }]
     : [[...trazado, ...geo.maipo, geo.mina], { padding: angosto() ? [18, 24] : [40, 46] }]),
   // Los canales vienen dibujados aguas abajo en la red de la CNR.
-  masAgua: () => (mapaL?.hasLayer(capaCanales) ? red.flatMap((c) => c.trazo.map((trazo) => (c.mide ? { trazo, ancho: 1.8, grosor: .8, cada: 6 } : { trazo, ancho: .6, grosor: .6, cada: 9 }))) : []),
+  masAgua: () => (mapaL?.hasLayer(capaCanales) ? red.flatMap((c) => c.trazo.map((trazo) => (c.mide ? { trazo, ancho: 1.8, grosor: .8, cada: 9 } : { trazo, ancho: .6, grosor: .6, cada: 13 }))) : []),
   alCrear: (trazo, mapa) => {
     mapaL = mapa;
     trazo([...geo.sanFrancisco, ...geo.rio.slice(0, geo.corte + 1)], 'cauce-medido', 8);
@@ -675,12 +682,21 @@ async function pedir(url) {
 }
 async function cargarRio() {
   // El número cambia cuando cambia el formato, para no recibir una copia vieja guardada.
+  // Si demora, primero se muestra la copia guardada, que lleva su propia fecha.
+  const demora = ultimoDato ? 0 : setTimeout(async () => {
+    const copia = await pedir('/respaldo.json').catch(() => null);
+    if (copia && !ultimoDato) ponerRio(copia);
+  }, 1200);
   let datos = await pedir('/api/rio?v=3').catch(() => ({}));
+  clearTimeout(demora);
   if (!datos.lecturas || !datos.metales || !datos.canales) {
     // Lo que falte se completa con la copia guardada, que muestra su propia fecha.
     const copia = await pedir('/respaldo.json').catch(() => ({}));
     datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales, canales: datos.canales ?? copia.canales };
   }
+  ponerRio(datos);
+}
+function ponerRio(datos) {
   if (datos.lecturas) { ultimoDato = datos.lecturas.at(-1)[0]; iniciarTiempo(datos.lecturas); latir(); }
   else $('#cuando').textContent = $('#pulso').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.';
   canales = datos.canales ?? canales;
