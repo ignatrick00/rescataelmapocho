@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 /* Colores de la bandera. El blanco manda; el azul marca lo importante y el rojo, la acción y el riesgo. */
 :root{
   --azul:#0039a6; --noche:#0a1f4d; --rojo:#d52b1e; --blanco:#fff;
@@ -103,22 +104,32 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 [data-capa=ph]{--tox:#0a1f4d}
 .mandos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
 .mandos h3{margin:0;font-size:1.35rem}
-.capas{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-.capas button{display:flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;color:var(--tinta);background:var(--blanco);border:2px solid var(--blanco);border-radius:12px;min-height:2.85rem;padding:.3rem .95rem;cursor:pointer;transition:background .15s,color .15s}
-.capas button:hover{background:var(--hielo)}
-.capas i{width:.8rem;height:.8rem;border-radius:50%;background:var(--tox)}
-.capas b{color:var(--tox);font-variant-numeric:tabular-nums}
+.capas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(6.6rem,1fr);gap:.5rem;margin-top:1rem;overflow-x:auto;scrollbar-width:none;padding:3px;margin-inline:-3px}
+.capas button{display:grid;align-content:center;gap:.1rem;text-align:left;font:inherit;font-size:.95rem;font-weight:500;color:var(--tinta);background:var(--blanco);border:0;border-radius:14px;min-height:4.6rem;padding:.6rem .85rem;cursor:pointer;transition:background .2s,color .2s}
+.capas button:hover{background:#dfe9fa}
+.capas i{display:none}
+.capas b{font-size:1.3rem;font-weight:600;line-height:1.2;color:var(--tox);white-space:nowrap;font-variant-numeric:tabular-nums}
 .capas button[aria-pressed=true]{background:var(--tox);color:var(--blanco)}
 .capas button[aria-pressed=true] b{color:inherit}
-.capas button[aria-pressed=true] i{background:var(--blanco)}
+.grupos{--tox:var(--azul)}
+.grupos button{grid-template-columns:auto 1fr;column-gap:.75rem;align-items:center}
+.grupos img{display:block;grid-row:1/3;width:2.9rem;height:2.9rem;border-radius:50%;object-fit:cover}
+.grupos svg{display:block;grid-row:1/3;width:2.9rem;height:2.9rem;border-radius:50%;background:var(--cielo);color:var(--azul)}
+.grupos span{align-self:end;font-weight:600}
+.grupos b{align-self:start;font-size:.88rem;font-weight:500;color:var(--gris)}
 .recorrer{font:inherit;font-weight:600;color:var(--blanco);background:var(--rojo);border:0;border-radius:12px;min-height:2.75rem;padding:.35rem 1.3rem;cursor:pointer}
 .recorrer:hover{background:#b32015}
-.tablero .estaciones{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-block:1rem;padding:4px}
-.tablero .estaciones li{flex:none}
-.vivo .estaciones button{background:none;border-color:#ffffff73;color:var(--blanco)}
-.vivo .estaciones button:hover{border-color:var(--blanco)}
-.vivo .estaciones button:not(.medido){background:none;color:var(--blanco);border-style:dashed}
-.vivo .estaciones button[aria-pressed=true]{background:var(--noche);border-color:var(--blanco)}
+/* Lugares: un solo control, no una fila de cajas. */
+.tablero .estaciones{flex-wrap:nowrap;gap:.15rem;overflow-x:auto;scrollbar-width:none;margin-block:.75rem 1rem;padding:.25rem;border-radius:14px;background:#0a1f4d14}
+.tablero .estaciones li{flex:1 0 auto}
+.tablero .estaciones button{width:100%;min-height:2.6rem;padding:.25rem .8rem;font-size:.95rem;white-space:nowrap;border:0;border-radius:11px;background:none;color:var(--tinta)}
+.tablero .estaciones button:hover{background:#ffffff80}
+.tablero .estaciones button:not(.medido):not([aria-pressed=true]){background:none;color:#5b6883}
+.tablero .estaciones button[aria-pressed=true]{background:var(--blanco);color:var(--azul);font-weight:600;box-shadow:0 1px 4px #0a1f4d33}
+.vivo .estaciones{background:#ffffff24}
+.vivo .estaciones button{color:var(--blanco)}
+.vivo .estaciones button:hover{background:#ffffff26}
+.vivo .estaciones button:not(.medido):not([aria-pressed=true]){color:#c9d9fb}
 .vista{display:grid;background:var(--blanco);color:var(--tinta);border-radius:var(--radio);overflow:hidden}
 .mapa{position:relative;display:flex;flex-direction:column}
 .lienzo{flex:1;height:clamp(22rem,58svh,36rem);min-height:22rem;background:var(--hielo);z-index:0}
@@ -191,6 +202,10 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .investigacion{--c:var(--rojo)}
 .reporte{--c:#f6a79f}
 .monitoreo{--c:var(--azul)}
+.registro{--c:#8fb4f5}
+.estado.registro{background:var(--cielo);color:var(--noche)}
+#tablero-vida .sin span{min-width:0;width:1rem;height:1rem;padding:0;border-color:#5d6b88}
+#tablero-vida .sin b{top:1.5rem}
 .estado.investigacion{background:var(--rojo);color:var(--blanco)}
 .estado.reporte{background:#f6a79f;color:#4a0c06}
 .estado.monitoreo{background:var(--azul);color:var(--blanco)}
@@ -259,6 +274,17 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .vida h3:not(.aviso h3,.panel h3){color:var(--azul)}
 .vida h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;margin-top:4rem;margin-bottom:1.25rem}
 .reportes,.especies,.monitoreos{list-style:none;padding:0;display:grid;gap:1.5rem}
+.panel .estado{margin-block:1.1rem .7rem}
+.mortalidad{list-style:none;padding:0;margin-top:1.5rem;background:var(--blanco);border-radius:var(--radio);overflow:hidden}
+.mortalidad li+li{border-top:1px solid var(--linea)}
+.mortalidad button{display:grid;gap:.3rem 1.5rem;align-items:center;justify-items:start;width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:1.1rem 1.5rem;cursor:pointer}
+.mortalidad button:hover{background:var(--nieve)}
+.mortalidad b{font-weight:600;color:var(--azul)}
+.mortalidad .nada{padding:1.3rem 1.5rem;border:0}
+.mas{margin-top:2.5rem;border-block:1px solid #0a1f4d26}
+.mas summary{cursor:pointer;font-weight:600;font-size:1.1rem;padding-block:1.1rem;color:var(--azul)}
+.mas .reportes{margin-block:.75rem 1.5rem}
+.mas>p{margin-bottom:1.5rem}
 .reportes b,.hitos b{font-weight:600;color:var(--azul)}
 .especies{grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));margin-block:1.75rem 2.5rem}
 .especies li{display:flex;flex-direction:column;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden}
@@ -356,19 +382,17 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .dos{grid-template-columns:1fr 1fr}
   .cuidado{order:0}
   .que-paso .dos{grid-template-columns:1.35fr 1fr}
+  .mortalidad button{grid-template-columns:1.3fr .7fr 1.4fr 1fr}
   .reportes li{display:grid;grid-template-columns:8rem 1fr;gap:1rem}
   .lista,.canales{grid-template-columns:1fr 1fr}
   .vista{grid-template-columns:1fr 25rem}
   .lienzo{height:auto;min-height:36rem}
   .vista .paneles{max-height:42rem;overflow-y:auto}
-  .tablero .estaciones{flex-wrap:wrap;overflow:visible;padding-inline:0}
-  .tablero .estaciones button{padding-inline:.85rem}
   .tiempo{grid-template-columns:auto 1fr auto}
   .pista,.eje{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.halo,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}
 @media (max-width:61.99rem){
-  .capas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:.4rem}
-  .capas button{flex:none}
+  .grupos{grid-auto-columns:minmax(11.5rem,1fr)}
   .marca-mina b{translate:-82% -50%}
 }

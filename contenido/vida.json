@@ -60,7 +60,8 @@
         "licencia": "CC BY 3.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
         "url": "https://commons.wikimedia.org/wiki/File:Trichomycterus_areolatus_Chile.jpg"
-      }
+      },
+      "grupo": "peces"
     },
     {
       "nombre": "Pejerrey chileno",
@@ -84,7 +85,8 @@
         "licencia": "CC BY 4.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Basilichthys_australis_244002371.jpg"
-      }
+      },
+      "grupo": "peces"
     },
     {
       "nombre": "Garza chica",
@@ -103,7 +105,8 @@
         "licencia": "CC BY 4.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Garza_chica_(Egretta_thula).jpg"
-      }
+      },
+      "grupo": "aves"
     },
     {
       "nombre": "Pato jergón",
@@ -126,7 +129,8 @@
         "licencia": "CC BY-SA 2.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
         "url": "https://commons.wikimedia.org/wiki/File:Anas_georgica_(10013659113).jpg"
-      }
+      },
+      "grupo": "aves"
     },
     {
       "nombre": "Coipo",
@@ -150,7 +154,8 @@
         "licencia": "CC BY-SA 4.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
         "url": "https://commons.wikimedia.org/wiki/File:Coipo_en_humedal_El_Trapiche.jpg"
-      }
+      },
+      "grupo": "mamiferos"
     },
     {
       "nombre": "Sauce amargo",
@@ -169,7 +174,8 @@
         "licencia": "CC BY 2.0",
         "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
         "url": "https://commons.wikimedia.org/wiki/File:Salix_humboldtiana_(30647841302).jpg"
-      }
+      },
+      "grupo": "plantas"
     }
   ],
   "monitoreos": [
@@ -216,7 +222,14 @@
           "nombre": "Ministerio del Medio Ambiente",
           "url": "https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/"
         }
-      ]
+      ],
+      "grupos": {
+        "fondo": {
+          "tipo": "monitoreo",
+          "texto": "El Ministerio y el SBAP miden agua, sedimentos y los organismos que viven en ellos, por tres meses. Aún no hay resultados.",
+          "especies": []
+        }
+      }
     },
     {
       "nombre": "Las Hualtatas",
@@ -232,7 +245,14 @@
           "nombre": "Universidad Católica",
           "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
         }
-      ]
+      ],
+      "grupos": {
+        "fondo": {
+          "tipo": "monitoreo",
+          "texto": "La Universidad Católica estudiará cómo cambian los microorganismos del agua. Aún no hay resultados.",
+          "especies": []
+        }
+      }
     },
     {
       "nombre": "Club de Golf Los Leones",
@@ -250,7 +270,16 @@
           "nombre": "SAG",
           "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
         }
-      ]
+      ],
+      "grupos": {
+        "aves": {
+          "tipo": "investigacion",
+          "texto": "El SAG investiga una mortalidad de aves y analiza el agua de la laguna. La causa no está determinada. En la visita vio patos jergones y una garza en buenas condiciones.",
+          "especies": [
+            "Pato jergón"
+          ]
+        }
+      }
     },
     {
       "nombre": "Parque El Trapiche",
@@ -268,7 +297,16 @@
           "nombre": "Universidad Católica",
           "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
         }
-      ]
+      ],
+      "grupos": {
+        "peces": {
+          "tipo": "monitoreo",
+          "texto": "La Universidad Católica tiene datos del bagrecito anteriores al derrame. Planea volver para comparar el antes y el después.",
+          "especies": [
+            "Bagrecito"
+          ]
+        }
+      }
     },
     {
       "nombre": "El Monte",
@@ -291,7 +329,22 @@
           "nombre": "Monitoreo 2018",
           "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
         }
-      ]
+      ],
+      "grupos": {
+        "aves": {
+          "tipo": "registro",
+          "texto": "En 2018 se registraron aquí garzas y patos jergones. No encontramos un reporte oficial de aves muertas en este sector.",
+          "especies": [
+            "Garza chica",
+            "Pato jergón"
+          ]
+        },
+        "peces": {
+          "tipo": "reporte",
+          "texto": "La alcaldesa alertó sobre reportes de peces muertos. No hemos encontrado un resultado oficial sobre la causa.",
+          "especies": []
+        }
+      }
     }
   ]
 }

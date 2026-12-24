@@ -110,7 +110,7 @@ let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
   metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['tox antigua', 'Muestra de hace más de dos semanas'], ['raya', 'Entre puntos lejanos o con muestras antiguas'], ['n0', 'Bajo el máximo'], ['azul', 'Río en azul: bajo el máximo o sin medir'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
   ph: [['n0', 'pH dentro de la norma'], ['n2', 'pH fuera de la norma'], ['sin', 'No se mide en vivo']],
-  vida: [['investigacion', 'En investigación'], ['reporte', 'Reporte sin confirmar'], ['monitoreo', 'Monitoreo en curso']],
+  vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
 function leyenda(raiz, id) {
   raiz.querySelector('.leyenda').replaceChildren(...LEYENDA[id].map(([clase, texto]) => {
@@ -193,7 +193,7 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
     tenir();
   },
 });
-const capas = [...document.querySelectorAll('.capas button')];
+const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;
   capa = id;
@@ -214,9 +214,35 @@ $('#tablero-rio').addEventListener('click', (e) => {
 });
 
 // Mapa de flora y fauna.
+let grupo = 'todos';
 const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
-  icono: (l) => ({ html: `<span>${l.foto ? `<img src="/fotos/especies/${l.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${l.tipo}` }),
+  icono: (l) => {
+    const x = l.grupos[grupo];
+    if (!x) return { html: `<span></span><b>${l.nombre}</b>`, clase: 'sin' };
+    return { html: `<span>${x.foto ? `<img src="/fotos/especies/${x.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${x.tipo}` };
+  },
 });
+const vidaBotones = [...document.querySelectorAll('#tablero-vida .estaciones button')];
+function verGrupo(g) {
+  grupo = g;
+  document.querySelectorAll('.grupos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.grupo === g));
+  // En las fichas va el texto del grupo; en las listas de abajo, "Todo" muestra cada elemento.
+  document.querySelectorAll('#tablero-vida .panel [data-grupo]').forEach((x) => { x.hidden = x.dataset.grupo !== g; });
+  document.querySelectorAll('.mortalidad [data-grupo], .especies [data-grupo], .fondo-texto').forEach((x) => {
+    x.hidden = g === 'todos' ? x.classList.contains('nada') : x.dataset.grupo !== g;
+  });
+  vidaBotones.forEach((b, n) => b.classList.toggle('medido', Boolean(geo.lugares[n].grupos[g])));
+  const elegido = vidaBotones.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  const primero = geo.lugares.findIndex((l) => l.grupos[g]);
+  if (elegido >= 0 && !geo.lugares[elegido].grupos[g] && primero >= 0) mapaVida.elegir(primero);
+  else mapaVida.pintar();
+}
+document.querySelectorAll('.grupos button').forEach((b) => b.addEventListener('click', () => verGrupo(b.dataset.grupo)));
+document.querySelectorAll('.mortalidad button').forEach((b) => b.addEventListener('click', () => {
+  if (grupo === 'todos') verGrupo(b.parentElement.dataset.grupo);
+  mapaVida.elegir(Number(b.dataset.lugar));
+  $('#tablero-vida').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+}));
 
 // Ficha de un punto: qué tan pasado está hoy el metal elegido y quién lo ha medido.
 const QUIEN = { estado: 'Estado', local: 'Municipio o Gobierno de Santiago', empresa: 'La empresa' };
@@ -557,6 +583,7 @@ leyenda($('#tablero-vida'), 'vida');
 verCapa('cobre');
 mapaRio.elegir(1, false);
 mapaVida.elegir(2, false);
+verGrupo('todos');
 latir();
 cargarRio();
 setInterval(() => { if (!document.hidden) cargarRio(); }, 6e5);
