@@ -27,7 +27,7 @@ function hace(t) {
 // Mapas. Usan Leaflet; si no carga, quedan el dibujo del río y las fichas.
 const geo = JSON.parse($('#geo').textContent);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function tablero(raiz, lugares, { alCrear, icono, inicio }) {
+function tablero(raiz, lugares, { alCrear, icono }) {
   const botones = [...raiz.querySelectorAll('.estaciones button')];
   const paneles = [...raiz.querySelectorAll('.panel')];
   const caja = raiz.querySelector('.lienzo');
@@ -37,7 +37,7 @@ function tablero(raiz, lugares, { alCrear, icono, inicio }) {
     marcas.forEach((m, n) => {
       const { html, clase } = icono(lugares[n], n);
       m.setIcon(L.divIcon({ html, className: `marca-mapa ${clase}${n === actual ? ' elegida' : ''}`, iconSize: null }));
-      m.setZIndexOffset(n === actual ? 1000 : 0);
+      m.setZIndexOffset(n === actual ? 1000 : clase.startsWith('sin') ? -500 : 0);
     });
   }
   function elegir(i, mover = true) {
@@ -48,7 +48,11 @@ function tablero(raiz, lugares, { alCrear, icono, inicio }) {
     // En el celular, la fila de nombres se desliza hasta el elegido.
     const fila = raiz.querySelector('.estaciones'), b = botones[i];
     fila.scrollTo({ left: b.offsetLeft - fila.offsetLeft - 20 });
-    if (mapa && mover) mapa.flyTo(lugares[i].en, Math.max(mapa.getZoom(), 12), { animate: !quieto, duration: 1.2 });
+    // Al elegir, el mapa no se mueve. Solo si alguien lo acercó y el punto quedó fuera, vuelve al río entero.
+    if (mapa && mover && !mapa.getBounds().pad(-.05).contains(lugares[i].en)) verTodo(!quieto);
+  }
+  function verTodo(animate) {
+    mapa.fitBounds(L.latLngBounds([...trazado, geo.mina]), { padding: [30, 44], animate });
   }
   function crearMapa() {
     if (!window.L) return;
@@ -56,7 +60,8 @@ function tablero(raiz, lugares, { alCrear, icono, inicio }) {
     mapa = L.map(caja, { minZoom: 9, maxZoom: 14, zoomSnap: .25, scrollWheelZoom: false, maxBounds: L.latLngBounds(trazado).pad(.6) });
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
-    mapa.fitBounds(L.latLngBounds(inicio ?? [...trazado, geo.mina]), { padding: [36, 36] });
+    verTodo(false);
+    mapa.on('resize', () => verTodo(false));
     // La rueda acerca el mapa solo después de tocarlo, para no trabar la página.
     mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
     caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
@@ -100,10 +105,10 @@ function tablero(raiz, lugares, { alCrear, icono, inicio }) {
 // Mapa del río: un color según cuántas veces se supera el máximo para riego.
 const cifra = (v) => fmt(v, v < 1.1 ? 2 : v < 10 ? 1 : 0);
 const trazado = [...geo.sanFrancisco, ...geo.rio];
-let halo, tramo;
+let halo, tramo, tramoLejos;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
-  metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['tox antigua', 'Muestra de hace más de dos semanas'], ['n0', 'Bajo el máximo'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
+  metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['tox antigua', 'Muestra de hace más de dos semanas'], ['raya', 'Entre puntos lejanos o con muestras antiguas'], ['n0', 'Bajo el máximo'], ['azul', 'Río en azul: bajo el máximo o sin medir'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
   ph: [['n0', 'pH dentro de la norma'], ['n2', 'pH fuera de la norma'], ['sin', 'No se mide en vivo']],
   vida: [['investigacion', 'En investigación'], ['reporte', 'Reporte sin confirmar'], ['monitoreo', 'Monitoreo en curso']],
 };
@@ -128,16 +133,25 @@ const pasado = (e, metal) => {
   const m = ultima(e, metal);
   return m && m.fecha >= DERRAME && reciente(m) && !m[metal].bajo ? m[metal].valor / geo.toxicos[metal].max : 0;
 };
-// El río se tiñe solo entre dos puntos vecinos que, tras el derrame, dieron sobre el máximo.
+// El río se tiñe entre dos puntos seguidos que, tras el derrame, dieron sobre el máximo.
+// Va punteado si entremedio hay puntos sin medir o si una de las muestras es antigua.
 const lugarEnRio = geo.estaciones.map(({ en }) => trazado.reduce((m, [a, b], i) => {
   const d = Math.hypot(a - en[0], b - en[1]);
   return d < m.d ? { d, i } : m;
 }, { d: Infinity }).i);
 function tenir() {
   if (!tramo) return;
-  const partes = capa === 'ph' ? [] : geo.estaciones.slice(1).flatMap((e, i) => (
-    pasado(geo.estaciones[i], capa) > 1 && pasado(e, capa) > 1 ? [trazado.slice(lugarEnRio[i], lugarEnRio[i + 1] + 1)] : []));
-  halo.setLatLngs(partes); tramo.setLatLngs(partes);
+  const llenas = [], lejos = [];
+  const medidos = capa === 'ph' ? [] : geo.estaciones
+    .map((e, i) => ({ i, m: ultima(e, capa) }))
+    .filter(({ m }) => m && m.fecha >= DERRAME);
+  medidos.slice(1).forEach((b, n) => {
+    const a = medidos[n];
+    if (!pasa(a.m, capa) || !pasa(b.m, capa)) return;
+    const seguro = b.i === a.i + 1 && reciente(a.m) && reciente(b.m);
+    (seguro ? llenas : lejos).push(trazado.slice(lugarEnRio[a.i], lugarEnRio[b.i] + 1));
+  });
+  halo.setLatLngs(llenas); tramo.setLatLngs(llenas); tramoLejos.setLatLngs(lejos);
 }
 // En cada botón, lo peor que se midió de ese metal.
 function pintarCapas() {
@@ -151,26 +165,31 @@ function pintarCapas() {
   });
   tenir();
 }
+// Los números van a un lado y otro del río, para que quepan con el río entero a la vista.
+const LADOS = { 'Río San Francisco': 'derecha', 'San Enrique': 'arriba', Providencia: 'arriba', 'Quinta Normal': 'arriba', Pudahuel: 'izquierda', Maipú: 'derecha', Vitacura: 'abajo corrido' };
 function iconoRio(e) {
+  const { html, clase } = marcaRio(e);
+  return { html, clase: `${clase} ${LADOS[e.nombre] ?? 'abajo'}` };
+}
+function marcaRio(e) {
   const nombre = `<b>${e.nombre}</b>`;
   if (capa === 'ph') {
     if (e.nombre !== 'Los Almendros' || phVisto === null) return { html: `<span></span>${nombre}`, clase: 'sin' };
-    return { html: `<span>${fmt(phVisto, 2)}</span>${nombre}<em>${fecha(tVisto)}</em>`, clase: `${tVisto === ultimoDato ? 'vivo-ya ' : ''}${phVisto < 6.5 || phVisto > 8.5 ? 'n2' : 'n0'}` };
+    return { html: `<span>${fmt(phVisto, 2)}</span><b>${e.nombre}, ${fecha(tVisto)}</b>`, clase: `${tVisto === ultimoDato ? 'vivo-ya ' : ''}${phVisto < 6.5 || phVisto > 8.5 ? 'n2' : 'n0'}` };
   }
   const m = ultima(e, capa);
   if (!m) return { html: `<span></span>${nombre}`, clase: 'sin' };
   const v = veces(m, capa);
   const nivel = m.fecha < DERRAME ? 'viejo' : !pasa(m, capa) ? 'n0' : `tox ${v <= 5 ? 'n1' : v <= 20 ? 'n2' : 'n3'}${reciente(m) ? '' : ' antigua'}`;
-  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span>${nombre}<em>${fecha(m.fecha, false)}</em>`, clase: nivel };
+  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span><b>${e.nombre}, ${fecha(m.fecha, false)}</b>`, clase: nivel };
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
-  // Parte en el tramo que recibió las descargas, de San Francisco a Santiago Centro.
-  inicio: geo.estaciones.slice(0, 6).map((e) => e.en),
   icono: iconoRio,
   alCrear: (trazo) => {
     trazo([...geo.sanFrancisco, ...geo.rio.slice(0, geo.corte + 1)], 'cauce-medido', 8);
-    halo = trazo([], 'halo', 22);
-    tramo = trazo([], 'tramo', 8);
+    halo = trazo([], 'halo', 15);
+    tramo = trazo([], 'tramo', 7);
+    tramoLejos = trazo([], 'tramo lejos', 7);
     tenir();
   },
 });

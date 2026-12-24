@@ -90,36 +90,35 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .pulso::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:currentColor;opacity:.55;margin-right:.55rem}
 .pulso.late::before{opacity:1;background:#ff5a4d;animation:latido 1.8s ease-out infinite}
 @keyframes latido{from{box-shadow:0 0 0 0 #ff5a4d99}70%,to{box-shadow:0 0 0 .7rem #ff5a4d00}}
-/* Un color de tóxico para cada metal */
-[data-capa]{--tox:#00f0a0}
-[data-capa=manganeso]{--tox:#cf5cff}
-[data-capa=aluminio]{--tox:#2ee6ff}
-[data-capa=cobalto]{--tox:#ff5fa8}
-[data-capa=hierro]{--tox:#ff8a1f}
-[data-capa=cadmio]{--tox:#ffd91a}
-[data-capa=zinc]{--tox:#8dffd2}
-[data-capa=arsenico]{--tox:#b8ff1a}
-[data-capa=plomo]{--tox:#ff7468}
-[data-capa=ph]{--tox:#79b4ff}
+/* Un color para cada metal, sacado de sus minerales: malaquita, óxido, eritrita, ocre. */
+[data-capa]{--tox:#2f7a5f}
+[data-capa=manganeso]{--tox:#7a4d80}
+[data-capa=aluminio]{--tox:#4d748c}
+[data-capa=cobalto]{--tox:#a1466b}
+[data-capa=hierro]{--tox:#a04e2c}
+[data-capa=cadmio]{--tox:#8f6b12}
+[data-capa=zinc]{--tox:#5d6d74}
+[data-capa=arsenico]{--tox:#6a6e24}
+[data-capa=plomo]{--tox:#5b5566}
+[data-capa=ph]{--tox:#0a1f4d}
 .mandos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
 .mandos h3{margin:0;font-size:1.35rem}
 .capas{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-.capas button{display:flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;color:var(--blanco);background:var(--noche);border:2px solid transparent;border-radius:12px;min-height:2.85rem;padding:.3rem .95rem;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
-.capas button:hover{border-color:var(--tox)}
+.capas button{display:flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;color:var(--tinta);background:var(--blanco);border:2px solid var(--blanco);border-radius:12px;min-height:2.85rem;padding:.3rem .95rem;cursor:pointer;transition:background .15s,color .15s}
+.capas button:hover{background:var(--hielo)}
 .capas i{width:.8rem;height:.8rem;border-radius:50%;background:var(--tox)}
-.capas .alto i{animation:brillar 1.6s ease-in-out infinite}
 .capas b{color:var(--tox);font-variant-numeric:tabular-nums}
-.capas button[aria-pressed=true]{background:var(--tox);color:var(--noche)}
-.capas button[aria-pressed=true] :is(b){color:inherit}
-.capas button[aria-pressed=true] i{background:var(--noche)}
-@keyframes brillar{50%{box-shadow:0 0 .8rem .2rem var(--tox)}}
+.capas button[aria-pressed=true]{background:var(--tox);color:var(--blanco)}
+.capas button[aria-pressed=true] b{color:inherit}
+.capas button[aria-pressed=true] i{background:var(--blanco)}
 .recorrer{font:inherit;font-weight:600;color:var(--blanco);background:var(--rojo);border:0;border-radius:12px;min-height:2.75rem;padding:.35rem 1.3rem;cursor:pointer}
 .recorrer:hover{background:#b32015}
 .tablero .estaciones{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-block:1rem;padding:4px}
 .tablero .estaciones li{flex:none}
-.vivo .estaciones button{border-color:transparent}
-.vivo .estaciones button[aria-pressed=true]{background:var(--noche)}
-.vivo .estaciones button:not(.medido):not([aria-pressed=true]){background:var(--cielo);color:var(--noche)}
+.vivo .estaciones button{background:none;border-color:#ffffff73;color:var(--blanco)}
+.vivo .estaciones button:hover{border-color:var(--blanco)}
+.vivo .estaciones button:not(.medido){background:none;color:var(--blanco);border-style:dashed}
+.vivo .estaciones button[aria-pressed=true]{background:var(--noche);border-color:var(--blanco)}
 .vista{display:grid;background:var(--blanco);color:var(--tinta);border-radius:var(--radio);overflow:hidden}
 .mapa{position:relative;display:flex;flex-direction:column}
 .lienzo{flex:1;height:clamp(22rem,58svh,36rem);min-height:22rem;background:var(--hielo);z-index:0}
@@ -127,15 +126,11 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .lienzo>p{padding:1.5rem}
 .leaflet-container{font:inherit;font-size:.8rem}
 .leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.88) sepia(.35) hue-rotate(178deg) saturate(1.5)}
-/* El mapa del río va oscuro, para que los tóxicos brillen. */
-#tablero-rio .lienzo{background:#0b1a3d}
-#tablero-rio .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.85) contrast(.95) sepia(1) hue-rotate(188deg) saturate(2.6)}
-#tablero-rio .cauce-borde{stroke:#0b1a3d}
-#tablero-rio .cauce{stroke:#5a8ff0}
 .tramo{stroke:var(--tox)}
-.halo{stroke:var(--tox);opacity:.3}
-.visible .halo{animation:halo 1.5s ease-in-out infinite}
-@keyframes halo{50%{opacity:.65;stroke-width:32}}
+.tramo.lejos{stroke-dasharray:1 12}
+.halo{stroke:var(--tox);opacity:.18}
+.visible .halo{animation:halo 2.4s ease-in-out infinite}
+@keyframes halo{50%{opacity:.34;stroke-width:20}}
 .leaflet-bar a{color:var(--azul)}
 .cauce-borde{stroke:var(--blanco)}
 .cauce{stroke:#2f6fe0}
@@ -145,35 +140,45 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .visible .corriente{animation:fluir 1.4s linear infinite}
 @keyframes fluir{to{stroke-dashoffset:-14}}
 .marca-mapa,.marca-mina{width:0;height:0}
-.marca-mapa :is(span,b,em),.marca-mapa::before,.marca-mina :is(i,b){position:absolute;left:0;top:0;translate:-50% -50%}
+.marca-mapa :is(span,b),.marca-mapa::before,.marca-mina :is(i,b){position:absolute;left:0;top:0;translate:-50% -50%}
 .marca-mapa{--c:var(--azul);--t:var(--blanco)}
 .marca-mapa span{display:grid;place-items:center;min-width:2.7rem;height:2.7rem;padding-inline:.5rem;border-radius:1.5rem;background:var(--c);color:var(--t);border:3px solid var(--blanco);box-shadow:0 2px 8px #0a1f4d59;font-weight:700;font-size:.95rem;white-space:nowrap;transition:transform .2s}
 .marca-mapa:hover span,.marca-mapa.elegida span{transform:scale(1.18)}
 .marca-mapa.elegida span{outline:3px solid var(--noche)}
-#tablero-rio .marca-mapa.elegida span{outline-color:var(--blanco)}
-.marca-mapa b,.marca-mapa em,.marca-mina b{white-space:nowrap;font-size:.85rem;color:var(--noche);background:#ffffffe6;border-radius:6px;padding:0 .4rem}
+.marca-mapa b,.marca-mina b{white-space:nowrap;font-size:.85rem;color:var(--noche);background:#ffffffe6;border-radius:6px;padding:0 .4rem}
 .marca-mapa b{top:2.6rem;display:none;z-index:1}
-.marca-mapa em{display:none;top:3.8rem;font-style:normal}
-.marca-mapa:is(:hover,.elegida,:focus-visible) :is(b,em){display:block}
+.marca-mapa:is(:hover,.elegida,:focus-visible) b{display:block}
 .n0{--c:var(--azul);--t:var(--blanco)}
-.tox{--c:var(--tox);--t:var(--noche);--ritmo:2.6s}
+.tox{--c:var(--tox);--t:var(--blanco);--ritmo:2.6s}
 .tox.n2{--ritmo:1.6s}
 .tox.n3{--ritmo:.95s}
-.marca-mapa.tox span{border-color:var(--noche);box-shadow:0 0 1.1rem .15rem var(--tox)}
-.marca-mapa.antigua span,.marca-mapa.antigua::before{animation:none!important}
-.marca-mapa.antigua::before{display:none}
-.marca-mapa.antigua span{box-shadow:none;border:3px dashed var(--tox);background:var(--noche);color:var(--tox)}
-.leyenda .antigua{background:none;box-shadow:inset 0 0 0 2px var(--gris)}
-.marca-mapa.tox.n2 span{min-width:3.1rem;height:3.1rem;border-radius:1.6rem}
-.marca-mapa.tox.n3 span{min-width:3.6rem;height:3.6rem;border-radius:1.8rem;font-size:1.1rem}
-.marca-mapa.tox span{animation:latir var(--ritmo) ease-in-out infinite}
-@keyframes latir{0%,45%,100%{scale:1}15%{scale:1.14}30%{scale:1.02}}
+.leyenda .antigua{background:none;box-shadow:inset 0 0 0 2px var(--tox)}
+.leyenda .azul{width:1.6rem;height:.35rem;border-radius:3px;box-shadow:none;vertical-align:.15em;background:#2f6fe0}
+.leyenda .raya{width:1.6rem;height:.35rem;border-radius:0;box-shadow:none;vertical-align:.15em;background:radial-gradient(circle,var(--tox) 60%,transparent 65%) 0/.5rem 100%}
 .n2:not(.tox){--c:var(--rojo);--t:var(--blanco)}
 .viejo{--c:#dfe5ef;--t:#3a4661}
 .sin{--c:var(--blanco);--t:var(--tinta)}
-.marca-mapa.sin span{min-width:1.1rem;width:1.1rem;height:1.1rem;padding:0;border-color:#5d6b88}
-.marca-mapa.sin b{top:1.6rem}
 .marca-mapa:is(.vivo-ya,.tox,.foto)::before{content:"";width:2.7rem;height:2.7rem;border-radius:50%;background:var(--c);animation:onda var(--ritmo,2s) ease-out infinite}
+/* En el mapa del río: un punto sobre el cauce y el número al lado. */
+#tablero-rio .marca-mapa::after{content:"";position:absolute;translate:-50% -50%;width:.95rem;height:.95rem;border-radius:50%;background:var(--c);border:2px solid var(--blanco);box-shadow:0 1px 4px #0a1f4d73}
+#tablero-rio .marca-mapa.sin::after{border-color:#5d6b88}
+#tablero-rio .marca-mapa::before{width:1rem;height:1rem}
+#tablero-rio .marca-mapa span{min-width:0;height:1.75rem;padding-inline:.55rem;border-width:2px;border-radius:9px;z-index:1}
+#tablero-rio .marca-mapa.sin span{display:none}
+#tablero-rio .marca-mapa.elegida span{outline-width:2px}
+#tablero-rio .arriba{--y:-1.75rem;--ny:-3.35rem}
+#tablero-rio .abajo{--y:1.75rem;--ny:3.35rem}
+#tablero-rio .marca-mapa span{top:var(--y,0)}
+#tablero-rio .marca-mapa b{top:var(--ny,1.7rem);z-index:2}
+#tablero-rio .sin b{top:var(--y)}
+#tablero-rio .derecha span{left:2.3rem}
+#tablero-rio .izquierda span{left:-2.5rem}
+#tablero-rio .corrido span{left:-.55rem}
+#tablero-rio .marca-mapa.elegida span{transform:scale(1.08)}
+#tablero-rio .marca-mapa.sin::after{width:.8rem;height:.8rem}
+#tablero-rio .antigua::before{display:none}
+#tablero-rio .antigua::after{background:var(--blanco);border-color:var(--tox)}
+#tablero-rio .antigua span{background:var(--blanco);color:var(--tox);border:2px dashed var(--tox)}
 .marca-mapa.foto{--ritmo:3s}
 .marca-mapa.foto:is(.investigacion,.reporte){--ritmo:1.4s}
 .marca-mapa.foto::before{width:3.4rem;height:3.4rem}
@@ -361,8 +366,9 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .tiempo{grid-template-columns:auto 1fr auto}
   .pista,.eje{grid-column:2}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.halo,.capas i,.marca-mapa span,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.halo,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}
 @media (max-width:61.99rem){
   .capas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:.4rem}
   .capas button{flex:none}
+  .marca-mina b{translate:-82% -50%}
 }
