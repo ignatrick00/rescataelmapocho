@@ -161,8 +161,9 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .leaflet-bar a{color:var(--azul)}
 .cauce-borde{stroke:var(--blanco)}
 .cauce{stroke:#8b9cc0}
-.guia{opacity:0}
-.flechas path{fill:none;stroke:var(--blanco);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guia{stroke:var(--blanco);opacity:.55;stroke-linecap:butt}
+#tablero-rio:not(.con-vida) .leyenda span:has(.ani){display:none}
+.flechas path{fill:none;stroke:var(--blanco);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cauce-medido{stroke:var(--agua,#4fa3ff);display:none}
 [data-capa=ph] .cauce-medido{display:inline}
 .marca-mapa,.marca-mina{width:0;height:0}

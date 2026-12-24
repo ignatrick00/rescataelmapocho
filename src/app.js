@@ -105,13 +105,19 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre }) {
   }, { rootMargin: '400px' }).observe(caja);
   return { elegir, pintar, parar, verTodo: () => mapa && verTodo(!quieto) };
 }
-// Flechas que bajan por el río, en el sentido de la corriente.
+// El agua corre por el río: flechas con estela, en el sentido de la corriente. Van sobre los colores.
+// Quien pidió menos movimiento la ve quieta, y la puede echar a andar con el botón "Corriente".
+let corre = !quieto;
+try { corre = JSON.parse(localStorage.getItem('corriente')) ?? corre; } catch { /* sin almacenamiento */ }
 function corriente(mapa, caja, aguas) {
-  const linea = L.polyline(aguas, { className: 'guia', weight: 1, interactive: false, noClip: true, smoothFactor: 0 }).addTo(mapa);
+  const plano = mapa.createPane('flujo');
+  plano.style.zIndex = 450;
+  plano.style.pointerEvents = 'none';
+  const linea = L.polyline(aguas, { pane: 'flujo', className: 'guia', weight: 3, interactive: false, noClip: true, smoothFactor: 0 }).addTo(mapa);
   const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
   g.setAttribute('class', 'flechas');
   let puntos = [], largos = [], total = 0, avance = 0, antes = 0;
-  const CADA = 26;
+  const CADA = 38;
   function medir() {
     puntos = linea.getLatLngs().map((p) => mapa.latLngToLayerPoint(p));
     largos = [0];
@@ -121,7 +127,7 @@ function corriente(mapa, caja, aguas) {
     while (g.childElementCount > n) g.lastChild.remove();
     while (g.childElementCount < n) {
       const f = document.createElementNS(NS, 'path');
-      f.setAttribute('d', 'M-1.8-2.7 1.4 0-1.8 2.7');
+      f.setAttribute('d', 'M-2-3 1.6 0-2 3');
       g.append(f);
     }
     linea.getElement().parentNode.append(g);
@@ -129,6 +135,9 @@ function corriente(mapa, caja, aguas) {
   }
   function poner() {
     const n = g.childElementCount, paso = total / n;
+    const estela = linea.getElement();
+    estela.style.strokeDasharray = `${paso * .55} ${paso * .45}`;
+    estela.style.strokeDashoffset = paso * .55 - (avance % paso);
     let i = 1;
     for (let k = 0; k < n; k++) {
       const d = k * paso + (avance % paso);
@@ -141,11 +150,10 @@ function corriente(mapa, caja, aguas) {
   }
   medir();
   mapa.on('zoomend viewreset', medir);
-  if (quieto) return;
   (function andar(ahora) {
     // Unas 30 veces por segundo, y solo con el mapa a la vista.
-    if (caja.classList.contains('visible') && ahora - antes > 32) {
-      avance += Math.min(100, ahora - antes) * .014;
+    if (corre && caja.classList.contains('visible') && ahora - antes > 32) {
+      avance += Math.min(100, ahora - antes) * .024;
       antes = ahora;
       poner();
     }
@@ -286,13 +294,13 @@ let capaVida, capaCanales, red = [];
 const CORRIDO = { 'Nacimiento del Mapocho': 'corrido-a', 'Club de Golf Los Leones': 'corrido-b', 'Santiago Centro': 'corrido-c' };
 function crearCapas(mapa) {
   mapa.createPane('canales').style.zIndex = 350;
-  capaCanales = L.layerGroup().addTo(mapa);
+  capaCanales = L.layerGroup();
   capaVida = L.layerGroup(geo.lugares.map((l, i) => {
     const { tipo } = l.grupos.todos, foto = fotoDe(l);
     const html = `<span>${foto ? `<img src="/fotos/especies/${foto}.webp" alt="">` : ''}</span>`;
     return L.marker(l.en, { title: `Animales y plantas: ${l.nombre}`, icon: L.divIcon({ html, className: `marca-vida ${tipo} ${CORRIDO[l.nombre] ?? ''}`, iconSize: null }), zIndexOffset: -200 })
       .bindPopup(() => globoVida(l, i), { maxWidth: 270 });
-  })).addTo(mapa);
+  }));
   pedir('/canales.json').then((r) => { red = r; pintarRed(); }).catch(() => { $('#ver-capas [data-ver=canales]').hidden = true; });
 }
 const fotoDe = (l) => l.grupos.todos.foto ?? Object.values(l.grupos).find((g) => g.foto)?.foto;
@@ -335,7 +343,15 @@ document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEve
   b.setAttribute('aria-pressed', ver);
   const c = b.dataset.ver === 'vida' ? capaVida : capaCanales;
   if (ver) c.addTo(mapaL); else c.remove();
+  $('#tablero-rio').classList.toggle(`con-${b.dataset.ver}`, ver);
 }));
+const botonCorriente = $('#corriente');
+botonCorriente.setAttribute('aria-pressed', corre);
+botonCorriente.addEventListener('click', () => {
+  corre = !corre;
+  botonCorriente.setAttribute('aria-pressed', corre);
+  try { localStorage.setItem('corriente', corre); } catch { /* sin almacenamiento */ }
+});
 const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;
