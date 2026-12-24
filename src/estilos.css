@@ -37,7 +37,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .barra{position:sticky;top:0;z-index:5;background:var(--blanco)}
 .barra .ancho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 2rem;padding-block:.9rem}
 .marca{display:flex;align-items:center;gap:.6rem;font-family:var(--titulo);font-weight:600;font-size:1.3rem;letter-spacing:-.015em;text-decoration:none}
-.marca img,.bandera{box-shadow:0 0 0 1px #0a1f4d26}
+.bandera{box-shadow:0 0 0 1px #0a1f4d26}
 .barra nav{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem}
 .barra nav a{text-decoration:none;font-weight:500;font-size:1rem;padding-block:.35rem}
 .barra nav a:hover{color:var(--azul)}
@@ -515,6 +515,7 @@ form textarea{resize:vertical;display:block}
 .pasos{padding-left:1.4rem}
 .pasos li{padding-left:.5rem;margin-bottom:1rem}
 .pasos li::marker{font-weight:600}
+.logo-pie{display:block;height:auto;box-sizing:content-box;padding:1.1rem;background:var(--blanco);border-radius:var(--radio);margin-bottom:2rem}
 footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw,5.5rem)}
 .cierre{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:1.5rem;max-width:none}
 

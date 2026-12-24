@@ -200,7 +200,7 @@ await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 await writeFile('public/canales.json', JSON.stringify(red));
 await writeFile('public/frutas.json', JSON.stringify(frutas));
 await writeFile('public/zonas.json', JSON.stringify(zonas));
-for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
+for (const f of ['estilos.css', 'icono.svg', 'icono-180.png', 'favicon.ico', 'logo.svg', 'logo-completo.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 // Los mismos datos, para abrir en una planilla.
 const csv = (filas) => `\ufeff${filas.map((f) => f.map((x) => (/[",\n]/.test(x ?? '') ? `"${String(x).replace(/"/g, '""')}"` : x ?? '')).join(',')).join('\n')}\n`;
 await mkdir('public/datos');

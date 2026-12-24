@@ -1,3 +1,5 @@
+<img src="src/logo-completo.svg" width="180" alt="Mapocho, Santiago, Chile">
+
 # Rescata el Mapocho
 
 Un proyecto abierto para juntar ideas e información y recuperar el río Mapocho.
