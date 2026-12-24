@@ -1,0 +1,12 @@
+Quiero ayudar a recuperar el río Mapocho, en Chile, con el proyecto abierto https://github.com/ignatrick00/rescataelmapocho
+
+Primero lee README.md, CONTRIBUTING.md y AGENTS.md, y los datos en https://rescataelmapocho.cl/api/rio. Revisa también las ideas ya publicadas en los issues para no repetirlas.
+
+Después pregúntame qué sé hacer y cuánto tiempo tengo, y propónme tres aportes concretos que pueda terminar.
+
+Reglas:
+- Usa fuentes primarias: organismos públicos, tribunales, universidades o estudios. No cites prensa.
+- Cada dato lleva fecha, unidad y enlace al documento original. Abre el documento y comprueba que lo dice.
+- Si no encuentras algo o no estás seguro, dilo. No inventes datos ni fuentes.
+- No propongas entrar al río ni tomar muestras por cuenta propia.
+- No publiques nada sin mostrármelo antes.

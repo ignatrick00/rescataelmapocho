@@ -117,6 +117,18 @@ section{padding-block:clamp(3.5rem,8vw,6.5rem)}
 .hitos{list-style:none;padding:0;display:grid;gap:1.5rem}
 .hitos time,.hitos b{display:block;font-weight:800}
 .cuidado{background:var(--rojo);color:var(--blanco);border-radius:12px;padding:clamp(1.25rem,3vw,2rem);align-self:start;order:-1}
+.llamado{background:var(--noche);color:var(--blanco)}
+.llamado :focus-visible{outline-color:var(--blanco)}
+.llamado .boton:hover{background:var(--blanco);color:var(--rojo)}
+.llamado h2{font-size:clamp(2.2rem,5.6vw,4.4rem);max-width:13em}
+.discurso p{font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.45;max-width:46ch}
+.discurso p+p{margin-top:1.25rem}
+.ia{margin-top:clamp(3rem,6vw,5rem)}
+.ia h3{font-size:1.5rem}
+.tareas{padding-left:1.2rem;display:grid;gap:.9rem}
+.ia summary{cursor:pointer;font-weight:700;margin-top:1rem}
+.ia pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.95rem;background:var(--azul);border-radius:12px;padding:1.25rem;margin:1rem 0 0}
+#copiado{margin-top:.75rem}
 .ideas{background:var(--blanco)}
 .lista{display:grid;gap:1rem;margin-bottom:2rem}
 .idea{background:var(--hielo);border-radius:12px;padding:clamp(1.25rem,3vw,1.75rem);min-width:0;overflow-wrap:anywhere}

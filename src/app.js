@@ -258,6 +258,16 @@ async function contarVisita() {
     if (nueva) localStorage.setItem('visita', hoy);
   } catch { /* queda el guion */ }
 }
+// Copiar la instrucción para una IA. Si el navegador no deja, se muestra para copiarla a mano.
+$('#copiar').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('#instruccion').textContent);
+    $('#copiado').textContent = 'Copiada. Pégala en la IA que uses.';
+  } catch {
+    $('.ia details').open = true;
+    $('#copiado').textContent = 'No se pudo copiar. Selecciona el texto de abajo.';
+  }
+});
 // El río se dibuja cuando el mapa entra en pantalla.
 const mapa = $('.mapa');
 if ('IntersectionObserver' in window) {

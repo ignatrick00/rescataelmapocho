@@ -20,6 +20,10 @@ Cualquiera puede proponer cambios. Nada se publica hasta que lo aprueba quien ad
 
 Una revisión automática comprueba que la página se pueda construir. Después, tu cambio queda esperando aprobación.
 
+## Si usas IA
+
+Bienvenida. Puedes partir con [esta instrucción](contenido/instruccion-ia.txt). Tú respondes por lo que envías: abre cada fuente, comprueba que dice lo que afirmas y cuenta qué hizo la IA.
+
 ## Qué se revisa
 
 - Que cada dato tenga fecha, unidad y el enlace a su fuente primaria. Una nota de prensa no basta: busca el documento oficial que cita.

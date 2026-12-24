@@ -52,6 +52,7 @@ ${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<
 const valores = {
   REPO: repo,
   REPO_API,
+  INSTRUCCION: esc((await readFile('contenido/instruccion-ia.txt', 'utf8')).trim()),
   MAPA: svg,
   ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.medido ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
   PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
