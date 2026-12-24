@@ -1,0 +1,24 @@
+# Copiar a .github/workflows/agente.yml del repositorio PRIVADO de aportes.
+name: Analizar propuestas
+on:
+  issues: { types: [opened] }
+  schedule: [{ cron: '17 12 * * *' }]
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+concurrency: { group: agente }
+jobs:
+  analizar:
+    if: vars.IA_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: ignatrick00/rescataelmapocho }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node herramientas/agente.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          IA_URL: ${{ vars.IA_URL }}
+          IA_MODELO: ${{ vars.IA_MODELO }}
+          IA_CLAVE: ${{ secrets.IA_CLAVE }}
