@@ -10,7 +10,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros, canales, avisos] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros', 'canales', 'avisos'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -18,6 +18,7 @@ const repo = `https://github.com/${REPO_API}`;
 const OFICIALES = ['gob.cl', 'minsal.cl', 'sernageomin.cl', 'bcn.cl', 'tribunalambiental.cl', 'gobiernosantiago.cl', 'lobarnechea.cl', 'uchile.cl', 'uc.cl', 'usach.cl', 'chile.angloamerican.com'];
 const citas = [
   ...otras.map((o) => [`${o.quien}, ${o.lugar}`, o.url]),
+  ...canales.map((c) => [`Canal ${c.nombre}`, c.url]),
   ...hitos.map((h) => [h.fecha, h.url]),
   ...[...vida.reportes, ...vida.monitoreos].map((x) => [x.fecha ?? x.quien, x.fuente.url]),
   ...[...vida.especies, ...vida.lugares].flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
@@ -125,6 +126,7 @@ const geo = {
   mina: [-33.148, -70.283],
   rio: mapa.mapocho.map(aGeo),
   corte,
+  canales,
   sanFrancisco: puntos(mapa.sanFrancisco),
   estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: muestras(e) })),
   lugares: lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo ?? x.foto }])) })),
@@ -160,6 +162,7 @@ const valores = {
   TOTAL_ESPECIES: String(Object.keys(totales).length),
   ORIGEN: registros.origen.map((o) => `${link(o.nombre, o.url)} (${o.registros.toLocaleString('es-CL')})`).join(', '),
   CREDITOS: fauna.filter((e) => e.foto?.autor).map((e) => `${esc(e.nombre)}: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}`).join('; '),
+  AVISOS: avisos.map((a) => `<li><h4>${esc(a.que)}</h4><p class="chico">${esc(a.quien)}</p>${a.nota ? `<p>${esc(a.nota)}</p>` : ''}<p class="contactos">${a.enlaces.map(([t, u]) => `<a href="${esc(u)}">${esc(t)}</a>`).join('')}</p></li>`).join(''),
   NOVEDAD: cuando(vida.reportes.map((x) => x.fecha).sort((a, z) => (fechaISO(a) < fechaISO(z) ? 1 : -1))[0]),
   REPO: repo,
   REPO_API,
@@ -190,5 +193,6 @@ await mkdir('public/datos');
 await writeFile('public/datos/fauna.csv', csv([['tramo', 'comunas', 'especie', 'nombre_cientifico', 'grupo', 'registros', 'ultimo_registro'],
   ...lugares.flatMap((l) => l.vistos.map((e) => [l.nombre, l.comunas.join('; '), e.nombre, e.cientifico, GRUPOS[e.grupo], e.veces, e.ultima]))]));
 await writeFile('public/datos/agua.csv', csv([['punto', 'latitud', 'longitud', 'fecha', 'quien_midio', 'metal', 'bajo_el_limite_de_deteccion', 'mg_por_litro', 'maximo_para_riego', 'fuente'],
-  ...rio.flatMap((e) => muestras(e).flatMap((m) => Object.keys(TOXICOS).filter((k) => m[k]).map((k) => [e.nombre, e.lat, e.lon, m.fecha, m.quien, TOXICOS[k].nombre, m[k].bajo ? 'sí' : 'no', m[k].valor, TOXICOS[k].max, m.url])))]));
+  ...rio.flatMap((e) => muestras(e).flatMap((m) => Object.keys(TOXICOS).filter((k) => m[k]).map((k) => [e.nombre, e.lat, e.lon, m.fecha, m.quien, TOXICOS[k].nombre, m[k].bajo ? 'sí' : 'no', m[k].valor, TOXICOS[k].max, m.url]))),
+  ...canales.flatMap((c) => Object.keys(TOXICOS).filter((k) => c[k]).map((k) => [`Canal ${c.nombre}`, '', '', c.fecha, c.quien, TOXICOS[k].nombre, c[k].bajo ? 'sí' : 'no', c[k].valor, TOXICOS[k].max, c.url]))]));
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);

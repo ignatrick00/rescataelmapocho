@@ -42,11 +42,13 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/hitos.json` | Cronología |
 | `contenido/otras.json` | Mediciones de municipios y del Gobierno de Santiago |
 | `contenido/vida.json` | Flora y fauna: reportes, especies, lugares del mapa y monitoreos |
-| `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
-
+| `contenido/canales.json` | Mediciones de ACHIPIA en canales de riego. Las de la DGA llegan solas |
+| `contenido/avisos.json` | A quién avisar según el problema |
 | `contenido/tramos.json` y `contenido/fauna.json` | Tramos del río por comuna, y especies que se buscan en cada uno |
 | `contenido/registros.json` | Registros de flora y fauna antes del derrame. Lo genera `npm run registros` desde [GBIF](https://www.gbif.org) |
 Para verla en tu computador, con Node 20 o superior:
+
+| `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 
 ```sh
 npm run build

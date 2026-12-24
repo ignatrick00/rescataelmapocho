@@ -333,15 +333,22 @@ let canales = [];
 function pintarCanales() {
   const id = capa === 'ph' ? 'manganeso' : capa;
   const nombre = geo.toxicos[id].nombre.toLowerCase();
-  const lista = canales.filter((m) => m[id]).sort((a, b) => veces(b, id) - veces(a, id));
+  // De cada canal, la muestra más nueva, sea de la DGA o de ACHIPIA, y la del día anterior en que se midió.
+  const porCanal = {};
+  for (const m of [...geo.canales, ...canales.map((c) => ({ quien: 'DGA', documento: `informe ${c.informe}`, ...c }))]) if (m[id]) (porCanal[m.nombre.toLowerCase()] ??= []).push(m);
+  const lista = Object.values(porCanal).map((todas) => {
+    const [m, ...antes] = todas.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    return { ...m, antes: antes.find((x) => x.fecha.slice(0, 10) !== m.fecha.slice(0, 10)) };
+  }).sort((a, b) => veces(b, id) - veces(a, id));
   const n = lista.filter((m) => pasa(m, id)).length;
   $('#canales-texto').textContent = !lista.length ? `No hay mediciones de ${nombre} en los canales. Elige otro tóxico en el mapa.`
-    : n ? `${n} de ${lista.length} canales tenían más ${nombre} que el máximo para riego cuando los midió la DGA.`
-      : `Los ${lista.length} canales medidos por la DGA estaban bajo el máximo de ${nombre} para riego.`;
+    : n ? `${n} de ${lista.length} canales tenían más ${nombre} que el máximo para riego en su última medición oficial.`
+      : `Los ${lista.length} canales medidos estaban bajo el máximo de ${nombre} para riego en su última medición oficial.`;
   const tope = Math.max(1, ...lista.map((m) => veces(m, id)));
   $('#canales').replaceChildren(...lista.map((m) => {
     const pie = crear('small', `${fecha(m.fecha, false)}, `);
-    pie.append(enlace(`informe ${m.informe}`, m.url));
+    pie.append(enlace(`${m.quien}, ${m.documento}`, m.url));
+    if (m.antes) pie.append(`. El ${fecha(m.antes.fecha, false)}: ${pasa(m.antes, id) ? `${cifra(veces(m.antes, id))}×` : 'bajo'}`);
     return barra(m, id, tope, m.nombre, pie);
   }));
 }

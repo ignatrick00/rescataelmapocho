@@ -1,0 +1,8 @@
+[
+  {"que": "Descarga o agua contaminada", "quien": "Superintendencia del Medio Ambiente (SMA)", "enlaces": [["Denunciar en línea", "https://denuncia.sma.gob.cl/"], ["2 2617 1860", "tel:+56226171860"]], "nota": "Pide Clave Única. Consultas por teléfono de 9 a 13 h."},
+  {"que": "Animal silvestre muerto, enfermo o herido", "quien": "Servicio Agrícola y Ganadero (SAG)", "enlaces": [["WhatsApp", "https://wa.me/56938663611"], ["2 2760 8550", "tel:+56227608550"]], "nota": "No lo toques ni lo muevas."},
+  {"que": "Uso irregular del agua", "quien": "Dirección General de Aguas (DGA)", "enlaces": [["Cómo denunciar", "https://dga.mop.gob.cl/tramites/denunciar/"]], "nota": "Se hace en línea o en sus oficinas."},
+  {"que": "Problema en una faena minera", "quien": "Sernageomin", "enlaces": [["Denunciar en línea", "https://www.sernageomin.cl/denuncias-sernageomin/"]], "nota": "Tu identidad queda en reserva."},
+  {"que": "Dudas de salud", "quien": "Salud Responde, del Ministerio de Salud", "enlaces": [["600 360 7777", "tel:6003607777"]]},
+  {"que": "Pequeños agricultores afectados", "quien": "INDAP, Región Metropolitana", "enlaces": [["2 2303 8566", "tel:+56223038566"]], "nota": "Lunes a jueves de 8:30 a 17:30, viernes hasta las 16:30."}
+]

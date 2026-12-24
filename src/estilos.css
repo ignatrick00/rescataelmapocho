@@ -329,6 +329,16 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .cuidado{background:var(--rojo);color:var(--blanco);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.5rem);align-self:start;order:-1}
 .cuidado h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15}
 .cuidado :focus-visible{outline-color:var(--blanco)}
+.avisar{margin-top:clamp(3rem,6vw,5rem)}
+.avisar h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;color:var(--azul)}
+.avisar ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:1rem;margin-top:1.75rem}
+.avisar li{display:flex;flex-direction:column;background:var(--nieve);border-radius:var(--radio);padding:1.5rem}
+.avisar .chico{color:var(--gris);margin-top:.2rem}
+.avisar li p+p{margin-top:.6rem}
+.avisar .contactos{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto;padding-top:1.1rem}
+.contactos a{display:flex;align-items:center;min-height:2.75rem;padding:.3rem 1.1rem;border-radius:12px;background:var(--hielo);color:var(--azul);font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+.contactos a:first-child{background:var(--azul);color:var(--blanco)}
+.contactos a:hover{text-decoration:underline}
 
 .llamado{padding-block:0}
 .llamado>.ancho{width:auto;margin-inline:var(--margen);background:var(--azul);color:var(--blanco);border-radius:clamp(18px,2.4vw,30px);padding:clamp(3rem,8vw,7rem) max(clamp(1.25rem,4vw,4rem),calc((100% - 74rem)/2 - var(--margen)))}
