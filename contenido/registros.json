@@ -1,0 +1,700 @@
+{
+ "desde": "2015-01-01",
+ "hasta": "2026-11-24",
+ "origen": [
+  {
+   "nombre": "EOD – eBird Observation Dataset",
+   "url": "https://doi.org/10.15468/aomfnb",
+   "licencia": "http://creativecommons.org/licenses/by/4.0/legalcode",
+   "registros": 10720
+  },
+  {
+   "nombre": "iNaturalist Research-grade Observations",
+   "url": "https://doi.org/10.15468/ab3s5x",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 676
+  },
+  {
+   "nombre": "Birda - Global Observation Dataset",
+   "url": "https://doi.org/10.15468/6kud7x",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 17
+  },
+  {
+   "nombre": "Registros de biodiversidad informados por Pescas de Investigación de la Subsecretaria de Pesca y Acuicultura",
+   "url": "https://doi.org/10.15468/9hrmv6",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 15
+  },
+  {
+   "nombre": "Observation.org, Nature data from around the World",
+   "url": "https://doi.org/10.15468/5nilie",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 11
+  },
+  {
+   "nombre": "Registro Flora de Cuesta Lo Prado / Cerro Bustamente / Cerro Lo Aguirre / Noviciado",
+   "url": "https://doi.org/10.15468/5w828r",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 4
+  },
+  {
+   "nombre": "Xeno-canto - Bird sounds from around the world",
+   "url": "https://doi.org/10.15468/qv0ksn",
+   "licencia": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+   "registros": 1
+  }
+ ],
+ "tramos": {
+  "Nacimiento del Mapocho": {
+   "Churrete": {
+    "veces": 42,
+    "ultima": "2026-01-08"
+   },
+   "Churrete chico": {
+    "veces": 19,
+    "ultima": "2023-11-16"
+   },
+   "Queltehue": {
+    "veces": 15,
+    "ultima": "2025-10-15"
+   },
+   "Churrete acanelado": {
+    "veces": 10,
+    "ultima": "2025-02-26"
+   },
+   "Pato cortacorrientes": {
+    "veces": 4,
+    "ultima": "2018-12-23"
+   },
+   "Sauce amargo": {
+    "veces": 1,
+    "ultima": "2021-11-01"
+   }
+  },
+  "Las Hualtatas": {
+   "Queltehue": {
+    "veces": 114,
+    "ultima": "2026-09-06"
+   },
+   "Pato jergón grande": {
+    "veces": 19,
+    "ultima": "2023-11-06"
+   },
+   "Bagrecito": {
+    "veces": 15,
+    "ultima": "2022-05-31"
+   },
+   "Churrete": {
+    "veces": 8,
+    "ultima": "2025-09-10"
+   },
+   "Pato jergón chico": {
+    "veces": 8,
+    "ultima": "2025-10-29"
+   },
+   "Chilca": {
+    "veces": 7,
+    "ultima": "2023-04-15"
+   },
+   "Pidén": {
+    "veces": 6,
+    "ultima": "2024-02-05"
+   },
+   "Huairavo": {
+    "veces": 4,
+    "ultima": "2019-11-30"
+   },
+   "Garza cuca": {
+    "veces": 3,
+    "ultima": "2023-08-26"
+   },
+   "Sauce amargo": {
+    "veces": 2,
+    "ultima": "2021-09-25"
+   },
+   "Churrete chico": {
+    "veces": 1,
+    "ultima": "2024-01-21"
+   },
+   "Pato cortacorrientes": {
+    "veces": 1,
+    "ultima": "2026-06-20"
+   },
+   "Totora": {
+    "veces": 1,
+    "ultima": "2026-07-04"
+   },
+   "Churrete acanelado": {
+    "veces": 1,
+    "ultima": "2022-07-04"
+   },
+   "Garza grande": {
+    "veces": 1,
+    "ultima": "2015-08-23"
+   }
+  },
+  "Providencia": {
+   "Queltehue": {
+    "veces": 1678,
+    "ultima": "2026-11-05"
+   },
+   "Pato jergón grande": {
+    "veces": 838,
+    "ultima": "2026-11-04"
+   },
+   "Garza chica": {
+    "veces": 750,
+    "ultima": "2026-10-27"
+   },
+   "Pato jergón chico": {
+    "veces": 714,
+    "ultima": "2026-11-24"
+   },
+   "Pidén": {
+    "veces": 228,
+    "ultima": "2026-11-24"
+   },
+   "Tagua común": {
+    "veces": 186,
+    "ultima": "2025-11-15"
+   },
+   "Garza grande": {
+    "veces": 148,
+    "ultima": "2025-05-16"
+   },
+   "Churrete chico": {
+    "veces": 95,
+    "ultima": "2025-10-01"
+   },
+   "Huairavo": {
+    "veces": 92,
+    "ultima": "2026-11-24"
+   },
+   "Churrete acanelado": {
+    "veces": 59,
+    "ultima": "2026-08-16"
+   },
+   "Churrete": {
+    "veces": 19,
+    "ultima": "2025-11-13"
+   },
+   "Garza cuca": {
+    "veces": 18,
+    "ultima": "2025-03-21"
+   },
+   "Tagua chica": {
+    "veces": 12,
+    "ultima": "2024-12-30"
+   },
+   "Chilca": {
+    "veces": 2,
+    "ultima": "2026-09-01"
+   },
+   "Sauce amargo": {
+    "veces": 1,
+    "ultima": "2022-05-26"
+   },
+   "Gaviota cáhuil": {
+    "veces": 1,
+    "ultima": "2021-08-19"
+   }
+  },
+  "Santiago Centro": {
+   "Queltehue": {
+    "veces": 761,
+    "ultima": "2026-11-02"
+   },
+   "Churrete chico": {
+    "veces": 14,
+    "ultima": "2025-06-17"
+   },
+   "Pato jergón chico": {
+    "veces": 9,
+    "ultima": "2024-09-06"
+   },
+   "Huairavo": {
+    "veces": 3,
+    "ultima": "2026-06-08"
+   },
+   "Pato jergón grande": {
+    "veces": 2,
+    "ultima": "2024-02-14"
+   },
+   "Churrete acanelado": {
+    "veces": 2,
+    "ultima": "2026-05-21"
+   },
+   "Garza grande": {
+    "veces": 1,
+    "ultima": "2025-08-04"
+   }
+  },
+  "Quinta Normal": {
+   "Queltehue": {
+    "veces": 84,
+    "ultima": "2025-12-27"
+   },
+   "Pato jergón chico": {
+    "veces": 7,
+    "ultima": "2025-11-20"
+   },
+   "Tagua común": {
+    "veces": 4,
+    "ultima": "2023-12-19"
+   },
+   "Gaviota cáhuil": {
+    "veces": 3,
+    "ultima": "2023-12-25"
+   },
+   "Garza grande": {
+    "veces": 3,
+    "ultima": "2022-04-21"
+   },
+   "Sauce amargo": {
+    "veces": 3,
+    "ultima": "2021-02-15"
+   },
+   "Churrete chico": {
+    "veces": 2,
+    "ultima": "2019-07-19"
+   },
+   "Huairavo": {
+    "veces": 1,
+    "ultima": "2025-04-26"
+   },
+   "Churrete acanelado": {
+    "veces": 1,
+    "ultima": "2024-04-30"
+   },
+   "Cuervo de pantano": {
+    "veces": 1,
+    "ultima": "2023-12-15"
+   },
+   "Tagua chica": {
+    "veces": 1,
+    "ultima": "2019-06-20"
+   }
+  },
+  "Pudahuel": {
+   "Queltehue": {
+    "veces": 36,
+    "ultima": "2025-10-01"
+   },
+   "Garza grande": {
+    "veces": 13,
+    "ultima": "2025-10-31"
+   },
+   "Garza cuca": {
+    "veces": 4,
+    "ultima": "2025-02-21"
+   },
+   "Garza chica": {
+    "veces": 4,
+    "ultima": "2025-03-22"
+   },
+   "Pato jergón grande": {
+    "veces": 2,
+    "ultima": "2024-10-04"
+   },
+   "Sauce amargo": {
+    "veces": 1,
+    "ultima": "2021-02-15"
+   }
+  },
+  "Maipú": {
+   "Queltehue": {
+    "veces": 153,
+    "ultima": "2026-11-02"
+   },
+   "Pato jergón grande": {
+    "veces": 117,
+    "ultima": "2025-12-10"
+   },
+   "Pato jergón chico": {
+    "veces": 90,
+    "ultima": "2025-12-10"
+   },
+   "Tagua común": {
+    "veces": 89,
+    "ultima": "2026-10-25"
+   },
+   "Pidén": {
+    "veces": 45,
+    "ultima": "2026-08-22"
+   },
+   "Gaviota cáhuil": {
+    "veces": 27,
+    "ultima": "2025-06-12"
+   },
+   "Tagua chica": {
+    "veces": 26,
+    "ultima": "2025-12-10"
+   },
+   "Perrito": {
+    "veces": 21,
+    "ultima": "2024-09-28"
+   },
+   "Huairavo": {
+    "veces": 20,
+    "ultima": "2025-06-02"
+   },
+   "Garza chica": {
+    "veces": 14,
+    "ultima": "2025-12-10"
+   },
+   "Garza grande": {
+    "veces": 7,
+    "ultima": "2024-06-25"
+   },
+   "Churrete acanelado": {
+    "veces": 5,
+    "ultima": "2023-07-25"
+   },
+   "Garza cuca": {
+    "veces": 4,
+    "ultima": "2025-07-21"
+   },
+   "Coipo": {
+    "veces": 3,
+    "ultima": "2022-02-03"
+   },
+   "Pitotoy chico": {
+    "veces": 3,
+    "ultima": "2022-12-11"
+   },
+   "Cuervo de pantano": {
+    "veces": 3,
+    "ultima": "2021-02-06"
+   },
+   "Chilca": {
+    "veces": 2,
+    "ultima": "2022-05-13"
+   },
+   "Sauce amargo": {
+    "veces": 1,
+    "ultima": "2020-10-13"
+   },
+   "Churrete chico": {
+    "veces": 1,
+    "ultima": "2017-09-03"
+   }
+  },
+  "Padre Hurtado": {
+   "Queltehue": {
+    "veces": 149,
+    "ultima": "2026-11-01"
+   },
+   "Pato jergón grande": {
+    "veces": 65,
+    "ultima": "2026-10-22"
+   },
+   "Pidén": {
+    "veces": 41,
+    "ultima": "2026-04-27"
+   },
+   "Tagua común": {
+    "veces": 38,
+    "ultima": "2025-08-05"
+   },
+   "Pato jergón chico": {
+    "veces": 26,
+    "ultima": "2026-06-28"
+   },
+   "Garza grande": {
+    "veces": 20,
+    "ultima": "2026-11-23"
+   },
+   "Huairavo": {
+    "veces": 20,
+    "ultima": "2026-04-25"
+   },
+   "Chilca": {
+    "veces": 18,
+    "ultima": "2026-04-27"
+   },
+   "Garza cuca": {
+    "veces": 16,
+    "ultima": "2025-08-05"
+   },
+   "Garza chica": {
+    "veces": 15,
+    "ultima": "2025-10-01"
+   },
+   "Perrito": {
+    "veces": 15,
+    "ultima": "2026-11-23"
+   },
+   "Sauce amargo": {
+    "veces": 13,
+    "ultima": "2026-06-20"
+   },
+   "Tagua chica": {
+    "veces": 12,
+    "ultima": "2026-10-22"
+   },
+   "Gaviota cáhuil": {
+    "veces": 6,
+    "ultima": "2025-08-05"
+   },
+   "Churrete acanelado": {
+    "veces": 4,
+    "ultima": "2025-07-06"
+   },
+   "Pitotoy chico": {
+    "veces": 3,
+    "ultima": "2024-01-06"
+   },
+   "Pitotoy grande": {
+    "veces": 3,
+    "ultima": "2025-03-12"
+   },
+   "Sapito de cuatro ojos": {
+    "veces": 2,
+    "ultima": "2025-02-18"
+   },
+   "Coipo": {
+    "veces": 1,
+    "ultima": "2025-05-04"
+   }
+  },
+  "Parque El Trapiche": {
+   "Queltehue": {
+    "veces": 875,
+    "ultima": "2026-11-12"
+   },
+   "Pato jergón grande": {
+    "veces": 554,
+    "ultima": "2026-11-23"
+   },
+   "Garza chica": {
+    "veces": 425,
+    "ultima": "2026-11-23"
+   },
+   "Pidén": {
+    "veces": 389,
+    "ultima": "2026-11-23"
+   },
+   "Pato jergón chico": {
+    "veces": 389,
+    "ultima": "2026-07-05"
+   },
+   "Garza grande": {
+    "veces": 318,
+    "ultima": "2026-10-29"
+   },
+   "Huairavo": {
+    "veces": 157,
+    "ultima": "2026-08-18"
+   },
+   "Tagua común": {
+    "veces": 129,
+    "ultima": "2025-12-24"
+   },
+   "Garza cuca": {
+    "veces": 81,
+    "ultima": "2025-12-02"
+   },
+   "Perrito": {
+    "veces": 54,
+    "ultima": "2025-12-23"
+   },
+   "Churrete": {
+    "veces": 53,
+    "ultima": "2026-11-19"
+   },
+   "Cuervo de pantano": {
+    "veces": 48,
+    "ultima": "2025-12-11"
+   },
+   "Pitotoy chico": {
+    "veces": 37,
+    "ultima": "2025-04-29"
+   },
+   "Churrete acanelado": {
+    "veces": 28,
+    "ultima": "2025-10-01"
+   },
+   "Pitotoy grande": {
+    "veces": 21,
+    "ultima": "2025-04-10"
+   },
+   "Coipo": {
+    "veces": 17,
+    "ultima": "2026-11-19"
+   },
+   "Churrete chico": {
+    "veces": 13,
+    "ultima": "2025-10-07"
+   },
+   "Sauce amargo": {
+    "veces": 4,
+    "ultima": "2026-05-09"
+   },
+   "Tagua chica": {
+    "veces": 4,
+    "ultima": "2025-05-11"
+   },
+   "Chilca": {
+    "veces": 3,
+    "ultima": "2025-09-25"
+   },
+   "Gaviota cáhuil": {
+    "veces": 2,
+    "ultima": "2025-10-09"
+   },
+   "Carmelita": {
+    "veces": 1,
+    "ultima": "2026-07-19"
+   },
+   "Sapito de cuatro ojos": {
+    "veces": 1,
+    "ultima": "2024-07-17"
+   }
+  },
+  "Talagante": {
+   "Queltehue": {
+    "veces": 45,
+    "ultima": "2025-12-06"
+   },
+   "Garza chica": {
+    "veces": 30,
+    "ultima": "2025-10-26"
+   },
+   "Garza grande": {
+    "veces": 21,
+    "ultima": "2025-12-06"
+   },
+   "Pidén": {
+    "veces": 21,
+    "ultima": "2025-10-26"
+   },
+   "Pato jergón grande": {
+    "veces": 20,
+    "ultima": "2025-10-26"
+   },
+   "Huairavo": {
+    "veces": 8,
+    "ultima": "2025-10-09"
+   },
+   "Pato jergón chico": {
+    "veces": 6,
+    "ultima": "2025-12-06"
+   },
+   "Churrete": {
+    "veces": 5,
+    "ultima": "2025-10-26"
+   },
+   "Perrito": {
+    "veces": 4,
+    "ultima": "2025-05-17"
+   },
+   "Tagua común": {
+    "veces": 4,
+    "ultima": "2025-10-26"
+   },
+   "Coipo": {
+    "veces": 4,
+    "ultima": "2021-09-26"
+   },
+   "Sauce amargo": {
+    "veces": 2,
+    "ultima": "2021-09-26"
+   },
+   "Pitotoy grande": {
+    "veces": 2,
+    "ultima": "2021-09-26"
+   },
+   "Garza cuca": {
+    "veces": 1,
+    "ultima": "2025-05-17"
+   },
+   "Churrete acanelado": {
+    "veces": 1,
+    "ultima": "2023-07-22"
+   },
+   "Pitotoy chico": {
+    "veces": 1,
+    "ultima": "2021-04-04"
+   },
+   "Churrete chico": {
+    "veces": 1,
+    "ultima": "2019-01-19"
+   }
+  },
+  "El Monte": {
+   "Queltehue": {
+    "veces": 94,
+    "ultima": "2025-12-21"
+   },
+   "Garza chica": {
+    "veces": 90,
+    "ultima": "2025-12-21"
+   },
+   "Garza grande": {
+    "veces": 85,
+    "ultima": "2025-12-21"
+   },
+   "Pato jergón grande": {
+    "veces": 44,
+    "ultima": "2025-12-21"
+   },
+   "Pidén": {
+    "veces": 36,
+    "ultima": "2025-12-21"
+   },
+   "Huairavo": {
+    "veces": 31,
+    "ultima": "2025-12-21"
+   },
+   "Pitotoy chico": {
+    "veces": 25,
+    "ultima": "2025-12-21"
+   },
+   "Pato jergón chico": {
+    "veces": 20,
+    "ultima": "2025-12-21"
+   },
+   "Pitotoy grande": {
+    "veces": 16,
+    "ultima": "2025-12-21"
+   },
+   "Perrito": {
+    "veces": 16,
+    "ultima": "2024-03-08"
+   },
+   "Garza cuca": {
+    "veces": 15,
+    "ultima": "2026-04-14"
+   },
+   "Gaviota cáhuil": {
+    "veces": 3,
+    "ultima": "2021-12-11"
+   },
+   "Churrete acanelado": {
+    "veces": 2,
+    "ultima": "2023-07-23"
+   },
+   "Churrete": {
+    "veces": 1,
+    "ultima": "2025-11-02"
+   },
+   "Tagua común": {
+    "veces": 1,
+    "ultima": "2023-07-23"
+   },
+   "Carmelita": {
+    "veces": 1,
+    "ultima": "2022-06-01"
+   },
+   "Sauce amargo": {
+    "veces": 1,
+    "ultima": "2021-09-26"
+   },
+   "Sapito de cuatro ojos": {
+    "veces": 1,
+    "ultima": "2017-09-04"
+   }
+  }
+ }
+}

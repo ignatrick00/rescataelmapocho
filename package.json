@@ -8,7 +8,8 @@
     "respaldo": "node respaldo.mjs",
     "sma": "python3 herramientas/sma.py",
     "test": "node --test pruebas/*.test.js",
-    "siss": "node herramientas/siss.mjs"
+    "siss": "node herramientas/siss.mjs",
+    "registros": "node herramientas/registros.mjs"
   },
   "engines": {
     "node": ">=20"

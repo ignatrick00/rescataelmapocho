@@ -27,7 +27,7 @@ function hace(t) {
 // Mapas. Usan Leaflet; si no carga, quedan el dibujo del río y las fichas.
 const geo = JSON.parse($('#geo').textContent);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function tablero(raiz, lugares, { alCrear, icono }) {
+function tablero(raiz, lugares, { alCrear, alElegir, icono }) {
   const botones = [...raiz.querySelectorAll('.estaciones button')];
   const paneles = [...raiz.querySelectorAll('.panel')];
   const caja = raiz.querySelector('.lienzo');
@@ -44,6 +44,7 @@ function tablero(raiz, lugares, { alCrear, icono }) {
     actual = i;
     botones.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
     paneles.forEach((p, n) => { p.hidden = n !== i; });
+    alElegir?.(i);
     pintar();
     // En el celular, la fila de nombres se desliza hasta el elegido.
     const fila = raiz.querySelector('.estaciones'), b = botones[i];
@@ -215,7 +216,10 @@ $('#tablero-rio').addEventListener('click', (e) => {
 
 // Mapa de flora y fauna.
 let grupo = 'todos';
+const comuna = $('#comuna');
 const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
+  // El selector de comuna sigue al lugar elegido.
+  alElegir: (i) => { if (comuna.value !== '' && Number(comuna.value) !== i) comuna.value = ''; },
   icono: (l) => {
     const x = l.grupos[grupo];
     if (!x) return { html: `<span></span><b>${l.nombre}</b>`, clase: 'sin' };
@@ -231,6 +235,12 @@ function verGrupo(g) {
   document.querySelectorAll('.mortalidad [data-grupo], .especies [data-grupo], .fondo-texto').forEach((x) => {
     x.hidden = g === 'todos' ? x.classList.contains('nada') : x.dataset.grupo !== g;
   });
+  document.querySelectorAll('.viven').forEach((v) => {
+    const especies = [...v.querySelectorAll('li')];
+    especies.forEach((x) => { x.hidden = g !== 'todos' && x.dataset.de !== g; });
+    v.classList.toggle('filtrada', g !== 'todos');
+    v.hidden = especies.every((x) => x.hidden);
+  });
   vidaBotones.forEach((b, n) => b.classList.toggle('medido', Boolean(geo.lugares[n].grupos[g])));
   const elegido = vidaBotones.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const primero = geo.lugares.findIndex((l) => l.grupos[g]);
@@ -238,6 +248,13 @@ function verGrupo(g) {
   else mapaVida.pintar();
 }
 document.querySelectorAll('.grupos button').forEach((b) => b.addEventListener('click', () => verGrupo(b.dataset.grupo)));
+comuna.addEventListener('change', () => { if (comuna.value !== '') mapaVida.elegir(Number(comuna.value)); });
+document.querySelectorAll('.ver-mas').forEach((b) => b.addEventListener('click', () => {
+  const abierta = b.parentElement.classList.toggle('abierta');
+  b.setAttribute('aria-expanded', abierta);
+  b.dataset.texto ??= b.textContent;
+  b.textContent = abierta ? 'Ver menos' : b.dataset.texto;
+}));
 document.querySelectorAll('.mortalidad button').forEach((b) => b.addEventListener('click', () => {
   if (grupo === 'todos') verGrupo(b.parentElement.dataset.grupo);
   mapaVida.elegir(Number(b.dataset.lugar));

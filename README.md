@@ -44,6 +44,8 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/vida.json` | Flora y fauna: reportes, especies, lugares del mapa y monitoreos |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 
+| `contenido/tramos.json` y `contenido/fauna.json` | Tramos del río por comuna, y especies que se buscan en cada uno |
+| `contenido/registros.json` | Registros de flora y fauna antes del derrame. Lo genera `npm run registros` desde [GBIF](https://www.gbif.org) |
 Para verla en tu computador, con Node 20 o superior:
 
 ```sh
@@ -64,7 +66,7 @@ Los datos en vivo se guardan 10 minutos y se pueden usar desde cualquier sitio: 
 
 Los metales del mapa y sus máximos para riego (NCh 1333) están en `TOXICOS`, en `lib/rio.js`; su color, en `src/estilos.css`.
 
-Los mapas usan [Leaflet](https://leafletjs.com) (BSD-2, copia en `src/leaflet`) con imágenes de OpenStreetMap. Los lugares del mapa de flora y fauna están en `lugares`, dentro de `contenido/vida.json`: `tipo` puede ser `investigacion`, `reporte` o `monitoreo`.
+Los mapas usan [Leaflet](https://leafletjs.com) (BSD-2, copia en `src/leaflet`) con imágenes de OpenStreetMap. Los lugares del mapa de flora y fauna están en `lugares`, dentro de `contenido/vida.json`, con el mismo nombre que en `contenido/tramos.json`: `tipo` puede ser `investigacion`, `reporte` o `monitoreo`.
 
 La línea de tiempo y el dibujo del río se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
 
@@ -81,4 +83,4 @@ Cada especie de `contenido/vida.json` tiene un `estado`: `sin-resultados`, `en-m
 
 ## Licencia
 
-Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL). La foto de portada es [Mapocho river, Santiago](https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg), de Deensel, recortada, con licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Las fotos de especies llevan su autor y licencia en la página y en `contenido/vida.json`.
+Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL). La foto de portada es [Mapocho river, Santiago](https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg), de Deensel, recortada, con licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Las fotos de especies llevan su autor y licencia en la página, en `contenido/vida.json` y en `contenido/fauna.json`. Los conteos de `contenido/registros.json` vienen de GBIF: eBird tiene licencia CC BY 4.0 y las demás fuentes, CC BY-NC 4.0, que no permite uso comercial.

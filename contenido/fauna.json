@@ -1,0 +1,260 @@
+[
+ {
+  "nombre": "Garza chica",
+  "cientifico": "Egretta thula",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "garza-chica"
+  }
+ },
+ {
+  "nombre": "Garza cuca",
+  "cientifico": "Ardea cocoi",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "garza-cuca",
+   "autor": "Alfonso Benítez-Mora",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/348782106"
+  }
+ },
+ {
+  "nombre": "Garza grande",
+  "cientifico": "Ardea alba",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "garza-grande",
+   "autor": "Felipe Vera",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/343734837"
+  }
+ },
+ {
+  "nombre": "Huairavo",
+  "cientifico": "Nycticorax nycticorax",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "huairavo",
+   "autor": "nebrooks",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/334155485"
+  }
+ },
+ {
+  "nombre": "Pato jergón grande",
+  "cientifico": "Anas georgica",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "pato-jergon"
+  }
+ },
+ {
+  "nombre": "Pato jergón chico",
+  "cientifico": "Anas flavirostris",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "pato-jergon-chico",
+   "autor": "ivesklein",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/344536983"
+  }
+ },
+ {
+  "nombre": "Pato cortacorrientes",
+  "cientifico": "Merganetta armata",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "cortacorrientes",
+   "autor": "gwynmwilliams",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/419573976"
+  }
+ },
+ {
+  "nombre": "Tagua común",
+  "cientifico": "Fulica armillata",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "tagua",
+   "autor": "nebrooks",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/333944095"
+  }
+ },
+ {
+  "nombre": "Tagua chica",
+  "cientifico": "Fulica leucoptera",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Pidén",
+  "cientifico": "Pardirallus sanguinolentus",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "piden",
+   "autor": "ignacio_diaz05",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/363152513"
+  }
+ },
+ {
+  "nombre": "Churrete",
+  "cientifico": "Cinclodes patagonicus",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "churrete",
+   "autor": "Frank Dietze",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/382259721"
+  }
+ },
+ {
+  "nombre": "Churrete chico",
+  "cientifico": "Cinclodes oustaleti",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Churrete acanelado",
+  "cientifico": "Cinclodes fuscus",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Queltehue",
+  "cientifico": "Vanellus chilensis",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "queltehue",
+   "autor": "Jeff Bartlett",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/337008353"
+  }
+ },
+ {
+  "nombre": "Perrito",
+  "cientifico": "Himantopus mexicanus",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "perrito",
+   "autor": "ivesklein",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/410518876"
+  }
+ },
+ {
+  "nombre": "Pitotoy grande",
+  "cientifico": "Tringa melanoleuca",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Pitotoy chico",
+  "cientifico": "Tringa flavipes",
+  "grupo": "aves",
+  "foto": {
+   "archivo": "pitotoy-chico",
+   "autor": "ignacio_diaz05",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/260770554"
+  }
+ },
+ {
+  "nombre": "Gaviota cáhuil",
+  "cientifico": "Chroicocephalus maculipennis",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Cuervo de pantano",
+  "cientifico": "Plegadis chihi",
+  "grupo": "aves"
+ },
+ {
+  "nombre": "Bagrecito",
+  "cientifico": "Trichomycterus areolatus",
+  "grupo": "peces",
+  "foto": {
+   "archivo": "bagrecito"
+  }
+ },
+ {
+  "nombre": "Pocha",
+  "cientifico": "Cheirodon pisciculus",
+  "grupo": "peces"
+ },
+ {
+  "nombre": "Carmelita",
+  "cientifico": "Percilia gillissi",
+  "grupo": "peces",
+  "foto": {
+   "archivo": "carmelita",
+   "autor": "Perrito Chiquitito",
+   "licencia": "CC0",
+   "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "url": "https://www.inaturalist.org/observations/235017275"
+  }
+ },
+ {
+  "nombre": "Rana chilena",
+  "cientifico": "Calyptocephalella gayi",
+  "grupo": "anfibios"
+ },
+ {
+  "nombre": "Sapito de cuatro ojos",
+  "cientifico": "Pleurodema thaul",
+  "grupo": "anfibios",
+  "foto": {
+   "archivo": "sapito",
+   "autor": "Darío De la Fuente",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/335323197"
+  }
+ },
+ {
+  "nombre": "Sapo de rulo",
+  "cientifico": "Rhinella arunco",
+  "grupo": "anfibios"
+ },
+ {
+  "nombre": "Coipo",
+  "cientifico": "Myocastor coypus",
+  "grupo": "mamiferos",
+  "foto": {
+   "archivo": "coipo"
+  }
+ },
+ {
+  "nombre": "Sauce amargo",
+  "cientifico": "Salix humboldtiana",
+  "grupo": "plantas",
+  "foto": {
+   "archivo": "sauce"
+  }
+ },
+ {
+  "nombre": "Totora",
+  "cientifico": "Typha domingensis",
+  "grupo": "plantas"
+ },
+ {
+  "nombre": "Chilca",
+  "cientifico": "Baccharis salicifolia",
+  "grupo": "plantas",
+  "foto": {
+   "archivo": "chilca",
+   "autor": "Cesar Ormazabal",
+   "licencia": "CC BY 4.0",
+   "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://www.inaturalist.org/observations/337739296"
+  }
+ }
+]

@@ -1,0 +1,14 @@
+[
+  {"nombre": "Nacimiento del Mapocho", "lugar": "Lo Barnechea", "lat": -33.3737, "lon": -70.3973, "comunas": ["Lo Barnechea"]},
+  {"nombre": "Las Hualtatas", "lugar": "Vitacura y Lo Barnechea", "lat": -33.3716, "lon": -70.5218, "comunas": ["Vitacura"]},
+  {"nombre": "Club de Golf Los Leones", "lugar": "Las Condes", "lat": -33.4114, "lon": -70.5921, "fueraDelRio": true, "comunas": ["Las Condes"]},
+  {"nombre": "Providencia", "lugar": "Providencia y Recoleta", "lat": -33.42, "lon": -70.615, "comunas": ["Providencia", "Recoleta"]},
+  {"nombre": "Santiago Centro", "lugar": "Santiago e Independencia", "lat": -33.432, "lon": -70.653, "comunas": ["Santiago", "Independencia"]},
+  {"nombre": "Quinta Normal", "lugar": "Quinta Normal, Renca y Cerro Navia", "lat": -33.412, "lon": -70.72, "comunas": ["Quinta Normal", "Renca", "Cerro Navia"]},
+  {"nombre": "Pudahuel", "lugar": "Pudahuel", "lat": -33.4447, "lon": -70.8245, "comunas": ["Pudahuel"]},
+  {"nombre": "Maipú", "lugar": "Maipú", "lat": -33.4907, "lon": -70.8031, "comunas": ["Maipú"]},
+  {"nombre": "Padre Hurtado", "lugar": "Padre Hurtado", "lat": -33.555, "lon": -70.845, "comunas": ["Padre Hurtado"]},
+  {"nombre": "Parque El Trapiche", "lugar": "Peñaflor", "lat": -33.5978, "lon": -70.8977, "comunas": ["Peñaflor"]},
+  {"nombre": "Talagante", "lugar": "Talagante", "lat": -33.655, "lon": -70.945, "comunas": ["Talagante"]},
+  {"nombre": "El Monte", "lugar": "El Monte", "lat": -33.69, "lon": -70.98, "comunas": ["El Monte"]}
+]

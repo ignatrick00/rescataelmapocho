@@ -10,7 +10,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida, otras] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras, tramos, fauna, registros] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras', 'tramos', 'fauna', 'registros'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -30,13 +30,42 @@ const ESTADOS = { 'sin-resultados': 'Sin resultados aún', 'en-monitoreo': 'En m
 for (const e of vida.especies) if (!ESTADOS[e.estado]) throw new Error(`${e.nombre}: estado desconocido "${e.estado}"`);
 
 const TIPOS = { investigacion: 'Muertes en investigación', reporte: 'Muertes sin confirmar', monitoreo: 'Monitoreo en curso', registro: 'Visto antes del derrame' };
-const GRUPOS = { aves: 'Aves', peces: 'Peces', mamiferos: 'Mamíferos', fondo: 'Vida del fondo', plantas: 'Plantas' };
+const GRUPOS = { aves: 'Aves', peces: 'Peces', anfibios: 'Ranas y sapos', mamiferos: 'Mamíferos', fondo: 'Vida del fondo', plantas: 'Plantas' };
 for (const e of vida.especies) if (!GRUPOS[e.grupo]) throw new Error(`${e.nombre}: grupo desconocido "${e.grupo}"`);
 for (const l of vida.lugares) for (const [k, x] of Object.entries(l.grupos)) if (!GRUPOS[k] || !TIPOS[x.tipo]) throw new Error(`${l.nombre}: revisa el grupo "${k}"`);
 // Sectores con muertes reportadas o en investigación. "cantidad" solo se llena con una cifra oficial.
-const muertes = vida.lugares.flatMap((l) => Object.entries(l.grupos).filter(([, x]) => ['investigacion', 'reporte'].includes(x.tipo)).map(([k, x]) => ({ l, k, x })));
+for (const e of fauna) if (!GRUPOS[e.grupo]) throw new Error(`${e.nombre}: grupo desconocido "${e.grupo}"`);
+for (const l of vida.lugares) if (!tramos.some((t) => t.nombre === l.nombre)) throw new Error(`tramos.json: falta ${l.nombre}`);
+// Lo que se había visto en cada tramo antes del derrame, del más al menos registrado.
+const vistosEn = (nombre) => Object.entries(registros.tramos[nombre] ?? {}).map(([n, x]) => {
+  const e = fauna.find((f) => f.nombre === n);
+  if (!e) throw new Error(`registros.json: ${n} no está en fauna.json. Corre npm run registros`);
+  return { ...e, ...x };
+});
+const totales = {};
+for (const t of Object.values(registros.tramos)) for (const [n, x] of Object.entries(t)) totales[n] = (totales[n] ?? 0) + x.veces;
+const suma = (o) => o.reduce((s, x) => s + x.veces, 0);
+// La foto de cada tramo es la de su especie más característica: la que más destaca ahí frente al resto del río.
+const usadas = new Set();
+function caracteristica(vistos) {
+  const n = suma(vistos);
+  const orden = vistos.filter((e) => e.foto && e.grupo !== 'plantas' && e.veces >= Math.min(3, vistos[0].veces)).sort((a, b) => b.veces / n / totales[b.nombre] - a.veces / n / totales[a.nombre]);
+  const e = orden.find((x) => !usadas.has(x.nombre)) ?? orden[0];
+  if (e) usadas.add(e.nombre);
+  return e?.foto.archivo;
+}
+// Un lugar del mapa junta las novedades oficiales (vida.json) con los registros anteriores al derrame.
+const lugares = tramos.map((t) => {
+  const l = vida.lugares.find((x) => x.nombre === t.nombre);
+  const vistos = vistosEn(t.nombre);
+  if (!l && !vistos.length) throw new Error(`${t.nombre}: no tiene información`);
+  const grupos = { ...l?.grupos };
+  for (const { grupo } of vistos) grupos[grupo] ??= { tipo: 'registro', texto: `No encontramos reportes oficiales sobre ${GRUPOS[grupo].toLowerCase()} en este tramo desde el derrame.`, especies: [], foto: vistos.find((e) => e.grupo === grupo && e.foto)?.foto.archivo };
+  return { tipo: 'registro', texto: 'No encontramos reportes oficiales de animales afectados en este tramo desde el derrame.', especies: [], fuentes: [], foto: l ? undefined : caracteristica(vistos), ...l, lugar: l?.lugar ?? t.lugar, lat: l?.lat ?? t.lat, lon: l?.lon ?? t.lon, nombre: t.nombre, comunas: t.comunas, vistos, grupos };
+});
+const muertes = lugares.flatMap((l) => Object.entries(l.grupos).filter(([, x]) => ['investigacion', 'reporte'].includes(x.tipo)).map(([k, x]) => ({ l, k, x })));
 function resumen(k) {
-  if (k === 'todos') return `${vida.lugares.length} sectores`;
+  if (k === 'todos') return `${lugares.length} tramos`;
   const m = muertes.filter((x) => x.k === k);
   if (m.length) return m.some((x) => x.x.tipo === 'investigacion') ? 'En investigación' : 'Sin confirmar';
   return vida.lugares.some((l) => l.grupos[k]?.tipo === 'monitoreo') ? 'En monitoreo' : 'Sin reportes';
@@ -98,26 +127,39 @@ const geo = {
   corte,
   sanFrancisco: puntos(mapa.sanFrancisco),
   estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: muestras(e) })),
-  lugares: vida.lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo }])) })),
+  lugares: lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo ?? x.foto }])) })),
 };
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function viven(vistos) {
+  if (!vistos.length) return '';
+  // Primero una especie de cada grupo, para que las aves no tapen al resto.
+  const primeras = Object.keys(GRUPOS).map((g) => vistos.find((e) => e.grupo === g && e.foto)).filter(Boolean);
+  const orden = [...new Set([...primeras, ...vistos.filter((e) => e.foto), ...vistos])];
+  return `<div class="viven"><h4>Visto aquí antes del derrame</h4><ul>${orden.map((e, i) => `<li data-de="${e.grupo}"${i > 5 ? ' class="resto"' : ''}>${e.foto ? `<img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="56" height="56" loading="lazy" alt="">` : '<i></i>'}<span><b>${esc(e.nombre)}</b>${e.veces === 1 ? '1 registro' : `${e.veces.toLocaleString('es-CL')} registros`}, ${e.veces === 1 ? 'en' : 'último en'} ${MES[e.ultima.slice(5, 7) - 1]} ${e.ultima.slice(0, 4)}</span></li>`).join('')}</ul>${orden.length > 6 ? `<button type="button" class="ver-mas" aria-expanded="false">Ver las ${orden.length} especies</button>` : ''}</div>`;
+}
 // "23 dic 2026" → etiqueta de tiempo, que el navegador completa con "hace 2 días".
 const cuando = (f) => `<time datetime="${fechaISO(f)}">${esc(f)}</time>`;
 
 const valores = {
   GEO: JSON.stringify(geo).replace(/</g, '\\u003c'),
   TOXICOS: Object.entries(TOXICOS).map(([k, t]) => `<button type="button" data-capa="${k}" aria-pressed="false"><i></i>${t.nombre} <b></b></button>`).join(''),
-  LUGARES: vida.lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
+  LUGARES: lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
   GRUPOS: Object.entries({ todos: 'Todo', ...GRUPOS }).map(([k, nombre]) => {
-    const foto = vida.especies.find((e) => e.grupo === k)?.foto.archivo;
+    const foto = [...vida.especies, ...fauna].find((e) => e.grupo === k && e.foto)?.foto.archivo;
     return `<button type="button" data-grupo="${k}" aria-pressed="${k === 'todos'}">${foto ? `<img src="/fotos/especies/${foto}.webp" width="72" height="48" alt="">` : ICONOS[k]}<span>${nombre}</span><b>${resumen(k)}</b></button>`;
   }).join(''),
-  FICHAS: vida.lugares.map((l) => {
+  FICHAS: lugares.map((l) => {
     const bloque = (k, x) => `<div data-grupo="${k}"><p class="estado ${x.tipo}">${TIPOS[x.tipo]}</p><p>${esc(x.texto)}</p>${fotos(x.especies)}</div>`;
     const faltan = Object.keys(GRUPOS).filter((k) => !l.grupos[k]);
-    return `<article class="panel"><h3>${esc(l.nombre)}</h3><p class="chico">${esc(l.lugar)}</p>${bloque('todos', l)}${Object.entries(l.grupos).map(([k, x]) => bloque(k, x)).join('')}${faltan.map((k) => `<div data-grupo="${k}"><p>No encontramos información oficial de ${GRUPOS[k].toLowerCase()} en este sector.</p></div>`).join('')}<p class="chico">${cuando(l.fecha)}. ${l.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></article>`;
+    return `<article class="panel"><h3>${esc(l.nombre)}</h3>${l.lugar === l.nombre ? '' : `<p class="chico">${esc(l.lugar)}</p>`}${bloque('todos', l)}${Object.entries(l.grupos).map(([k, x]) => bloque(k, x)).join('')}${faltan.map((k) => `<div data-grupo="${k}"><p>No encontramos información oficial de ${GRUPOS[k].toLowerCase()} en este tramo.</p></div>`).join('')}${l.fecha ? `<p class="chico">${cuando(l.fecha)}. ${l.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p>` : ''}${viven(l.vistos)}</article>`;
   }).join(''),
-  MORTALIDAD: muertes.map(({ l, k, x }) => `<li data-grupo="${k}"><button type="button" data-lugar="${vida.lugares.indexOf(l)}"><b>${esc(l.nombre)}</b><span>${GRUPOS[k]}</span><span class="estado ${x.tipo}">${TIPOS[x.tipo]}</span><span>${x.cantidad ?? 'Cantidad no publicada'}</span></button></li>`).join('')
+  MORTALIDAD: muertes.map(({ l, k, x }) => `<li data-grupo="${k}"><button type="button" data-lugar="${lugares.indexOf(l)}"><b>${esc(l.nombre)}</b><span>${GRUPOS[k]}</span><span class="estado ${x.tipo}">${TIPOS[x.tipo]}</span><span>${x.cantidad ?? 'Cantidad no publicada'}</span></button></li>`).join('')
     + Object.keys(GRUPOS).filter((k) => !muertes.some((m) => m.k === k)).map((k) => `<li data-grupo="${k}" class="nada">${GRUPOS[k]}: no encontramos reportes oficiales de muertes.</li>`).join(''),
+  COMUNAS: lugares.flatMap((l, n) => l.comunas.map((c) => [c, n])).sort(([a], [b]) => a.localeCompare(b, 'es')).map(([c, n]) => `<option value="${n}">${esc(c)}</option>`).join(''),
+  TOTAL_REGISTROS: suma(Object.values(totales).map((veces) => ({ veces }))).toLocaleString('es-CL'),
+  TOTAL_ESPECIES: String(Object.keys(totales).length),
+  ORIGEN: registros.origen.map((o) => `${link(o.nombre, o.url)} (${o.registros.toLocaleString('es-CL')})`).join(', '),
+  CREDITOS: fauna.filter((e) => e.foto?.autor).map((e) => `${esc(e.nombre)}: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}`).join('; '),
   NOVEDAD: cuando(vida.reportes.map((x) => x.fecha).sort((a, z) => (fechaISO(a) < fechaISO(z) ? 1 : -1))[0]),
   REPO: repo,
   REPO_API,
@@ -142,4 +184,11 @@ await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
+// Los mismos datos, para abrir en una planilla.
+const csv = (filas) => `\ufeff${filas.map((f) => f.map((x) => (/[",\n]/.test(x ?? '') ? `"${String(x).replace(/"/g, '""')}"` : x ?? '')).join(',')).join('\n')}\n`;
+await mkdir('public/datos');
+await writeFile('public/datos/fauna.csv', csv([['tramo', 'comunas', 'especie', 'nombre_cientifico', 'grupo', 'registros', 'ultimo_registro'],
+  ...lugares.flatMap((l) => l.vistos.map((e) => [l.nombre, l.comunas.join('; '), e.nombre, e.cientifico, GRUPOS[e.grupo], e.veces, e.ultima]))]));
+await writeFile('public/datos/agua.csv', csv([['punto', 'latitud', 'longitud', 'fecha', 'quien_midio', 'metal', 'bajo_el_limite_de_deteccion', 'mg_por_litro', 'maximo_para_riego', 'fuente'],
+  ...rio.flatMap((e) => muestras(e).flatMap((m) => Object.keys(TOXICOS).filter((k) => m[k]).map((k) => [e.nombre, e.lat, e.lon, m.fecha, m.quien, TOXICOS[k].nombre, m[k].bajo ? 'sí' : 'no', m[k].valor, TOXICOS[k].max, m.url])))]));
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);
