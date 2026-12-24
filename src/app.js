@@ -103,7 +103,7 @@ const trazado = [...geo.sanFrancisco, ...geo.rio];
 let halo, tramo;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
-  metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['n0', 'Bajo el máximo'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
+  metal: [['tox', 'Sobre el máximo para riego: late más rápido mientras más se pasa'], ['tox antigua', 'Muestra de hace más de dos semanas'], ['n0', 'Bajo el máximo'], ['viejo', 'Muestra anterior al derrame'], ['sin', 'Sin datos']],
   ph: [['n0', 'pH dentro de la norma'], ['n2', 'pH fuera de la norma'], ['sin', 'No se mide en vivo']],
   vida: [['investigacion', 'En investigación'], ['reporte', 'Reporte sin confirmar'], ['monitoreo', 'Monitoreo en curso']],
 };
@@ -114,14 +114,19 @@ function leyenda(raiz, id) {
     return s;
   }));
 }
-// La muestra más nueva de ese metal, de cualquiera de las fuentes.
-function ultima(e, metal) {
-  return [...e.muestras, metales[e.dga]].filter((m) => m?.[metal]).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0];
+// Todas las muestras de un punto, de la más nueva a la más antigua.
+function todas(e) {
+  const d = metales[e.dga];
+  const dga = d ? (d.historia ?? [d]).map((m) => ({ ...m, quien: 'DGA', tipo: 'estado' })) : [];
+  return [...e.muestras, ...dga].sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
 }
+const ultima = (e, metal) => todas(e).find((m) => m[metal]);
+// Una muestra de hace más de dos semanas no se anima: el río puede haber cambiado.
+const reciente = (m) => Date.now() - ms(m.fecha) < 15 * 864e5;
 const DERRAME = '2026-11-25';
 const pasado = (e, metal) => {
   const m = ultima(e, metal);
-  return m && m.fecha >= DERRAME && !m[metal].bajo ? m[metal].valor / geo.toxicos[metal].max : 0;
+  return m && m.fecha >= DERRAME && reciente(m) && !m[metal].bajo ? m[metal].valor / geo.toxicos[metal].max : 0;
 };
 // El río se tiñe solo entre dos puntos vecinos que, tras el derrame, dieron sobre el máximo.
 const lugarEnRio = geo.estaciones.map(({ en }) => trazado.reduce((m, [a, b], i) => {
@@ -140,7 +145,7 @@ function pintarCapas() {
     const id = b.dataset.capa;
     if (id === 'ph') { b.querySelector('b').textContent = phVisto === null ? '' : fmt(phVisto, 2); return; }
     const peor = Math.max(...geo.estaciones.map((e) => pasado(e, id)));
-    const medido = geo.estaciones.some((e) => ultima(e, id)?.fecha >= DERRAME);
+    const medido = geo.estaciones.some((e) => { const m = ultima(e, id); return m && m.fecha >= DERRAME && reciente(m); });
     b.querySelector('b').textContent = peor > 1 ? `${cifra(peor)}×` : medido ? 'bajo' : 'sin datos';
     b.classList.toggle('alto', peor > 1);
   });
@@ -154,9 +159,9 @@ function iconoRio(e) {
   }
   const m = ultima(e, capa);
   if (!m) return { html: `<span></span>${nombre}`, clase: 'sin' };
-  const veces = m[capa].valor / geo.toxicos[capa].max;
-  const nivel = m.fecha < DERRAME ? 'viejo' : m[capa].bajo || veces <= 1 ? 'n0' : `tox ${veces <= 5 ? 'n1' : veces <= 20 ? 'n2' : 'n3'}`;
-  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(veces)}×</span>${nombre}<em>${fecha(m.fecha, false)}</em>`, clase: nivel };
+  const v = veces(m, capa);
+  const nivel = m.fecha < DERRAME ? 'viejo' : !pasa(m, capa) ? 'n0' : `tox ${v <= 5 ? 'n1' : v <= 20 ? 'n2' : 'n3'}${reciente(m) ? '' : ' antigua'}`;
+  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span>${nombre}<em>${fecha(m.fecha, false)}</em>`, clase: nivel };
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
   // Parte en el tramo que recibió las descargas, de San Francisco a Santiago Centro.
@@ -178,6 +183,8 @@ function verCapa(id) {
   leyenda($('#tablero-rio'), id === 'ph' ? 'ph' : 'metal');
   if (id !== 'ph') $('#tablero-rio .leyenda').append(crear('strong', `Máximo de ${geo.toxicos[id].nombre.toLowerCase()} para riego: ${fmt(geo.toxicos[id].max, 3)} mg/L. No es el límite para beber.`));
   tenir();
+  pintarFichas();
+  pintarCanales();
   mapaRio.pintar();
 }
 $('#tablero-rio').addEventListener('click', (e) => {
@@ -192,61 +199,96 @@ const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
   icono: (l) => ({ html: `<span>${l.foto ? `<img src="/fotos/especies/${l.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${l.tipo}` }),
 });
 
-// Cada muestra lista todos sus metales. Al tocar uno, el mapa cambia a ese.
-function bloque(titulo, muestra, textoLink) {
-  const caja = crear('div', '', 'muestra');
-  caja.append(crear('h4', titulo));
-  const lista = crear('div', '', 'mediciones');
-  for (const [id, t] of Object.entries(geo.toxicos)) {
-    const m = muestra[id];
-    if (!m) continue;
-    const veces = m.valor / t.max;
-    const alto = !m.bajo && veces > 1;
-    const b = crear('button', '', alto ? 'alto' : '');
-    b.type = 'button';
-    b.dataset.capa = id;
-    b.setAttribute('aria-pressed', id === capa);
-    b.append(crear('span', t.nombre), crear('b', `${m.bajo ? '< ' : ''}${fmt(m.valor, 4)} mg/L`));
-    const juicio = crear('span', alto ? `${cifra(veces)}×` : 'Bajo');
-    juicio.append(crear('i', ' el máximo'));
-    b.append(juicio);
-    lista.append(b);
-  }
-  const pie = crear('p', `Muestra del ${fecha(muestra.fecha)}, ${hace(muestra.fecha)}. `, 'chico');
-  if (muestra.fecha < '2026-11-25') pie.prepend(crear('strong', 'Anterior al derrame. '));
-  const a = crear('a', textoLink);
-  a.href = muestra.url;
-  pie.append(a);
-  caja.append(lista, pie);
-  return caja;
+// Ficha de un punto: qué tan pasado está hoy el metal elegido y quién lo ha medido.
+const QUIEN = { estado: 'Estado', local: 'Municipio o Gobierno de Santiago', empresa: 'La empresa' };
+const veces = (m, id) => m[id].valor / geo.toxicos[id].max;
+const pasa = (m, id) => !m[id].bajo && veces(m, id) > 1;
+const enlace = (texto, url) => { const a = crear('a', texto); a.href = url; return a; };
+function barra(m, id, tope, titulo, detalle) {
+  const li = crear('li', '', `de-${m.tipo ?? 'estado'}`);
+  const v = veces(m, id);
+  const riel = crear('span', '', 'riel');
+  const relleno = crear('i');
+  relleno.style.width = `${Math.max(1.5, (v / tope) * 100)}%`;
+  riel.append(relleno);
+  li.append(crear('b', titulo), crear('strong', pasa(m, id) ? `${cifra(v)}×` : 'bajo'), riel, detalle);
+  return li;
+}
+function pintarFichas() {
+  geo.estaciones.forEach((e, n) => {
+    const caja = document.querySelectorAll('#tablero-rio .ficha')[n];
+    if (capa === 'ph') {
+      caja.replaceChildren(crear('p', e.nombre === 'Los Almendros'
+        ? 'Aquí está la única estación en vivo. Mueve la línea de tiempo de abajo para ver cómo cambió el pH.'
+        : 'Aquí el pH no se mide en vivo. Elige un metal para ver sus análisis.'));
+      return;
+    }
+    const nombre = geo.toxicos[capa].nombre.toLowerCase();
+    const lista = todas(e).filter((m) => m[capa]);
+    if (!lista.length) {
+      const p = crear('p', `No encontramos mediciones oficiales de ${nombre} en este punto. `);
+      p.append(enlace('¿Conoces una? Súbela.', `https://github.com/${REPO}/issues/new?template=dato.yml`));
+      caja.replaceChildren(p);
+      return;
+    }
+    const m = lista[0];
+    const v = veces(m, capa);
+    const dato = crear('p', '', `veredicto ${pasa(m, capa) ? 'alto' : ''}`);
+    dato.append(crear('strong', pasa(m, capa) ? cifra(v) : 'Bajo'), pasa(m, capa) ? ' veces el máximo para riego' : ' el máximo para riego');
+    const partes = [dato, crear('p', `${m.fecha < DERRAME ? 'Antes del derrame: ' : ''}${m[capa].bajo ? 'menos de ' : ''}${fmt(m[capa].valor, 4)} mg/L de ${nombre}, ${hace(m.fecha)}.`)];
+    if (m.nota && m.quien === 'SISS' && capa === 'manganeso') partes.push(crear('p', m.nota));
+    if (lista.length > 1) {
+      const tope = Math.max(1, ...lista.map((x) => veces(x, capa)));
+      const ol = crear('ol', '', 'barras');
+      ol.append(...lista.map((x) => {
+        const pie = crear('small');
+        pie.append(enlace(x.quien, x.url), x.lugar ? `, ${x.lugar}` : '');
+        return barra(x, capa, tope, fecha(x.fecha, false), pie);
+      }));
+      const clave = crear('p', '', 'clave');
+      clave.append(...[...new Set(lista.map((x) => x.tipo))].map((t) => { const s = crear('span', QUIEN[t], `de-${t}`); s.prepend(crear('i')); return s; }));
+      partes.push(crear('h4', 'Todas las mediciones, por fecha'), clave, ol);
+    } else {
+      const p = crear('p', 'Lo midió: ');
+      p.append(enlace(m.quien, m.url), '.');
+      partes.push(p);
+    }
+    const mas = Object.keys(geo.toxicos).filter((id) => id !== capa && ultima(e, id)?.fecha >= DERRAME && pasa(ultima(e, id), id));
+    if (mas.length) {
+      const p = crear('p', '', 'tambien');
+      p.append('Aquí también se pasa: ', ...mas.map((id) => {
+        const b = crear('button', `${geo.toxicos[id].nombre} ${cifra(veces(ultima(e, id), id))}×`);
+        b.type = 'button'; b.dataset.capa = id;
+        return b;
+      }));
+      partes.push(p);
+    }
+    caja.replaceChildren(...partes);
+  });
+}
+// Canales de riego, para el mismo metal que se eligió en el mapa.
+let canales = [];
+function pintarCanales() {
+  const id = capa === 'ph' ? 'manganeso' : capa;
+  const nombre = geo.toxicos[id].nombre.toLowerCase();
+  const lista = canales.filter((m) => m[id]).sort((a, b) => veces(b, id) - veces(a, id));
+  const n = lista.filter((m) => pasa(m, id)).length;
+  $('#canales-texto').textContent = !lista.length ? `No hay mediciones de ${nombre} en los canales. Elige otro tóxico en el mapa.`
+    : n ? `${n} de ${lista.length} canales tenían más ${nombre} que el máximo para riego cuando los midió la DGA.`
+      : `Los ${lista.length} canales medidos por la DGA estaban bajo el máximo de ${nombre} para riego.`;
+  const tope = Math.max(1, ...lista.map((m) => veces(m, id)));
+  $('#canales').replaceChildren(...lista.map((m) => {
+    const pie = crear('small', `${fecha(m.fecha, false)}, `);
+    pie.append(enlace(`informe ${m.informe}`, m.url));
+    return barra(m, id, tope, m.nombre, pie);
+  }));
 }
 function pintarMetales(nuevos) {
   metales = nuevos ?? metales;
   mapaRio.pintar();
   pintarCapas();
-  document.querySelectorAll('[data-dga]').forEach((caja) => {
-    const m = metales?.[caja.dataset.dga];
-    if (!m) return;
-    caja.dataset.fecha = m.fecha;
-    caja.replaceChildren(bloque('Laboratorio de la DGA', m, `Informe ${m.informe}`));
-  });
-  // La muestra más nueva va primero: es la que se ve en el mapa.
-  document.querySelectorAll('.muestras').forEach((caja) => {
-    caja.append(...[...caja.children].sort((a, b) => ((a.dataset.fecha ?? '') < (b.dataset.fecha ?? '') ? 1 : -1)));
-  });
-}
-function pintarSISS(caja) {
-    const sanEnrique = JSON.parse(caja.dataset.siss);
-    caja.dataset.fecha = sanEnrique.fecha;
-    const v = sanEnrique.manganeso.valor;
-    const p = crear('p', `Manganeso: ${fmt(v, 3)} mg/L el ${sanEnrique.cuando}. `);
-    p.append(crear('strong', v > 0.6 ? 'Sobre el límite de 0,6 mg/L para volver a captar agua potable. ' : 'Bajo el límite de 0,6 mg/L para captar agua potable. '));
-    const a = crear('a', 'Reporte Mapocho');
-    a.href = sanEnrique.url;
-    p.append(a);
-    const d = crear('div', '', 'muestra');
-    d.append(crear('h4', 'SISS, bocatoma de agua potable'), p);
-    caja.replaceChildren(d);
+  pintarFichas();
+  pintarCanales();
 }
 
 // Línea de tiempo. La interacción sigue el patrón "Time Slider" de open-ui (ref. 1490070453).
@@ -364,14 +406,15 @@ async function pedir(url) {
 }
 async function cargarRio() {
   // El número cambia cuando cambia el formato, para no recibir una copia vieja guardada.
-  let datos = await pedir('/api/rio?v=2').catch(() => ({}));
-  if (!datos.lecturas || !datos.metales) {
+  let datos = await pedir('/api/rio?v=3').catch(() => ({}));
+  if (!datos.lecturas || !datos.metales || !datos.canales) {
     // Lo que falte se completa con la copia guardada, que muestra su propia fecha.
     const copia = await pedir('/respaldo.json').catch(() => ({}));
-    datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales };
+    datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales, canales: datos.canales ?? copia.canales };
   }
   if (datos.lecturas) { ultimoDato = datos.lecturas.at(-1)[0]; iniciarTiempo(datos.lecturas); latir(); }
   else $('#cuando').textContent = $('#pulso').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.';
+  canales = datos.canales ?? canales;
   pintarMetales(datos.metales);
 }
 // Qué tan reciente es el dato. El punto late solo si la estación midió hace menos de 12 horas.
@@ -487,12 +530,6 @@ menu.addEventListener('click', () => menu.setAttribute('aria-expanded', menu.get
 $('#nav').addEventListener('click', cerrarMenu);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { cerrarMenu(); menu.focus(); }
-});
-document.querySelectorAll('[data-siss]').forEach(pintarSISS);
-document.querySelectorAll('[data-sma]').forEach((caja) => {
-  const m = JSON.parse(caja.dataset.sma);
-  caja.dataset.fecha = m.fecha;
-  caja.replaceChildren(bloque('Reporte de Anglo American a la SMA', m, 'Descargar el original (zip)'));
 });
 cargarIdeas();
 cargarCambios();

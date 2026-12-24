@@ -10,13 +10,14 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss, vida] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida'].map(json));
+const [rio, hitos, mapa, sma, siss, vida, otras] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida', 'otras'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
 // La prensa sirve para encontrar el documento, no para citarla.
 const OFICIALES = ['gob.cl', 'minsal.cl', 'sernageomin.cl', 'bcn.cl', 'tribunalambiental.cl', 'gobiernosantiago.cl', 'lobarnechea.cl', 'uchile.cl', 'uc.cl', 'usach.cl', 'chile.angloamerican.com'];
 const citas = [
+  ...otras.map((o) => [`${o.quien}, ${o.lugar}`, o.url]),
   ...hitos.map((h) => [h.fecha, h.url]),
   ...[...vida.reportes, ...vida.monitoreos].map((x) => [x.fecha ?? x.quien, x.fuente.url]),
   ...[...vida.especies, ...vida.lugares].flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
@@ -35,6 +36,13 @@ for (const l of vida.lugares) {
   l.fotos = l.especies.map((n) => vida.especies.find((e) => e.nombre === n) ?? (() => { throw new Error(`${l.nombre}: no existe la especie ${n}`); })());
 }
 siss.fecha = fechaISO(siss.cuando);
+for (const o of otras) if (!rio.some((e) => e.nombre === o.estacion)) throw new Error(`otras.json: no existe el punto ${o.estacion}`);
+// Todas las mediciones cargadas a mano de un punto. Las de la DGA llegan solas, en el navegador.
+const muestras = (e) => [
+  e.sma && { quien: 'Anglo American', tipo: 'empresa', ...sma[e.sma] },
+  e.siss && { quien: 'SISS', tipo: 'estado', nota: 'Para volver a sacar agua potable de aquí, el manganeso debe bajar de 0,6 mg/L.', ...siss },
+  ...otras.filter((o) => o.estacion === e.nombre).map(({ estacion, ...o }) => ({ tipo: 'local', ...o })),
+].filter(Boolean);
 
 // Ubica cada punto sobre el trazado del río
 const aXY = ({ lat, lon }) => [((lon - mapa.oeste) / (mapa.este - mapa.oeste)) * mapa.ancho, ((mapa.norte - lat) / (mapa.norte - mapa.sur)) * mapa.alto];
@@ -48,7 +56,7 @@ for (const e of rio) {
 for (const e of rio) {
   if (e.dga && !PUNTOS_DGA[e.dga]) throw new Error(`${e.nombre}: no existe el punto DGA ${e.dga}`);
   if (e.sma && !sma[e.sma]) throw new Error(`${e.nombre}: falta en sma.json`);
-  e.medido = Boolean(e.dga || e.sma);
+  e.medido = Boolean(e.dga || e.sma || otras.some((o) => o.estacion === e.nombre));
 }
 const corte = cerca(rio.find((e) => e.nombre === 'San Enrique').xy);
 const etiquetas = { 'Los Almendros': [22, 44, 'middle'], Vitacura: [-14, -24, 'end'], Providencia: [16, 40, 'start'], 'Santiago Centro': [-8, 48, 'middle'], Pudahuel: [-26, 10, 'end'], Maipú: [26, 10, 'start'], 'El Monte': [28, 12, 'start'] };
@@ -73,7 +81,7 @@ const geo = {
   rio: mapa.mapocho.map(aGeo),
   corte,
   sanFrancisco: puntos(mapa.sanFrancisco),
-  estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: [e.sma && sma[e.sma], e.siss && siss].filter(Boolean) })),
+  estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: muestras(e) })),
   lugares: vida.lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, foto: l.fotos[0]?.foto.archivo })),
 };
 // "23 dic 2026" → etiqueta de tiempo, que el navegador completa con "hace 2 días".
@@ -90,11 +98,7 @@ const valores = {
   INSTRUCCION: esc((await readFile('contenido/instruccion-ia.txt', 'utf8')).trim()),
   MAPA: svg,
   ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}</button></li>`).join(''),
-  PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
-    e.medido
-      ? `<div class="muestras">${e.siss ? `<div data-siss="${esc(JSON.stringify(siss))}"></div>` : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
-      : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
-  }</article>`).join(''),
+  PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}. ${esc(e.texto)}</p><div class="ficha"></div></article>`).join(''),
   REPORTES: vida.reportes.map((x) => `<li><b>${cuando(x.fecha)}</b><p>${esc(x.texto)} <span class="chico">${link(x.fuente.nombre, x.fuente.url)}</span></p></li>`).join(''),
   ESPECIES: vida.especies.map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="${esc(e.nombre)}"><p class="credito-foto">Foto: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}, recortada</p><div><p class="estado ${esc(e.estado)}">${ESTADOS[e.estado]}</p><h4>${esc(e.nombre)}</h4><p class="chico"><i>${esc(e.cientifico)}</i>${e.conservacion ? `. Conservación: ${esc(e.conservacion.toLowerCase())}` : ''}</p><p>${esc(e.texto)}</p><p class="chico">${e.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></div></li>`).join(''),
   MONITOREOS: vida.monitoreos.map((m) => `<li><h4>${esc(m.quien)}</h4><p>${esc(m.que)}</p><p class="chico"><strong>Resultados: ${esc(m.resultado.toLowerCase())}.</strong> ${link(m.fuente.nombre, m.fuente.url)}</p></li>`).join(''),

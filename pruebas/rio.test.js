@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leerValor, leerDGA, leerReporte, fechaISO, PUNTOS_DGA } from '../lib/rio.js';
+import { leerValor, leerDGA, leerCanales, leerReporte, fechaISO, PUNTOS_DGA } from '../lib/rio.js';
 
 test('lee números chilenos y límites de detección', () => {
   assert.deepEqual(leerValor('0,913'), { valor: 0.913 });
@@ -51,4 +51,19 @@ test('lee todos los tóxicos y deja fuera los que no se midieron', () => {
   assert.equal(m.arsenico.valor, 0.005);
   assert.deepEqual(m.cadmio, { valor: 0.007, bajo: true });
   assert.equal('plomo' in m, false);
+});
+
+test('guarda la historia desde el derrame y separa los canales de riego', () => {
+  const inf = (numero, fecha, nombre, cu) => ({ numero, archivo: 'api/informes/x.pdf', estaciones: [{ nombre, fecha, hora: '9:05' }], parametros: [{ clave: 'Cu', unidad: 'mg/L', valores: [cu] }] });
+  const datos = { informes: [
+    inf('1', '01-06-2026', 'Río Mapocho en Los Almendros', '0,010'),
+    inf('2', '04-12-2026', 'P5- Río Mapocho en Los Almendros', '4,200'),
+    inf('3', '17-12-2026', 'RIO MAPOCHO EN LOS ALMENDROS', '1,380'),
+    inf('4', '26-11-2026', 'P3 - Río San Francisco en FRA NSCA Obs. (antes junta estero Yerba Loca)', '12,700'),
+    inf('5', '09-12-2026', 'P5- Canal Paico (Bidón 2)', '0,598'),
+  ] };
+  const m = leerDGA(datos);
+  assert.deepEqual(m['los-almendros'].historia.map((x) => x.cobre.valor), [1.38, 4.2]);
+  assert.equal(m['san-francisco'].cobre.valor, 12.7);
+  assert.deepEqual(leerCanales(datos).map((x) => [x.nombre, x.cobre.valor]), [['Paico', 0.598]]);
 });

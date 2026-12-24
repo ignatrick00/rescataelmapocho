@@ -40,6 +40,7 @@ No necesitas saber programar para cambiar el contenido:
 | --- | --- |
 | `contenido/rio.json` | Puntos del río y su ubicación |
 | `contenido/hitos.json` | Cronología |
+| `contenido/otras.json` | Mediciones de municipios y del Gobierno de Santiago |
 | `contenido/vida.json` | Flora y fauna: reportes, especies, lugares del mapa y monitoreos |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 

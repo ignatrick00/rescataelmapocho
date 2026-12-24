@@ -1,11 +1,92 @@
 [
-  {"nombre": "Río San Francisco", "corto": "San Francisco", "lugar": "Antes del estero Yerba Loca, Lo Barnechea", "lat": -33.3409, "lon": -70.3641, "dga": "san-francisco", "sma": "SF-AYL", "texto": "El afluente que recibió las descargas de Los Bronces."},
-  {"nombre": "Los Almendros", "corto": "Los Almendros", "lugar": "Lo Barnechea", "lat": -33.3739, "lon": -70.3981, "dga": "los-almendros", "sma": "RM-LA", "texto": "Aquí nace el Mapocho y está la estación de la DGA que mide el río cada 30 minutos."},
-  {"nombre": "San Enrique", "corto": "San Enrique", "lugar": "Bocatoma de agua potable, Lo Barnechea", "lat": -33.3626, "lon": -70.4735, "siss": true, "sma": "Aguas arriba planta San Enrique", "texto": "De aquí se sacaba agua para las plantas que abastecen al sector oriente."},
-  {"nombre": "Vitacura", "corto": "Vitacura", "lugar": "Después del estero Las Hualtatas", "lat": -33.3716, "lon": -70.5218, "dga": "hualtatas", "texto": "El río ya dentro de la ciudad."},
-  {"nombre": "Providencia", "corto": "Providencia", "lugar": "Providencia y Recoleta", "lat": -33.42, "lon": -70.615, "texto": "El río encajonado, con parques en sus dos orillas."},
-  {"nombre": "Santiago Centro", "corto": "Santiago", "lugar": "Santiago e Independencia", "lat": -33.432, "lon": -70.653, "texto": "El tramo del Parque Forestal, el Mercado Central y la Estación Mapocho."},
-  {"nombre": "Pudahuel", "corto": "Pudahuel", "lugar": "Después del estero Colina", "lat": -33.4447, "lon": -70.8245, "dga": "colina", "texto": "El río sale de la ciudad y vuelve a tener zonas agrícolas cerca."},
-  {"nombre": "Maipú", "corto": "Maipú", "lugar": "Después del Zanjón de la Aguada", "lat": -33.4907, "lon": -70.8031, "dga": "zanjon", "texto": "Aquí el Mapocho recibe las aguas del Zanjón de la Aguada."},
-  {"nombre": "El Monte", "corto": "El Monte", "lugar": "Cerca de la llegada al río Maipo", "lat": -33.69, "lon": -70.98, "dga": "el-monte", "texto": "El último punto de control antes de entregar sus aguas al Maipo."}
+  {
+    "nombre": "Río San Francisco",
+    "corto": "San Francisco",
+    "lugar": "Antes del estero Yerba Loca, Lo Barnechea",
+    "lat": -33.3409,
+    "lon": -70.3641,
+    "dga": "san-francisco",
+    "sma": "SF-AYL",
+    "texto": "El afluente que recibió las descargas de Los Bronces."
+  },
+  {
+    "nombre": "Los Almendros",
+    "corto": "Los Almendros",
+    "lugar": "Lo Barnechea",
+    "lat": -33.3739,
+    "lon": -70.3981,
+    "dga": "los-almendros",
+    "sma": "RM-LA",
+    "texto": "Aquí nace el Mapocho y está la estación de la DGA que mide el río cada 30 minutos."
+  },
+  {
+    "nombre": "San Enrique",
+    "corto": "San Enrique",
+    "lugar": "Bocatoma de agua potable, Lo Barnechea",
+    "lat": -33.3626,
+    "lon": -70.4735,
+    "siss": true,
+    "sma": "Aguas arriba planta San Enrique",
+    "texto": "De aquí se sacaba agua para las plantas que abastecen al sector oriente."
+  },
+  {
+    "nombre": "Vitacura",
+    "corto": "Vitacura",
+    "lugar": "Después del estero Las Hualtatas",
+    "lat": -33.3716,
+    "lon": -70.5218,
+    "dga": "hualtatas",
+    "texto": "El río ya dentro de la ciudad."
+  },
+  {
+    "nombre": "Providencia",
+    "corto": "Providencia",
+    "lugar": "Providencia y Recoleta",
+    "lat": -33.42,
+    "lon": -70.615,
+    "texto": "El río encajonado, con parques en sus dos orillas."
+  },
+  {
+    "nombre": "Santiago Centro",
+    "corto": "Santiago",
+    "lugar": "Santiago e Independencia",
+    "lat": -33.432,
+    "lon": -70.653,
+    "texto": "El tramo del Parque Forestal, el Mercado Central y la Estación Mapocho."
+  },
+  {
+    "nombre": "Quinta Normal",
+    "corto": "Quinta Normal",
+    "lugar": "Parque de la Familia",
+    "lat": -33.424,
+    "lon": -70.6802,
+    "texto": "El río a la salida del centro de Santiago."
+  },
+  {
+    "nombre": "Pudahuel",
+    "corto": "Pudahuel",
+    "lugar": "Después del estero Colina",
+    "lat": -33.4447,
+    "lon": -70.8245,
+    "dga": "colina",
+    "texto": "El río sale de la ciudad y vuelve a tener zonas agrícolas cerca."
+  },
+  {
+    "nombre": "Maipú",
+    "corto": "Maipú",
+    "lugar": "Después del Zanjón de la Aguada",
+    "lat": -33.4907,
+    "lon": -70.8031,
+    "dga": "zanjon",
+    "texto": "Aquí el Mapocho recibe las aguas del Zanjón de la Aguada."
+  },
+  {
+    "nombre": "El Monte",
+    "corto": "El Monte",
+    "lugar": "Cerca de la llegada al río Maipo",
+    "lat": -33.69,
+    "lon": -70.98,
+    "dga": "el-monte",
+    "texto": "El último punto de control antes de entregar sus aguas al Maipo."
+  }
 ]
