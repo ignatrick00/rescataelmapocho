@@ -289,7 +289,7 @@ function pintarFichas() {
     const lista = todas(e).filter((m) => m[capa]);
     if (!lista.length) {
       const p = crear('p', `No encontramos mediciones oficiales de ${nombre} en este punto. `);
-      p.append(enlace('¿Conoces una? Súbela.', `https://github.com/${REPO}/issues/new?template=dato.yml`));
+      p.append(enlace('¿Conoces una? Súbela.', '#aportar'));
       caja.replaceChildren(p);
       return;
     }
@@ -497,7 +497,7 @@ function latir() {
   $('#pulso').classList.toggle('late', Date.now() - ms(ultimoDato) < 12 * 36e5);
 }
 
-// Soluciones publicadas en GitHub. Las marcadas "por-revisar" no se muestran aquí.
+// Soluciones: las publicadas en GitHub (sin "por-revisar") y las enviadas sin cuenta que ya se aprobaron.
 const lista = document.querySelector('#lista-ideas');
 function crear(tag, texto, clase) {
   const el = document.createElement(tag);
@@ -507,7 +507,6 @@ function crear(tag, texto, clase) {
 }
 const ESTADOS = [['lista', 'Lista'], ['en-marcha', 'En marcha'], ['en-estudio', 'En estudio']];
 const tiene = (idea, etiqueta) => idea.labels.some((l) => l.name === etiqueta);
-const votos = (idea) => idea.reactions?.['+1'] ?? 0;
 function estado(idea) {
   if (idea.state === 'closed') return ESTADOS[0];
   return ESTADOS.find(([id]) => tiene(idea, id)) ?? ['propuesta', 'Propuesta'];
@@ -518,20 +517,37 @@ function resumen(texto) {
   const limpio = p.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`>]/g, '').replace(/\s+/g, ' ');
   return limpio.length > 260 ? `${limpio.slice(0, 260).replace(/\s\S*$/, '')}…` : limpio;
 }
+// Un voto por navegador en cada idea.
+const yaVotadas = () => { try { return JSON.parse(localStorage.getItem('votos')) ?? []; } catch { return []; } };
+function botonVoto(idea) {
+  const b = crear('button', '', 'voto');
+  b.type = 'button';
+  const pintar = (votado) => {
+    b.textContent = `👍 ${idea.votos}`;
+    b.setAttribute('aria-pressed', votado);
+    b.setAttribute('aria-label', `Me gusta: ${idea.titulo}. ${idea.votos} votos`);
+  };
+  pintar(yaVotadas().includes(idea.id));
+  b.addEventListener('click', async () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    b.disabled = true;
+    try {
+      const r = await fetch('/api/voto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: idea.id }) });
+      if (!r.ok) throw new Error(r.status);
+      idea.votos = idea.base + (await r.json()).total;
+      try { localStorage.setItem('votos', JSON.stringify([...yaVotadas(), idea.id])); } catch { /* sin almacenamiento */ }
+      pintar(true);
+    } catch { /* se puede volver a intentar */ }
+    b.disabled = false;
+  });
+  return b;
+}
 function tarjeta(idea) {
-  const [id, nombre] = estado(idea);
+  const [id, nombre] = idea.estado;
   const art = crear('article', '', 'idea');
-  const h = crear('h3');
-  const a = crear('a', idea.title);
-  a.href = idea.html_url;
-  h.append(a);
-  const v = votos(idea), n = idea.comments;
-  art.append(
-    crear('p', nombre, `estado ${id}`),
-    h,
-    crear('p', resumen(idea.body)),
-    crear('p', `👍 ${v} ${v === 1 ? 'voto' : 'votos'}, ${n} ${n === 1 ? 'comentario' : 'comentarios'}. Propuesta por ${idea.user.login}.`, 'chico'),
-  );
+  const h = crear('h3', idea.url ? '' : idea.titulo);
+  if (idea.url) h.append(enlace(idea.titulo, idea.url));
+  art.append(crear('p', nombre, `estado ${id}`), h, crear('p', resumen(idea.texto)), botonVoto(idea));
   return art;
 }
 async function deGitHub(ruta) {
@@ -540,18 +556,30 @@ async function deGitHub(ruta) {
   return r.json();
 }
 const cuantos = (l) => (l.length === 100 ? '100 o más' : fmt(l.length));
+async function deAqui(ruta) {
+  const r = await fetch(ruta);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
 async function cargarIdeas() {
-  try {
-    const ideas = (await deGitHub('issues?labels=idea&state=all&per_page=100'))
-      .filter((i) => !i.pull_request && !tiene(i, 'por-revisar') && (i.state === 'open' || (i.state_reason === 'completed' && tiene(i, 'lista'))))
-      .sort((a, b) => votos(b) - votos(a) || a.number - b.number);
-    $('#n-ideas').textContent = cuantos(ideas);
-    lista.replaceChildren(...(ideas.length
-      ? ideas.slice(0, 12).map(tarjeta)
-      : [crear('p', 'Todavía no hay soluciones publicadas. Propón la primera más abajo.')]));
-  } catch {
-    lista.replaceChildren(crear('p', 'No pudimos cargar las soluciones desde GitHub. Puedes verlas directamente en el enlace de abajo.'));
+  const [github, propias] = await Promise.allSettled([deGitHub('issues?labels=idea&state=all&per_page=100'), deAqui('/api/ideas')]);
+  if (github.status === 'rejected' && propias.status === 'rejected') {
+    lista.replaceChildren(crear('p', 'No pudimos cargar las soluciones. Inténtalo más tarde.'));
+    return;
   }
+  const ideas = [
+    ...(github.value ?? [])
+      .filter((i) => !i.pull_request && !tiene(i, 'por-revisar') && (i.state === 'open' || (i.state_reason === 'completed' && tiene(i, 'lista'))))
+      .map((i) => ({ id: `g${i.number}`, titulo: i.title, texto: i.body, estado: estado(i), url: i.html_url, base: i.reactions?.['+1'] ?? 0 })),
+    ...(propias.value?.ideas ?? []).map((i) => ({ ...i, estado: ESTADOS.find(([e]) => e === i.estado) ?? ['propuesta', 'Propuesta'], base: 0 })),
+  ];
+  const { votos = {} } = ideas.length ? await deAqui(`/api/voto?ids=${ideas.map((i) => i.id).join(',')}`).catch(() => ({})) : {};
+  for (const i of ideas) i.votos = i.base + (votos[i.id] ?? 0);
+  ideas.sort((a, b) => b.votos - a.votos);
+  $('#n-ideas').textContent = cuantos(ideas);
+  lista.replaceChildren(...(ideas.length
+    ? ideas.slice(0, 12).map(tarjeta)
+    : [crear('p', 'Todavía no hay soluciones publicadas. Propón la primera más abajo.')]));
 }
 async function cargarCambios() {
   try {
@@ -580,6 +608,28 @@ async function contarVisita() {
     $('#n-visitas').textContent = fmt((await r.json()).total);
     if (nueva) localStorage.setItem('visita', hoy);
   } catch { /* queda el guion */ }
+}
+// Envío de datos e ideas sin cuenta. Si falla, el texto se queda en el formulario.
+for (const form of document.querySelectorAll('#form-dato, #form-idea')) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const boton = form.querySelector('button'), aviso = form.querySelector('[role="status"]');
+    boton.disabled = true;
+    aviso.textContent = 'Enviando…';
+    try {
+      const r = await fetch('/api/aporte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      aviso.textContent = '¡Gracias! Lo vamos a revisar.';
+    } catch {
+      const d = new FormData(form), esIdea = d.get('tipo') === 'idea';
+      const texto = [d.get('title'), d.get('que') ?? d.get('dato'), d.get('fuentes') || d.get('fuente')].filter(Boolean).join('\n\n');
+      const correo = crear('a', 'Mándalo por correo');
+      correo.href = `mailto:contacto@rescataelmapocho.cl?subject=${esIdea ? 'Idea' : 'Dato'}%20para%20el%20Mapocho&body=${encodeURIComponent(texto)}`;
+      aviso.replaceChildren('No se pudo enviar desde aquí. ', correo, ': tu texto ya va escrito.');
+    }
+    boton.disabled = false;
+  });
 }
 // Copiar la instrucción para una IA. Si el navegador no deja, se muestra para copiarla a mano.
 $('#copiar').addEventListener('click', async () => {

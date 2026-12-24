@@ -158,7 +158,7 @@
           <h3>¿Viste un animal enfermo o muerto?</h3>
           <p><strong>No lo toques ni lo muevas.</strong> Anota el lugar y la hora, saca una foto de lejos y avisa al SAG.</p>
           <p>WhatsApp: <a href="https://wa.me/56938663611">+56 9 3866 3611</a><br>Teléfono: <a href="tel:+56227608550">+56 2 2760 8550</a></p>
-          <p>¿Tienes un estudio o un resultado oficial? <a href="{{REPO}}/issues/new?template=dato.yml">Súbelo aquí</a> y lo sumamos.</p>
+          <p>¿Tienes un estudio o un resultado oficial? <a href="#aportar">Súbelo aquí</a> y lo sumamos.</p>
         </div>
       </div>
     </div>
@@ -176,7 +176,7 @@
         <p><strong>El agua de la llave es segura</strong> en Lo Barnechea, Vitacura, Las Condes y el resto de la región, según el Gobierno. No hace falta juntar agua.</p>
         <p><strong>¿Dudas de salud?</strong> Llama a Salud Responde: <a href="tel:6003607777">600 360 7777</a>.</p>
         <p class="chico">Información oficial del 23 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>.</p>
-        <p>No tomes muestras del río por tu cuenta. Si tienes un informe o una medición de laboratorio, <a href="{{REPO}}/issues/new?template=dato.yml">súbelo aquí</a>.</p>
+        <p>No tomes muestras del río por tu cuenta. Si tienes un informe o una medición de laboratorio, <a href="#aportar">súbelo aquí</a>.</p>
       </aside>
     </div>
     <div class="ancho avisar" id="avisar">
@@ -221,7 +221,26 @@
       <h2>Soluciones para salvarlo</h2>
       <p class="intro">Propuestas de la gente y en qué va cada una. Las que tienen más 👍 suben en la lista.</p>
       <div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las soluciones…</p></div>
-      <p><a class="enlace" href="{{REPO}}/issues?q=is%3Aissue+label%3Aidea">Ver todas en GitHub</a></p>
+      <p><a class="enlace" href="#proponer">Propón la tuya</a></p>
+    </div>
+  </section>
+
+  <section class="proponer" id="aportar">
+    <div class="ancho dos">
+      <div>
+        <h2>Manda un dato</h2>
+        <p>Algo que viste, una medición, un informe o un error en la página. No necesitas cuenta.</p>
+        <p>Lo revisamos antes de publicar nada. No escribas nombres, teléfonos ni otros datos personales.</p>
+      </div>
+      <form id="form-dato">
+        <label for="dato">Qué viste o qué dato tienes</label>
+        <textarea id="dato" name="dato" rows="4" required minlength="10" maxlength="3000"></textarea>
+        <label for="fuente">Link a la fuente <span>(opcional)</span></label>
+        <input id="fuente" name="fuente" maxlength="500" autocomplete="off">
+        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <button class="boton" type="submit">Enviar</button>
+        <p class="chico" role="status"></p>
+      </form>
     </div>
   </section>
 
@@ -230,19 +249,20 @@
       <div>
         <h2>Propón la tuya</h2>
         <p>No tienes que ser experto. Sirve una técnica de limpieza, una forma de fiscalizar mejor, un contacto o una pregunta bien hecha.</p>
-        <p>Al continuar se abre GitHub con tu texto listo para publicar. Necesitas una cuenta, que es gratis. Tu idea y tu nombre de usuario serán públicos.</p>
-        <p><strong>¿No tienes GitHub?</strong> Escríbenos a <a href="mailto:contacto@rescataelmapocho.cl?subject=Idea%20para%20el%20Mapocho">contacto@rescataelmapocho.cl</a>. Si publicamos tu idea, irá sin tu nombre, salvo que nos pidas ponerlo.</p>
+        <p>No necesitas cuenta. La revisamos y, si la publicamos, aparece en la lista de arriba sin tu nombre para que la gente la vote. Una inteligencia artificial externa nos ayuda a ordenarlas: no pongas datos personales.</p>
         <p>¿Prefieres poner manos a la obra? <a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a>.</p>
       </div>
-      <form id="form-idea" action="{{REPO}}/issues/new" method="get" target="_blank">
-        <input type="hidden" name="template" value="idea.yml">
+      <form id="form-idea">
+        <input type="hidden" name="tipo" value="idea">
+        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
         <label for="titulo">Tu idea en una frase</label>
         <input id="titulo" name="title" required maxlength="120" autocomplete="off">
         <label for="que">Cómo funcionaría</label>
         <textarea id="que" name="que" rows="6" required maxlength="3000"></textarea>
         <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
         <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
-        <button class="boton" type="submit">Continuar en GitHub</button>
+        <button class="boton" type="submit">Enviar idea</button>
+        <p class="chico" role="status"></p>
       </form>
     </div>
   </section>
@@ -276,16 +296,16 @@
       </div>
       <div class="dos">
         <ul class="formas">
-          <li><h3><a href="{{REPO}}/issues/new?template=dato.yml">Sube información</a></h3><p>Una medición, un informe oficial, un estudio o una corrección, siempre con el documento original.</p></li>
+          <li><h3><a href="#aportar">Sube información</a></h3><p>Una medición, un informe oficial, un estudio o una corrección, siempre con el documento original.</p></li>
           <li><h3><a href="{{REPO}}/blob/main/CONTRIBUTING.md">Mejora la página</a></h3><p>Cambia un texto, el diseño o el código. Para los textos y los datos no necesitas programar.</p></li>
           <li><h3><a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a></h3><p>Tu tiempo, lo que sabes o un contacto que sirva.</p></li>
         </ul>
         <div>
           <h3>Cómo se publica un aporte</h3>
           <ol class="pasos">
-            <li>Lo envías por GitHub con una cuenta gratis, o por correo.</li>
-            <li>Quien administra el proyecto lo revisa. Si falta algo, te lo pregunta ahí mismo.</li>
-            <li>Si lo aprueba, aparece en la página y tu aporte queda registrado con tu usuario.</li>
+            <li>Lo envías desde esta página, sin cuenta. Si prefieres, por GitHub o por correo.</li>
+            <li>Quien administra el proyecto lo revisa.</li>
+            <li>Si lo aprueba, aparece en la página.</li>
           </ol>
         </div>
       </div>
@@ -295,7 +315,7 @@
 <footer>
   <div class="ancho">
     <p class="cierre">Esta página también es de todos.</p>
-    <p>Es código abierto con <a href="{{REPO}}/blob/main/LICENSE">licencia MIT</a>: puedes revisarlo, copiarlo y mejorarlo en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
+    <p>Es código abierto con <a href="{{REPO}}/blob/main/LICENSE">licencia MIT</a>: puedes revisarlo, copiarlo y mejorarlo en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="#aportar">Corrígelo con una fuente</a>.</p>
     <p>Contacto: <a href="mailto:contacto@rescataelmapocho.cl">contacto@rescataelmapocho.cl</a></p>
     <p class="chico">Iniciativa ciudadana independiente, sin relación con organismos públicos, empresas ni partidos.</p>
   </div>

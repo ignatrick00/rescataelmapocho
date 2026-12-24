@@ -363,6 +363,9 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .idea>.chico{color:var(--gris)}
 
 .proponer{background:var(--hielo)}
+.voto{border:1px solid var(--linea);border-radius:2rem;background:var(--blanco);color:inherit;font:600 1rem/1 "Instrument Sans",Arial,sans-serif;padding:.7rem 1.1rem;cursor:pointer}
+.voto:hover{border-color:var(--azul)}
+.voto[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:var(--blanco);cursor:default}
 form{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.25rem)}
 form label{display:block;font-weight:600;margin-bottom:.45rem}
 form label span{font-weight:400;color:var(--gris)}

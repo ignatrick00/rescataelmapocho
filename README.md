@@ -26,6 +26,10 @@ Sitio: [rescataelmapocho.cl](https://rescataelmapocho.cl)
 
 El sitio cambia solo, en segundos. Si el autor edita una idea publicada, vuelve a `por-revisar`.
 
+**Datos e ideas sin cuenta.** Los formularios (`api/aporte.js`) crean una *issue* en un repositorio privado. Nada se publica solo: para publicar una idea, ponle la etiqueta `publicada` (también sirven `en-estudio`, `en-marcha` y `lista`). Los 👍 (`api/voto.js`) son referenciales. En Vercel hay que definir `APORTES_REPO` (dueño/nombre) y `APORTES_TOKEN` (clave con permiso *Issues* solo para ese repositorio).
+
+**Agente de propuestas.** `herramientas/agente.mjs` analiza cada idea, comenta y pone `recomendada`, `repetida` o `descartar`. No publica. Se copia `herramientas/agente.yml` al repositorio privado como `.github/workflows/agente.yml` y ahí se definen las variables `IA_URL` e `IA_MODELO` y el secreto `IA_CLAVE`.
+
 **Cambios a la página.** Llegan como *pull request*. Revisa la pestaña **Files changed**, aprueba y aprieta **Merge**: se publica en cerca de un minuto. Nadie más puede hacerlo.
 
 **Visitas.** `api/visitas.js` suma una por navegador al día, sin cookies. Es un número referencial.
@@ -46,9 +50,9 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/avisos.json` | A quién avisar según el problema |
 | `contenido/tramos.json` y `contenido/fauna.json` | Tramos del río por comuna, y especies que se buscan en cada uno |
 | `contenido/registros.json` | Registros de flora y fauna antes del derrame. Lo genera `npm run registros` desde [GBIF](https://www.gbif.org) |
-Para verla en tu computador, con Node 20 o superior:
-
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
+
+Para verla en tu computador, con Node 20 o superior:
 
 ```sh
 npm run build
