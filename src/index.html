@@ -13,28 +13,31 @@
 <meta property="og:image" content="https://rescataelmapocho.cl/fotos/compartir.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="es_CL">
-<meta name="theme-color" content="#0039a6">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
 <a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="barra">
+  <div class="ancho">
+    <a class="marca" href="/"><img src="/icono.svg" width="28" height="28" alt="">Rescata el Mapocho</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menú</button>
+    <nav id="nav" aria-label="Principal">
+      <a href="#vivo">El río</a>
+      <a href="#vida">Flora y fauna</a>
+      <a href="#que-paso">Qué pasó</a>
+      <a href="#ideas">Soluciones</a>
+      <a href="#sumate">Súmate</a>
+      <a href="{{REPO}}">GitHub</a>
+    </nav>
+  </div>
+</header>
 <div class="inicio">
 <img class="fondo" src="/fotos/mapocho-2400.webp" srcset="/fotos/mapocho-1200.webp 1200w, /fotos/mapocho-2400.webp 2400w" sizes="(max-width: 40rem) 135vw, 100vw" width="2400" height="1799" alt="El río Mapocho al atardecer, entre la ciudad y el cerro San Cristóbal" fetchpriority="high">
-<header class="barra">
-  <a class="marca" href="/">Rescata el Mapocho</a>
-  <nav aria-label="Principal">
-    <a href="#vivo">El río</a>
-    <a href="#vida">Flora y fauna</a>
-    <a href="#que-paso">Qué pasó</a>
-    <a href="#ideas">Soluciones</a>
-    <a href="#sumate">Súmate</a>
-    <a href="{{REPO}}">GitHub</a>
-  </nav>
-</header>
 <div class="ancho titular" id="contenido" tabindex="-1">
   <h1>Rescatemos el Mapocho</h1>
   <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>

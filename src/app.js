@@ -268,6 +268,15 @@ $('#copiar').addEventListener('click', async () => {
     $('#copiado').textContent = 'No se pudo copiar. Selecciona el texto de abajo.';
   }
 });
+// Menú en pantallas chicas. Sin JavaScript, los enlaces quedan a la vista.
+const menu = $('.menu');
+const cerrarMenu = () => menu.setAttribute('aria-expanded', 'false');
+menu.hidden = false;
+menu.addEventListener('click', () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true'));
+$('#nav').addEventListener('click', cerrarMenu);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { cerrarMenu(); menu.focus(); }
+});
 // El río se dibuja cuando el mapa entra en pantalla.
 const mapa = $('.mapa');
 if ('IntersectionObserver' in window) {
