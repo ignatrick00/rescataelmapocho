@@ -30,7 +30,7 @@ a:hover{text-decoration-color:currentColor}
 .saltar{position:absolute;left:-999px}
 .saltar:focus{left:1rem;top:1rem;background:var(--blanco);padding:.5rem 1rem;z-index:9}
 .dos{display:grid;gap:3rem 5rem}
-.dos>*,.rejilla>*{min-width:0}
+.dos>*,.vista>*{min-width:0}
 section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 
 .barra{position:sticky;top:0;z-index:5;background:var(--blanco)}
@@ -61,11 +61,11 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 /* El río en vivo: el único bloque en azul bandera. */
 .portada{padding-block:clamp(.75rem,1.4vw,1.25rem) 0}
 .vivo{width:auto;margin-inline:var(--margen);background:var(--azul);color:var(--blanco);border-radius:clamp(18px,2.4vw,30px);padding:clamp(2.25rem,5vw,4.5rem) max(clamp(1.25rem,4vw,4rem),calc((100% - 74rem)/2 - var(--margen)))}
-.rejilla{display:grid;gap:2.5rem 4rem}
-.lectura{display:grid;gap:2rem;align-content:center}
+.lectura{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-top:2.75rem}
+.lectura h3{margin-bottom:.2rem}
 .vivo h2{margin-bottom:.5rem}
 .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .9rem;font-size:1.15rem;font-weight:600}
-.ph strong{font-family:var(--titulo);font-size:clamp(5rem,11vw,8.5rem);font-weight:400;line-height:.85;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;min-width:1.9em}
+.ph strong{font-family:var(--titulo);font-size:clamp(4rem,7vw,5.5rem);font-weight:400;line-height:.85;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;min-width:1.9em}
 .ph.fuera #juicio{background:var(--rojo);border-radius:8px;padding:.15rem .7rem}
 .otros{display:flex;flex-wrap:wrap;gap:1.25rem clamp(1.1rem,3vw,2.5rem)}
 .otros dt{font-size:.95rem}
@@ -85,42 +85,105 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .eje{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;gap:1rem;max-width:none;font-size:.95rem;margin:0}
 .ojo{max-width:75ch;margin-top:2rem!important}
 
-/* El trazado se dibuja una vez al entrar en pantalla, como en open-ui (ref. 1732845544). */
-.mapa.espera *{animation-play-state:paused}
-.mapa svg{display:block;width:100%;height:auto;overflow:visible}
-.mapa path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.mapa figcaption{margin-top:.75rem}
+/* Mapas interactivos */
+.cabeza{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 2rem;margin-bottom:1.5rem}
+.pulso::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:currentColor;opacity:.55;margin-right:.55rem}
+.pulso.late::before{opacity:1;background:#ff5a4d;animation:latido 1.8s ease-out infinite}
+@keyframes latido{from{box-shadow:0 0 0 0 #ff5a4d99}70%,to{box-shadow:0 0 0 .7rem #ff5a4d00}}
+.mandos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
+.capas{display:flex;background:#002a7d;border-radius:12px;padding:.25rem}
+.mandos button{font:inherit;font-weight:600;color:var(--blanco);background:none;border:0;border-radius:9px;min-height:2.75rem;padding:.35rem clamp(.7rem,2.5vw,1.2rem);cursor:pointer;transition:background .15s,color .15s}
+.capas button[aria-pressed=true]{background:var(--blanco);color:var(--azul)}
+.mandos .recorrer{background:var(--rojo);border-radius:12px;padding-inline:1.3rem}
+.mandos .recorrer:hover{background:#b32015}
+.tablero .estaciones{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-block:1rem;padding:4px}
+.tablero .estaciones li{flex:none}
+.vivo .estaciones button{border-color:transparent}
+.vivo .estaciones button[aria-pressed=true]{background:var(--noche)}
+.vivo .estaciones button:not(.medido):not([aria-pressed=true]){background:var(--cielo);color:var(--noche)}
+.vista{display:grid;background:var(--blanco);color:var(--tinta);border-radius:var(--radio);overflow:hidden}
+.mapa{position:relative;display:flex;flex-direction:column}
+.lienzo{flex:1;height:clamp(22rem,58svh,36rem);min-height:22rem;background:var(--hielo);z-index:0}
+.lienzo>svg{background:var(--azul);padding:1rem}
+.lienzo>p{padding:1.5rem}
+.leaflet-container{font:inherit;font-size:.8rem}
+.leaflet-tile-pane{filter:grayscale(1) brightness(1.06) contrast(.88) sepia(.35) hue-rotate(178deg) saturate(1.5)}
+.leaflet-bar a{color:var(--azul)}
+.cauce-borde{stroke:var(--blanco)}
+.cauce{stroke:#2f6fe0}
+.cauce-medido{stroke:var(--agua,#4fa3ff);display:none}
+[data-capa=ph] .cauce-medido{display:inline}
+.corriente{stroke:var(--blanco);stroke-dasharray:1 13}
+.visible .corriente{animation:fluir 1.4s linear infinite}
+@keyframes fluir{to{stroke-dashoffset:-14}}
+.marca-mapa,.marca-mina{width:0;height:0}
+.marca-mapa :is(span,b,em),.marca-mapa::before,.marca-mina :is(i,b){position:absolute;left:0;top:0;translate:-50% -50%}
+.marca-mapa{--c:var(--azul);--t:var(--blanco)}
+.marca-mapa span{display:grid;place-items:center;min-width:2.7rem;height:2.7rem;padding-inline:.5rem;border-radius:1.5rem;background:var(--c);color:var(--t);border:3px solid var(--blanco);box-shadow:0 2px 8px #0a1f4d59;font-weight:700;font-size:.95rem;white-space:nowrap;transition:transform .2s}
+.marca-mapa:hover span,.marca-mapa.elegida span{transform:scale(1.18)}
+.marca-mapa.elegida span{outline:3px solid var(--noche)}
+.marca-mapa b,.marca-mapa em,.marca-mina b{white-space:nowrap;font-size:.85rem;color:var(--noche);background:#ffffffe6;border-radius:6px;padding:0 .4rem}
+.marca-mapa b{top:2.6rem;display:none;z-index:1}
+.marca-mapa em{display:none;top:3.8rem;font-style:normal}
+.marca-mapa:is(:hover,.elegida,:focus-visible) :is(b,em){display:block}
+.n0{--c:var(--azul);--t:var(--blanco)}
+.n1{--c:#f6a79f;--t:#4a0c06}
+.n2{--c:var(--rojo);--t:var(--blanco)}
+.n3{--c:#7d1009;--t:var(--blanco)}
+.viejo{--c:#dfe5ef;--t:#3a4661}
+.sin{--c:var(--blanco);--t:var(--tinta)}
+.marca-mapa.sin span{min-width:1.1rem;width:1.1rem;height:1.1rem;padding:0;border-color:#5d6b88}
+.marca-mapa.sin b{top:1.6rem}
+.marca-mapa.vivo-ya::before{content:"";width:2.7rem;height:2.7rem;border-radius:50%;background:var(--c);animation:onda 2s ease-out infinite}
+@keyframes onda{from{transform:scale(1);opacity:.55}to{transform:scale(2.3);opacity:0}}
+.marca-mapa.foto span{width:3.6rem;height:3.6rem;padding:0;border-radius:50%;border:4px solid var(--c);overflow:hidden}
+.marca-mapa.foto b{top:3rem}
+.marca-mapa.foto img{width:100%;height:100%;object-fit:cover}
+.marca-mapa.foto:not(:has(img)) span{width:2.2rem;min-width:0;height:2.2rem;border-color:var(--blanco)}
+.investigacion{--c:var(--rojo)}
+.reporte{--c:#f6a79f}
+.monitoreo{--c:var(--azul)}
+.estado.investigacion{background:var(--rojo);color:var(--blanco)}
+.estado.reporte{background:#f6a79f;color:#4a0c06}
+.estado.monitoreo{background:var(--azul);color:var(--blanco)}
+.marca-mina i{width:1rem;height:1rem;background:var(--noche);border:2px solid var(--blanco);transform:rotate(45deg)}
+.marca-mina b{top:1.5rem}
+.leyenda{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;padding:.8rem 1.1rem;border-top:1px solid var(--linea)}
+.leyenda i{display:inline-block;width:.85rem;height:.85rem;border-radius:50%;background:var(--c);margin-right:.4rem;vertical-align:-.08em;box-shadow:inset 0 0 0 1px #0a1f4d40}
+.vistas{list-style:none;padding:0;display:flex;gap:.75rem;margin-block:1.1rem;font-size:.92rem}
+.vistas li{flex:1;max-width:11rem}
+.vistas img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:.35rem}
+
+/* Dibujo del río: se ve si el mapa interactivo no carga. */
+.mapa svg:not(.leaflet-zoom-animated){display:block;width:100%;height:100%;overflow:visible}
+.mapa .lienzo>svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .afluentes path{stroke:var(--cielo);stroke-width:3;opacity:.5}
-.rio-cauce{stroke:var(--blanco);stroke-width:7;stroke-dasharray:1;animation:correr 2.6s cubic-bezier(.45,.05,.3,1) both}
-.rio-medido{--agua:#4fa3ff;animation:aparecer .7s 1.9s both}
-.rio-medido path{stroke:var(--agua);stroke-width:12;transition:stroke .15s linear}
+.rio-cauce{stroke:var(--blanco);stroke-width:7}
+.rio-medido path{stroke:var(--agua,#4fa3ff);stroke-width:12;transition:stroke .15s linear}
 .rio-medido .borde{stroke:var(--blanco);stroke-width:21}
-.mapa text{fill:var(--blanco);font-size:26px;font-weight:500}
-.mapa .tenue{fill:var(--cielo)}
+.lienzo>svg text{fill:var(--blanco);font-size:26px;font-weight:500}
+.lienzo>svg .tenue{fill:var(--cielo)}
 .mina{fill:var(--rojo);stroke:var(--blanco);stroke-width:4}
 .marca-rio circle{fill:var(--azul);stroke:var(--blanco);stroke-width:5}
 .marca-rio.medido circle{fill:var(--blanco);stroke:var(--noche)}
-.marca-rio.elegida circle{stroke-width:9;r:13px}
-@keyframes correr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes aparecer{from{opacity:0}}
 
 .estaciones{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem}
 .estaciones button{font:inherit;font-weight:500;color:var(--tinta);background:var(--blanco);border:1px solid var(--linea);border-radius:12px;min-height:2.85rem;padding:.35rem 1.05rem;cursor:pointer;transition:background .15s,border-color .15s}
 .estaciones button:not(.medido){background:var(--nieve);color:var(--gris)}
 .estaciones button:hover{border-color:var(--azul)}
 .estaciones button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--blanco)}
-.paneles{margin-block:1.25rem 3.5rem}
-.panel{border:1px solid var(--linea);border-radius:var(--radio);padding:clamp(1.5rem,3.5vw,2.75rem)}
-.panel+.panel{margin-top:1rem}
+.panel{padding:clamp(1.4rem,2.5vw,2rem)}
+.vida .panel h3{margin-top:.6rem;margin-bottom:.2rem}
+.vida .tablero{margin-block:2rem}
 .panel h3{font-family:var(--titulo);font-weight:500;font-size:2rem;line-height:1.15;margin-bottom:.2rem}
 .panel>.chico{color:var(--gris)}
-.muestras{display:grid;gap:1rem;margin-top:2rem}
-.muestras>div{background:var(--nieve);border-radius:14px;padding:1.5rem}
-.muestras h4{margin-bottom:1rem}
-.mediciones{display:flex;flex-wrap:wrap;gap:1.25rem 2.5rem;margin-bottom:1rem}
+.muestras{display:grid;gap:.75rem;margin-top:1.25rem}
+.muestras>div{background:var(--nieve);border-radius:14px;padding:1.1rem 1.25rem}
+.muestras h4{margin-bottom:.6rem}
+.mediciones{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.8rem}
 .mediciones dt,.mediciones dd:last-child{color:var(--gris)}
-.mediciones dd:last-child{font-size:.95rem}
-.mediciones dd:nth-of-type(1){font-size:1.9rem;font-weight:600;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mediciones dd:last-child{font-size:.9rem;line-height:1.4}
+.mediciones dd:nth-of-type(1){font-size:1.3rem;font-weight:600;line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mediciones .alto dd:nth-of-type(1){color:var(--rojo)}
 .fuentes ul{padding-left:1.2rem;margin-block:1rem;max-width:75ch}
 .fuentes li{margin-bottom:.6rem}
@@ -128,7 +191,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .fuentes p{max-width:75ch}
 
 .vida{background:var(--hielo)}
-.vida h3:not(.aviso h3){color:var(--azul)}
+.vida h3:not(.aviso h3,.panel h3){color:var(--azul)}
 .vida h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;margin-top:4rem;margin-bottom:1.25rem}
 .reportes,.especies,.monitoreos{list-style:none;padding:0;display:grid;gap:1.5rem}
 .reportes b,.hitos b{font-weight:600;color:var(--azul)}
@@ -214,7 +277,7 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
 .cierre{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:1.5rem;max-width:none}
 
 @media (max-width:40rem){
-  .mapa text{font-size:42px}
+  .lienzo>svg text{font-size:42px}
   .menor text{display:none}
   .fondo{object-position:36% 100%}
 }
@@ -229,9 +292,12 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .cuidado{order:0}
   .que-paso .dos{grid-template-columns:1.35fr 1fr}
   .reportes li{display:grid;grid-template-columns:8rem 1fr;gap:1rem}
-  .muestras,.lista{grid-template-columns:1fr 1fr}
-  .rejilla{grid-template-columns:1fr 1.15fr;align-items:center}
+  .lista{grid-template-columns:1fr 1fr}
+  .vista{grid-template-columns:1fr 25rem}
+  .lienzo{height:auto;min-height:36rem}
+  .vista .paneles{max-height:42rem;overflow-y:auto}
+  .tablero .estaciones{flex-wrap:wrap;overflow:visible}
   .tiempo{grid-template-columns:auto 1fr auto}
   .pista,.eje{grid-column:2}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .rio-cauce,.rio-medido{animation:none} *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} .corriente,.pulso::before,.marca-mapa::before{animation:none!important} *{transition:none!important}}

@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/leaflet/leaflet.css">
 <link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
@@ -49,10 +50,28 @@
 <main>
   <section class="portada">
     <div class="ancho vivo" id="vivo">
-      <div class="rejilla">
+      <div class="cabeza">
+        <h2 id="titulo-vivo">El Mapocho en vivo</h2>
+        <p class="pulso" id="pulso">Cargando la última medición…</p>
+      </div>
+      <div class="tablero" id="tablero-rio">
+        <div class="mandos">
+          <div class="capas" role="group" aria-label="Qué mostrar en el mapa">
+            <button type="button" data-capa="cobre" aria-pressed="true">Cobre</button>
+            <button type="button" data-capa="manganeso" aria-pressed="false">Manganeso</button>
+            <button type="button" data-capa="ph" aria-pressed="false">pH en vivo</button>
+          </div>
+          <button type="button" class="recorrer" hidden>Recorrer el río</button>
+        </div>
+        <ol class="estaciones">{{ESTACIONES}}</ol>
+        <div class="vista">
+          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><figcaption class="leyenda chico"></figcaption></figure>
+          <div class="paneles">{{PANELES}}</div>
+        </div>
+      </div>
       <div class="lectura">
         <div>
-          <h2 id="titulo-vivo">Así está el río</h2>
+          <h3>Estación Los Almendros</h3>
           <p id="cuando">Cargando la última medición…</p>
         </div>
         <p class="ph"><span class="rotulo">pH</span> <strong id="ph">–</strong> <span id="juicio"></span></p>
@@ -61,11 +80,6 @@
           <div><dt>Conductividad</dt><dd id="sales">–</dd></div>
           <div><dt>Turbiedad</dt><dd id="turbiedad">–</dd></div>
         </dl>
-      </div>
-      <figure class="mapa">
-        {{MAPA}}
-        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros.</figcaption>
-      </figure>
       </div>
       <div class="tiempo">
         <button type="button" id="play" disabled>Reproducir</button>
@@ -76,18 +90,14 @@
         <p class="eje" aria-hidden="true"><span id="desde"></span><span>Arrastra para ver cómo cambió</span><span id="hasta"></span></p>
         <button type="button" id="ahora" disabled>Lo último</button>
       </div>
-      <p class="ojo"><strong>Un pH normal no significa que el agua esté limpia.</strong> Esta estación no mide metales. Esos se analizan en laboratorio y están más abajo, punto por punto.</p>
+      <p class="ojo"><strong>Un pH normal no significa que el agua esté limpia.</strong> Esta estación no mide metales. Esos se analizan en laboratorio, y en el mapa ves la última muestra de cada punto con su fecha.</p>
     </div>
   </section>
 
   <section class="puntos" id="puntos">
     <div class="ancho">
-      <h2>Metales, punto por punto</h2>
-      <p class="intro">Lo último que midió cada laboratorio. Donde se puede, mostramos lo que dice el Estado junto a lo que reporta la empresa. Fíjate en las fechas: no siempre son del mismo día.</p>
-      <ol class="estaciones">{{ESTACIONES}}</ol>
-      <div class="paneles">{{PANELES}}</div>
       <div class="fuentes">
-        <h3>De dónde salen los datos</h3>
+        <h2>De dónde salen los datos</h2>
         <p>Usamos documentos oficiales, no notas de prensa. Cada número tiene el enlace a su informe.</p>
         <ul>
           <li><strong>Laboratorio de la DGA:</strong> <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">informes de ensayo firmados</a> de la Dirección General de Aguas. Se actualiza solo.</li>
@@ -95,7 +105,7 @@
           <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
           <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
         </ul>
-        <p>El límite de 0,2 mg/L de cobre y de manganeso es el de agua para riego (NCh 1333). El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
+        <p>El límite de 0,2 mg/L de cobre y de manganeso es el de agua para riego (NCh 1333). El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea de la DGA, la SISS o la empresa. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
         <p><a class="enlace" href="/api/rio">Descargar los datos que se actualizan solos (JSON)</a></p>
       </div>
     </div>
@@ -105,6 +115,14 @@
     <div class="ancho">
       <h2>La vida del río</h2>
       <p class="intro"><strong>Todavía no hay un daño confirmado oficialmente en la fauna silvestre.</strong> Eso no significa que no exista: recién se está midiendo.</p>
+      <p class="pulso">Última novedad oficial: {{NOVEDAD}}</p>
+      <div class="tablero" id="tablero-vida">
+        <ol class="estaciones">{{LUGARES}}</ol>
+        <div class="vista">
+          <figure class="mapa"><div class="lienzo"><p>El mapa no cargó, pero abajo está la información de cada lugar.</p></div><figcaption class="leyenda chico"></figcaption></figure>
+          <div class="paneles">{{FICHAS}}</div>
+        </div>
+      </div>
       <h3>Qué se sabe hoy</h3>
       <ol class="reportes">{{REPORTES}}</ol>
       <h3>Especies en observación</h3>
@@ -258,6 +276,8 @@
     <p class="chico">Iniciativa ciudadana independiente, sin relación con organismos públicos, empresas ni partidos.</p>
   </div>
 </footer>
+<script type="application/json" id="geo">{{GEO}}</script>
+<script src="/leaflet/leaflet.js" defer></script>
 <script src="/app.js" defer></script>
 </body>
 </html>

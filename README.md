@@ -40,7 +40,7 @@ No necesitas saber programar para cambiar el contenido:
 | --- | --- |
 | `contenido/rio.json` | Puntos del río y su ubicación |
 | `contenido/hitos.json` | Cronología |
-| `contenido/vida.json` | Flora y fauna: reportes, especies y monitoreos |
+| `contenido/vida.json` | Flora y fauna: reportes, especies, lugares del mapa y monitoreos |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 
 Para verla en tu computador, con Node 20 o superior:
@@ -61,7 +61,9 @@ npx serve public
 
 Los datos en vivo se guardan 10 minutos y se pueden usar desde cualquier sitio: `https://rescataelmapocho.cl/api/rio`. Si una fuente se cae, se muestra la copia de `contenido/respaldo.json` con su fecha (`npm run respaldo` la actualiza).
 
-El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
+Los mapas usan [Leaflet](https://leafletjs.com) (BSD-2, copia en `src/leaflet`) con imágenes de OpenStreetMap. Los lugares del mapa de flora y fauna están en `lugares`, dentro de `contenido/vida.json`: `tipo` puede ser `investigacion`, `reporte` o `monitoreo`.
+
+La línea de tiempo y el dibujo del río se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
 
 ## Flora y fauna
 

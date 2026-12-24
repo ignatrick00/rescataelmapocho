@@ -1,5 +1,5 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
-import { PUNTOS_DGA } from './lib/rio.js';
+import { PUNTOS_DGA, fechaISO } from './lib/rio.js';
 import { cp, readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
 const REPO_API = 'ignatrick00/rescataelmapocho';
@@ -19,7 +19,7 @@ const OFICIALES = ['gob.cl', 'minsal.cl', 'sernageomin.cl', 'bcn.cl', 'tribunala
 const citas = [
   ...hitos.map((h) => [h.fecha, h.url]),
   ...[...vida.reportes, ...vida.monitoreos].map((x) => [x.fecha ?? x.quien, x.fuente.url]),
-  ...vida.especies.flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
+  ...[...vida.especies, ...vida.lugares].flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
 ];
 for (const [que, url] of citas) {
   const { hostname } = new URL(url);
@@ -27,6 +27,14 @@ for (const [que, url] of citas) {
 }
 const ESTADOS = { 'sin-resultados': 'Sin resultados aún', 'en-monitoreo': 'En monitoreo', 'sin-efecto': 'Sin efecto detectado', afectada: 'Afectada' };
 for (const e of vida.especies) if (!ESTADOS[e.estado]) throw new Error(`${e.nombre}: estado desconocido "${e.estado}"`);
+
+const TIPOS = { investigacion: 'En investigación', reporte: 'Reporte sin confirmar', monitoreo: 'Monitoreo en curso' };
+for (const l of vida.lugares) {
+  if (!TIPOS[l.tipo]) throw new Error(`${l.nombre}: tipo desconocido "${l.tipo}"`);
+  if (!Number.isFinite(l.lat) || !Number.isFinite(l.lon)) throw new Error(`${l.nombre}: falta la ubicación`);
+  l.fotos = l.especies.map((n) => vida.especies.find((e) => e.nombre === n) ?? (() => { throw new Error(`${l.nombre}: no existe la especie ${n}`); })());
+}
+siss.fecha = fechaISO(siss.cuando);
 
 // Ubica cada punto sobre el trazado del río
 const aXY = ({ lat, lon }) => [((lon - mapa.oeste) / (mapa.este - mapa.oeste)) * mapa.ancho, ((mapa.norte - lat) / (mapa.norte - mapa.sur)) * mapa.alto];
@@ -56,7 +64,25 @@ ${texto(560, 640, 'Río Maipo', 'middle', 'tenue')}
 ${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<g class="marca-rio${e.medido ? ' medido' : ''}${['Vitacura', 'Providencia', 'Pudahuel', 'Maipú'].includes(e.nombre) ? ' menor' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>${t ? texto(x + t[0], y + t[1], e.corto, t[2]) : ''}</g>`; }).join('')}
 </svg>`;
 
+// Lo que necesitan los mapas interactivos: trazados en latitud y longitud, y los puntos.
+const aGeo = ([x, y]) => [+(mapa.norte - (y / mapa.alto) * (mapa.norte - mapa.sur)).toFixed(5), +(mapa.oeste + (x / mapa.ancho) * (mapa.este - mapa.oeste)).toFixed(5)];
+const puntos = (d) => d.slice(1).split('L').map((p) => aGeo(p.split(' ').map(Number)));
+const geo = {
+  mina: [-33.148, -70.283],
+  rio: mapa.mapocho.map(aGeo),
+  corte,
+  sanFrancisco: puntos(mapa.sanFrancisco),
+  estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: [e.sma && sma[e.sma], e.siss && siss].filter(Boolean) })),
+  lugares: vida.lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, foto: l.fotos[0]?.foto.archivo })),
+};
+// "23 dic 2026" → etiqueta de tiempo, que el navegador completa con "hace 2 días".
+const cuando = (f) => `<time datetime="${fechaISO(f)}">${esc(f)}</time>`;
+
 const valores = {
+  GEO: JSON.stringify(geo).replace(/</g, '\\u003c'),
+  LUGARES: vida.lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
+  FICHAS: vida.lugares.map((l) => `<article class="panel"><p class="estado ${l.tipo}">${TIPOS[l.tipo]}</p><h3>${esc(l.nombre)}</h3><p class="chico">${esc(l.lugar)}</p><p>${esc(l.texto)}</p>${l.fotos.length ? `<ul class="vistas">${l.fotos.map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="">${esc(e.nombre)}</li>`).join('')}</ul>` : ''}<p class="chico">${cuando(l.fecha)}. ${l.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></article>`).join(''),
+  NOVEDAD: cuando(vida.reportes.map((x) => x.fecha).sort((a, z) => (fechaISO(a) < fechaISO(z) ? 1 : -1))[0]),
   REPO: repo,
   REPO_API,
   INSTRUCCION: esc((await readFile('contenido/instruccion-ia.txt', 'utf8')).trim()),
@@ -67,7 +93,7 @@ const valores = {
       ? `<div class="muestras">${e.siss ? `<div data-siss="${esc(JSON.stringify(siss))}"></div>` : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
-  REPORTES: vida.reportes.map((x) => `<li><b>${esc(x.fecha)}</b><p>${esc(x.texto)} <span class="chico">${link(x.fuente.nombre, x.fuente.url)}</span></p></li>`).join(''),
+  REPORTES: vida.reportes.map((x) => `<li><b>${cuando(x.fecha)}</b><p>${esc(x.texto)} <span class="chico">${link(x.fuente.nombre, x.fuente.url)}</span></p></li>`).join(''),
   ESPECIES: vida.especies.map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="${esc(e.nombre)}"><p class="credito-foto">Foto: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}, recortada</p><div><p class="estado ${esc(e.estado)}">${ESTADOS[e.estado]}</p><h4>${esc(e.nombre)}</h4><p class="chico"><i>${esc(e.cientifico)}</i>${e.conservacion ? `. Conservación: ${esc(e.conservacion.toLowerCase())}` : ''}</p><p>${esc(e.texto)}</p><p class="chico">${e.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></div></li>`).join(''),
   MONITOREOS: vida.monitoreos.map((m) => `<li><h4>${esc(m.quien)}</h4><p>${esc(m.que)}</p><p class="chico"><strong>Resultados: ${esc(m.resultado.toLowerCase())}.</strong> ${link(m.fuente.nombre, m.fuente.url)}</p></li>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),
@@ -81,6 +107,7 @@ await rm('public', { recursive: true, force: true });
 await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
 await cp('src/fotos', 'public/fotos', { recursive: true });
+await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 for (const f of ['estilos.css', 'icono.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);

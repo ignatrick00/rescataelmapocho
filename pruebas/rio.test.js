@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { leerValor, leerDGA, leerReporte, PUNTOS_DGA } from '../lib/rio.js';
+import { leerValor, leerDGA, leerReporte, fechaISO, PUNTOS_DGA } from '../lib/rio.js';
 
 test('lee números chilenos y límites de detección', () => {
   assert.deepEqual(leerValor('0,913'), { valor: 0.913 });
@@ -32,4 +32,12 @@ test('lee el manganeso del Reporte Mapocho y avisa si cambia el formato', () => 
   assert.equal(r.manganeso.valor, 0.921);
   assert.equal(r.cuando, '23 de diciembre a las 19:00');
   assert.throws(() => leerReporte('<p>otra cosa</p>'));
+});
+
+test('entiende las fechas escritas a mano', () => {
+  const hoy = new Date('2027-01-02T12:00:00Z');
+  assert.equal(fechaISO('23 dic 2026'), '2026-12-23');
+  assert.equal(fechaISO('23 de diciembre a las 9:00', hoy), '2026-12-23 09:00');
+  assert.equal(fechaISO('1 de enero a las 19:00', hoy), '2027-01-01 19:00');
+  assert.throws(() => fechaISO('ayer'));
 });

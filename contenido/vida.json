@@ -200,5 +200,98 @@
         "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
       }
     }
+  ],
+  "lugares": [
+    {
+      "nombre": "Nacimiento del Mapocho",
+      "lugar": "Junta de los ríos San Francisco y Molina, Lo Barnechea",
+      "lat": -33.3737,
+      "lon": -70.3973,
+      "tipo": "monitoreo",
+      "fecha": "22 dic 2026",
+      "texto": "Aquí partió el monitoreo intensivo del Ministerio y el SBAP. Miden agua, sedimentos y los organismos que viven en ellos, por tres meses. Aún no hay resultados.",
+      "especies": [],
+      "fuentes": [
+        {
+          "nombre": "Ministerio del Medio Ambiente",
+          "url": "https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/"
+        }
+      ]
+    },
+    {
+      "nombre": "Las Hualtatas",
+      "lugar": "Vitacura y Lo Barnechea",
+      "lat": -33.3716,
+      "lon": -70.5218,
+      "tipo": "monitoreo",
+      "fecha": "23 dic 2026",
+      "texto": "La Universidad Católica anunció muestras en afluentes de este sector, para ver cómo cambian los microorganismos del agua. Aún no hay resultados.",
+      "especies": [],
+      "fuentes": [
+        {
+          "nombre": "Universidad Católica",
+          "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
+        }
+      ]
+    },
+    {
+      "nombre": "Club de Golf Los Leones",
+      "lugar": "Las Condes",
+      "lat": -33.4114,
+      "lon": -70.5921,
+      "tipo": "investigacion",
+      "fecha": "23 dic 2026",
+      "texto": "El SAG investiga una mortalidad de aves y analiza el agua de la laguna. La causa no está determinada. En la visita vio patos jergones y una garza en buenas condiciones.",
+      "especies": [
+        "Pato jergón"
+      ],
+      "fuentes": [
+        {
+          "nombre": "SAG",
+          "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
+        }
+      ]
+    },
+    {
+      "nombre": "Parque El Trapiche",
+      "lugar": "Peñaflor",
+      "lat": -33.5978,
+      "lon": -70.8977,
+      "tipo": "monitoreo",
+      "fecha": "23 dic 2026",
+      "texto": "La Universidad Católica tiene datos de esta zona anteriores al derrame, entre ellos del bagrecito. Planea volver para comparar el antes y el después.",
+      "especies": [
+        "Bagrecito"
+      ],
+      "fuentes": [
+        {
+          "nombre": "Universidad Católica",
+          "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
+        }
+      ]
+    },
+    {
+      "nombre": "El Monte",
+      "lugar": "Punto de referencia: la fuente no dice el lugar exacto",
+      "lat": -33.69,
+      "lon": -70.98,
+      "tipo": "reporte",
+      "fecha": "23 dic 2026",
+      "texto": "La alcaldesa alertó sobre reportes de peces y otros animales muertos. No hemos encontrado un resultado oficial sobre la causa. En 2018 se registraron aquí garzas y patos jergones.",
+      "especies": [
+        "Garza chica",
+        "Pato jergón"
+      ],
+      "fuentes": [
+        {
+          "nombre": "Gobierno de Santiago",
+          "url": "https://www.gobiernosantiago.cl/2026/12/23/gobernador-orrego-y-alcaldes-rurales-emplazan-al-ejecutivo-a-transparentar-las-mediciones-del-rio-mapocho-aguas-abajo/"
+        },
+        {
+          "nombre": "Monitoreo 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        }
+      ]
+    }
   ]
 }
