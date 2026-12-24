@@ -161,7 +161,11 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .leaflet-bar a{color:var(--azul)}
 .cauce-borde{stroke:var(--blanco)}
 .cauce{stroke:#7c97cc}
-#tablero-rio:not(.con-vida) .leyenda span:has(.ani){display:none}
+#tablero-rio:not(.con-vida) .leyenda span:has(.ani),#tablero-rio:not(.con-canales) .leyenda span:has(.can){display:none}
+.leyenda .can{width:1.6rem;height:.35rem;border-radius:3px;box-shadow:none;vertical-align:.15em;background:#6b5b9a}
+.punto-canal{width:0;height:0}
+.punto-canal::after{content:"";position:absolute;translate:-50% -50%;width:1.05rem;height:1.05rem;border-radius:50%;background:var(--c);border:2.5px solid var(--blanco);box-shadow:0 0 0 1.5px #6b5b9a,0 1px 4px #0a1f4d73}
+.de-lejos .punto-canal::after{width:.7rem;height:.7rem;border-width:1.5px}
 .leaflet-bar .pausa{display:block;width:30px;height:30px;padding:0;border:0;border-radius:inherit;background:var(--blanco);color:var(--azul);font:700 .7rem/1 sans-serif;cursor:pointer}
 .leaflet-touch .leaflet-bar .pausa:hover{background:var(--hielo)}
 .cauce-medido{stroke:var(--agua,#4fa3ff);display:none}
