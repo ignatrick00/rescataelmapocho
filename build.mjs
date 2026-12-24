@@ -10,7 +10,7 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma] = await Promise.all(['rio', 'hitos', 'mapa', 'sma'].map(json));
+const [rio, hitos, mapa, sma, siss] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
@@ -56,7 +56,7 @@ const valores = {
   ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.medido ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
   PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
     e.medido
-      ? `<div class="muestras">${e.siss ? '<div data-siss></div>' : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
+      ? `<div class="muestras">${e.siss ? `<div data-siss="${esc(JSON.stringify(siss))}"></div>` : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),

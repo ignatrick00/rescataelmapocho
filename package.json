@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "respaldo": "node respaldo.mjs",
     "sma": "python3 herramientas/sma.py",
-    "test": "node --test pruebas/*.test.js"
+    "test": "node --test pruebas/*.test.js",
+    "siss": "node herramientas/siss.mjs"
   },
   "engines": {
     "node": ">=20"

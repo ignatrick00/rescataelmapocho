@@ -36,7 +36,7 @@ npx serve public
 | Dato | Fuente oficial | Cómo llega |
 | --- | --- | --- |
 | Metales del río | [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | `api/rio.js`, en vivo |
-| Manganeso en San Enrique | SISS, en el [Reporte Mapocho](https://www.gob.cl/reportemapocho/) | `api/rio.js`, en vivo |
+| Manganeso en San Enrique | SISS, en el [Reporte Mapocho](https://www.gob.cl/reportemapocho/) | A mano con `npm run siss`, porque gob.cl no acepta consultas desde servidores |
 | Metales que reporta la empresa | [Expediente MP-016-2026 de la SMA](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536) | `npm run sma` copia el Excel original a `contenido/sma.json` |
 | pH, caudal, conductividad y turbiedad | Estación DGA en Los Almendros | `api/rio.js`, desde la copia de [Minería Transparente](https://mineriatransparente.cl), porque el portal de la DGA pide captcha |
 

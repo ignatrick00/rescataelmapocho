@@ -47,13 +47,14 @@ function bloque(titulo, muestra, textoLink) {
   caja.append(lista, pie);
   return caja;
 }
-function pintarMetales(metales, sanEnrique) {
+function pintarMetales(metales) {
   document.querySelectorAll('[data-dga]').forEach((caja) => {
     const m = metales?.[caja.dataset.dga];
     if (m) caja.replaceChildren(bloque('Laboratorio de la DGA', m, `Informe ${m.informe}`));
   });
-  const caja = document.querySelector('[data-siss]');
-  if (caja && sanEnrique) {
+}
+function pintarSISS(caja) {
+    const sanEnrique = JSON.parse(caja.dataset.siss);
     const v = sanEnrique.manganeso.valor;
     const p = crear('p', `Manganeso: ${fmt(v, 3)} mg/L el ${sanEnrique.cuando}. `);
     p.append(crear('strong', v > 0.6 ? 'Sobre el límite de 0,6 mg/L para volver a captar agua potable. ' : 'Bajo el límite de 0,6 mg/L para captar agua potable. '));
@@ -61,9 +62,8 @@ function pintarMetales(metales, sanEnrique) {
     a.href = sanEnrique.url;
     p.append(a);
     const d = crear('div', '', 'muestra');
-    d.append(crear('h4', 'Dato oficial más reciente (SISS)'), p);
+    d.append(crear('h4', 'SISS, bocatoma de agua potable'), p);
     caja.replaceChildren(d);
-  }
 }
 
 // Línea de tiempo. La interacción sigue el patrón "Time Slider" de open-ui (ref. 1490070453).
@@ -164,14 +164,14 @@ async function pedir(url) {
 }
 async function cargarRio() {
   let datos = await pedir('/api/rio').catch(() => ({}));
-  if (!datos.lecturas || !datos.metales || !datos.sanEnrique) {
+  if (!datos.lecturas || !datos.metales) {
     // Lo que falte se completa con la copia guardada, que muestra su propia fecha.
     const copia = await pedir('/respaldo.json').catch(() => ({}));
-    datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales, sanEnrique: datos.sanEnrique ?? copia.sanEnrique };
+    datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales };
   }
   if (datos.lecturas) iniciarTiempo(datos.lecturas);
   else $('#cuando').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.';
-  pintarMetales(datos.metales, datos.sanEnrique);
+  pintarMetales(datos.metales);
 }
 
 // Ideas publicadas en GitHub. Las marcadas "por-revisar" no se muestran aquí.
@@ -211,6 +211,7 @@ async function cargarIdeas() {
     lista.replaceChildren(crear('p', 'No pudimos cargar las ideas desde GitHub. Puedes verlas directamente en el enlace de abajo.'));
   }
 }
+document.querySelectorAll('[data-siss]').forEach(pintarSISS);
 document.querySelectorAll('[data-sma]').forEach((caja) => {
   caja.replaceChildren(bloque('Reporte de Anglo American a la SMA', JSON.parse(caja.dataset.sma), 'Descargar el original (zip)'));
 });
