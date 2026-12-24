@@ -1051,7 +1051,7 @@ const DIBUJO = { Cereza: '🍒', Palta: '🥑', Lechuga: '🥬', Tomate: '🍅',
 const ORIGENES = {
   todas: ['Todas', () => true],
   rm: ['Con origen en la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
-  otras: ['Solo de otras regiones o países', (x) => x.de.every((o) => o.tipo !== 'rm')],
+  otras: ['Solo de otras regiones o países', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
 };
 {
   const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1093,13 +1093,13 @@ const ORIGENES = {
     if (!lista.length) {
       const donde = Object.keys(datos.mercados).filter((m) => Object.keys(datos.mercados[m]).some((p) => sinTilde(p).includes(q)));
       texto = calzan.length ? 'Ninguna calza con ese origen. Prueba con "Todas".'
-        : donde.length ? `No llegó en diciembre a los mercados de ${mercado.value}. Sí aparece en: ${donde.join(', ')}.`
-          : 'ODEPA no informa ese producto en diciembre. Revisa cómo está escrito o prueba con otro.';
+        : donde.length ? `No llegó en el último mes a los mercados de ${mercado.value}. Sí aparece en: ${donde.join(', ')}.`
+          : 'ODEPA no informa ese producto en el último mes. Revisa cómo está escrito o prueba con otro.';
     }
     $('#frutas-cuenta').textContent = texto;
   };
   const cargar = async () => {
-    datos = await pedir('/frutas.json').catch(() => null);
+    datos = await pedir('/api/frutas').catch(() => pedir('/frutas.json')).catch(() => null);
     if (!datos) { $('#frutas-cuenta').textContent = 'No se pudieron cargar los datos. Recarga la página para intentar de nuevo.'; return; }
     mercado.replaceChildren(...Object.keys(datos.mercados).map((m) => crear('option', m)));
     $('#frutas-fuente').replaceChildren(enlace(`boletín de ODEPA del ${fecha(datos.hasta)}`, datos.boletin), ', Ministerio de Agricultura');
