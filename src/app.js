@@ -68,7 +68,7 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre }) {
     // La rueda acerca el mapa solo después de tocarlo, para no trabar la página.
     mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
     caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
-    const trazo = (p, className, weight) => L.polyline(p, { className, weight, interactive: false }).addTo(mapa);
+    const trazo = (p, className, weight) => L.polyline(p, { className, weight, interactive: false, smoothFactor: 1.6 }).addTo(mapa);
     const aguas = [...trazado, ...geo.maipo];
     trazo(aguas, 'cauce-borde', 12);
     trazo(aguas, 'cauce', 8);
@@ -105,57 +105,86 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre }) {
   }, { rootMargin: '400px' }).observe(caja);
   return { elegir, pintar, parar, verTodo: () => mapa && verTodo(!quieto) };
 }
-// El agua corre por el río: flechas con estela, en el sentido de la corriente. Van sobre los colores.
-// Quien pidió menos movimiento la ve quieta, y la puede echar a andar con el botón "Corriente".
-let corre = !quieto;
-try { corre = JSON.parse(localStorage.getItem('corriente')) ?? corre; } catch { /* sin almacenamiento */ }
+// El agua corre por el río: hilos de luz que bajan en el sentido de la corriente, sobre los colores.
+// Parte sola. El botón de pausa del mapa la detiene, y se recuerda en este navegador.
 function corriente(mapa, caja, aguas) {
+  let corre = true;
+  try { corre = localStorage.getItem('pausa') !== 'si'; } catch { /* sin almacenamiento */ }
   const plano = mapa.createPane('flujo');
   plano.style.zIndex = 450;
   plano.style.pointerEvents = 'none';
-  const linea = L.polyline(aguas, { pane: 'flujo', className: 'guia', weight: 3, interactive: false, noClip: true, smoothFactor: 0 }).addTo(mapa);
-  const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
-  g.setAttribute('class', 'flechas');
-  let puntos = [], largos = [], total = 0, avance = 0, antes = 0;
-  const CADA = 38;
+  const lienzo = L.DomUtil.create('canvas', 'flujo leaflet-zoom-hide', plano), ctx = lienzo.getContext('2d');
+  const PASO = 3, MARGEN = .15;
+  let camino = [], hilos = [], origen, antes = 0;
+  // Pasa el río a puntos cada 3 píxeles y lo suaviza, para que el agua no salte en las esquinas.
   function medir() {
-    puntos = linea.getLatLngs().map((p) => mapa.latLngToLayerPoint(p));
-    largos = [0];
-    for (let i = 1; i < puntos.length; i++) largos.push(largos[i - 1] + puntos[i].distanceTo(puntos[i - 1]));
-    total = largos.at(-1);
-    const n = Math.min(170, Math.floor(total / CADA));
-    while (g.childElementCount > n) g.lastChild.remove();
-    while (g.childElementCount < n) {
-      const f = document.createElementNS(NS, 'path');
-      f.setAttribute('d', 'M-2-3 1.6 0-2 3');
-      g.append(f);
+    const p = aguas.map((x) => mapa.latLngToLayerPoint(x)), fino = [];
+    let resto = 0;
+    for (let i = 1; i < p.length; i++) {
+      const largo = p[i].distanceTo(p[i - 1]);
+      for (; resto < largo; resto += PASO) fino.push([p[i - 1].x + (p[i].x - p[i - 1].x) * resto / largo, p[i - 1].y + (p[i].y - p[i - 1].y) * resto / largo]);
+      resto -= largo;
     }
-    linea.getElement().parentNode.append(g);
-    poner();
+    camino = fino.map((_, i) => {
+      const v = fino.slice(Math.max(0, i - 2), i + 3);
+      return [0, 1].map((n) => v.reduce((t, q) => t + q[n], 0) / v.length);
+    });
+    const n = Math.min(420, Math.round(camino.length / 3.4));
+    hilos = Array.from({ length: n }, (_, k) => ({ d: ((k + Math.random()) / n) * camino.length, lado: (Math.random() - .5) * 4.4, vel: 10 + Math.random() * 7, cola: 5 + Math.random() * 6, luz: .55 + Math.random() * .45 }));
+    ubicar();
   }
-  function poner() {
-    const n = g.childElementCount, paso = total / n;
-    const estela = linea.getElement();
-    estela.style.strokeDasharray = `${paso * .55} ${paso * .45}`;
-    estela.style.strokeDashoffset = paso * .55 - (avance % paso);
-    let i = 1;
-    for (let k = 0; k < n; k++) {
-      const d = k * paso + (avance % paso);
-      while (i < largos.length - 1 && largos[i] < d) i++;
-      const a = puntos[i - 1], b = puntos[i], x = (d - largos[i - 1]) / (largos[i] - largos[i - 1] || 1);
-      // La dirección se toma de un tramo más largo, para que la flecha no tiemble en las curvas.
-      const u = puntos[Math.max(0, i - 3)], v = puntos[Math.min(puntos.length - 1, i + 2)];
-      g.children[k].setAttribute('transform', `translate(${(a.x + (b.x - a.x) * x).toFixed(1)} ${(a.y + (b.y - a.y) * x).toFixed(1)}) rotate(${(Math.atan2(v.y - u.y, v.x - u.x) * 180 / Math.PI).toFixed(0)})`);
+  function ubicar() {
+    const t = mapa.getSize(), nitidez = Math.min(2, devicePixelRatio || 1);
+    origen = mapa.containerPointToLayerPoint([-t.x * MARGEN, -t.y * MARGEN]).round();
+    L.DomUtil.setPosition(lienzo, origen);
+    const [ancho, alto] = [t.x, t.y].map((x) => Math.round(x * (1 + 2 * MARGEN)));
+    lienzo.width = ancho * nitidez; lienzo.height = alto * nitidez;
+    lienzo.style.width = `${ancho}px`; lienzo.style.height = `${alto}px`;
+    ctx.scale(nitidez, nitidez);
+    dibujar();
+  }
+  function punto(d, lado) {
+    const i = Math.min(camino.length - 2, Math.max(0, Math.floor(d))), [a, b] = [camino[i], camino[i + 1]], x = d - i;
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    return [a[0] + dx * x - (dy / l) * lado - origen.x, a[1] + dy * x + (dx / l) * lado - origen.y];
+  }
+  function dibujar() {
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
+    for (const h of hilos) {
+      const [x, y] = punto(h.d, h.lado);
+      if (x < -20 || y < -20 || x > lienzo.clientWidth + 20 || y > lienzo.clientHeight + 20) continue;
+      // La cola se desvanece: eso muestra hacia dónde va el agua, aunque esté en pausa.
+      for (let k = 0; k < 4; k++) {
+        const de = h.d - h.cola * (1 - k / 4), a = h.d - h.cola * (1 - (k + 1) / 4);
+        if (de < 0) continue;
+        ctx.globalAlpha = h.luz * [.15, .35, .65, 1][k];
+        ctx.lineWidth = .7 + k * .35;
+        ctx.beginPath(); ctx.moveTo(...punto(de, h.lado)); ctx.lineTo(...punto(a, h.lado)); ctx.stroke();
+      }
     }
+    ctx.globalAlpha = 1;
   }
   medir();
   mapa.on('zoomend viewreset', medir);
+  mapa.on('moveend resize', ubicar);
+  const Pausa = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() {
+    const barra = L.DomUtil.create('div', 'leaflet-bar'), b = L.DomUtil.create('button', 'pausa', barra);
+    b.type = 'button';
+    const pintar = () => { b.textContent = corre ? '❚❚' : '►'; b.title = corre ? 'Pausar el agua' : 'Mover el agua'; b.setAttribute('aria-label', b.title); };
+    L.DomEvent.disableClickPropagation(barra);
+    b.addEventListener('click', () => { corre = !corre; pintar(); try { localStorage.setItem('pausa', corre ? 'no' : 'si'); } catch { /* sin almacenamiento */ } });
+    pintar();
+    return barra;
+  } });
+  new Pausa().addTo(mapa);
   (function andar(ahora) {
+    const t = ahora - antes;
     // Unas 30 veces por segundo, y solo con el mapa a la vista.
-    if (corre && caja.classList.contains('visible') && ahora - antes > 32) {
-      avance += Math.min(100, ahora - antes) * .024;
+    if (corre && t > 30 && caja.classList.contains('visible')) {
       antes = ahora;
-      poner();
+      for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % camino.length;
+      dibujar();
     }
     requestAnimationFrame(andar);
   })(0);
@@ -345,13 +374,6 @@ document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEve
   if (ver) c.addTo(mapaL); else c.remove();
   $('#tablero-rio').classList.toggle(`con-${b.dataset.ver}`, ver);
 }));
-const botonCorriente = $('#corriente');
-botonCorriente.setAttribute('aria-pressed', corre);
-botonCorriente.addEventListener('click', () => {
-  corre = !corre;
-  botonCorriente.setAttribute('aria-pressed', corre);
-  try { localStorage.setItem('corriente', corre); } catch { /* sin almacenamiento */ }
-});
 const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;

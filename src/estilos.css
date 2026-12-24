@@ -102,7 +102,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .capas b{font-size:1.3rem;font-weight:600;line-height:1.2;color:var(--noche);white-space:nowrap;font-variant-numeric:tabular-nums}
 .capas button[aria-pressed=true]{background:var(--tox);color:var(--blanco)}
 .capas button[aria-pressed=true] b{color:inherit}
-#tablero-rio .capas b::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.4rem;vertical-align:.05em;background:var(--c,#8b9cc0)}
+#tablero-rio .capas b::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.4rem;vertical-align:.05em;background:var(--c,#7c97cc)}
 .ver-capas{display:flex;flex-wrap:wrap;gap:.5rem;margin-left:auto}
 .ver-capas button{font:inherit;font-weight:500;color:var(--blanco);background:none;border:1px solid #ffffff73;border-radius:12px;min-height:2.75rem;padding:.35rem 1.1rem;cursor:pointer}
 .ver-capas button:hover{background:#ffffff1f}
@@ -160,10 +160,10 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .tramo.lejos{stroke-dasharray:1 12}
 .leaflet-bar a{color:var(--azul)}
 .cauce-borde{stroke:var(--blanco)}
-.cauce{stroke:#8b9cc0}
-.guia{stroke:var(--blanco);opacity:.55;stroke-linecap:butt}
+.cauce{stroke:#7c97cc}
 #tablero-rio:not(.con-vida) .leyenda span:has(.ani){display:none}
-.flechas path{fill:none;stroke:var(--blanco);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.leaflet-bar .pausa{display:block;width:30px;height:30px;padding:0;border:0;border-radius:inherit;background:var(--blanco);color:var(--azul);font:700 .7rem/1 sans-serif;cursor:pointer}
+.leaflet-touch .leaflet-bar .pausa:hover{background:var(--hielo)}
 .cauce-medido{stroke:var(--agua,#4fa3ff);display:none}
 [data-capa=ph] .cauce-medido{display:inline}
 .marca-mapa,.marca-mina{width:0;height:0}
@@ -182,7 +182,7 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .tox{--ritmo:2.6s}
 .tox.n2{--ritmo:1.6s}
 .tox.n3{--ritmo:.95s}
-.leyenda .gris{background:#8b9cc0}
+.leyenda .gris{background:#7c97cc}
 .leyenda .raya{width:1.6rem;height:.35rem;border-radius:0;box-shadow:none;vertical-align:.15em;background:radial-gradient(circle,#e8701a 60%,transparent 65%) 0/.5rem 100%}
 .viejo{--c:#dfe5ef;--t:#3a4661}
 .sin{--c:var(--blanco);--t:var(--tinta)}
