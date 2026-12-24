@@ -9,21 +9,40 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos] = await Promise.all(['rio', 'hitos'].map(json));
+const [rio, hitos, mapa] = await Promise.all(['rio', 'hitos', 'mapa'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
+// Ubica cada punto sobre el trazado del río
+const aXY = ({ lat, lon }) => [((lon - mapa.oeste) / (mapa.este - mapa.oeste)) * mapa.ancho, ((mapa.norte - lat) / (mapa.norte - mapa.sur)) * mapa.alto];
+const cerca = ([x, y]) => mapa.mapocho.reduce((m, [a, b], i) => { const d = Math.hypot(a - x, b - y); return d < m.d ? { d, i } : m; }, { d: Infinity }).i;
+const linea = (p) => 'M' + p.map((q) => q.join(' ')).join('L');
 for (const e of rio) {
-  if (!['medido', 'sin-datos'].includes(e.estado)) throw new Error(`Estado inválido en ${e.nombre}`);
-  if (e.estado === 'medido' && !(e.mediciones?.length && e.fuentes?.length)) throw new Error(`${e.nombre}: una medición necesita valores y fuente`);
+  if (!Number.isFinite(e.lat) || !Number.isFinite(e.lon)) throw new Error(`${e.nombre}: falta la ubicación`);
+  const xy = aXY(e);
+  e.xy = e.nombre === 'Río San Francisco' ? xy : mapa.mapocho[cerca(xy)];
 }
+const corte = cerca(rio.find((e) => e.nombre === 'San Enrique').xy);
+const etiquetas = { 'Los Almendros': [0, 46, 'middle'], Providencia: [16, 40, 'start'], 'Santiago Centro': [-8, 48, 'middle'], Pudahuel: [-26, 10, 'end'], 'Talagante y El Monte': [26, 10, 'start'], Vitacura: [0, -26, 'middle'] };
+const mina = aXY({ lat: -33.148, lon: -70.283 });
+const texto = (x, y, t, ancla = 'middle', clase = '') => `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="${ancla}" class="${clase}">${esc(t)}</text>`;
+const svg = `<svg viewBox="0 0 ${mapa.ancho} ${mapa.alto}" role="img" aria-label="Mapa del río Mapocho, desde la cordillera hasta el río Maipo">
+<g class="afluentes"><path d="${mapa.molina}"/><path d="${mapa.yerbaLoca}"/><path d="${mapa.maipo}"/></g>
+<path class="rio-cauce" pathLength="1" d="${linea(mapa.mapocho)}"/>
+<g class="rio-medido"><path class="borde" d="${mapa.sanFrancisco}"/><path class="borde" d="${linea(mapa.mapocho.slice(0, corte + 1))}"/><path d="${mapa.sanFrancisco}"/><path d="${linea(mapa.mapocho.slice(0, corte + 1))}"/></g>
+<rect class="mina" x="${(mina[0] - 11).toFixed(0)}" y="${(mina[1] - 11).toFixed(0)}" width="22" height="22" transform="rotate(45 ${mina[0].toFixed(0)} ${mina[1].toFixed(0)})"/>
+${texto(mina[0] - 28, mina[1] + 10, 'Mina Los Bronces', 'end')}
+${texto(560, 640, 'Río Maipo', 'middle', 'tenue')}
+${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<g class="marca-rio${e.laboratorio ? ' medido' : ''}${['Vitacura', 'Providencia', 'Pudahuel'].includes(e.nombre) ? ' menor' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>${t ? texto(x + t[0], y + t[1], e.corto, t[2]) : ''}</g>`; }).join('')}
+</svg>`;
 
 const valores = {
   REPO: repo,
   REPO_API,
-  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.estado}" aria-pressed="false"><span>${esc(e.nombre)}</span></button></li>`).join(''),
-  PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico" style="margin-top:0">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
-    e.estado === 'medido'
-      ? `<div class="mediciones">${e.mediciones.map((m) => `<dl><dt>${esc(m.que)}</dt><dd>${esc(m.valor)}</dd><dd>${esc(m.referencia)}</dd></dl>`).join('')}</div><p class="chico">${esc(e.nota)} Fuente: ${e.fuentes.map((f) => link(f.nombre, f.url)).join('; ')}.</p>`
+  MAPA: svg,
+  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.laboratorio ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.laboratorio ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
+  PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
+    e.laboratorio
+      ? `<div data-lab="${esc(e.laboratorio)}"><p>No pudimos cargar los análisis de este punto. <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">Ver el expediente de la SMA</a>.</p></div>`
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),
@@ -36,5 +55,6 @@ const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
 await rm('public', { recursive: true, force: true });
 await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
+await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 for (const f of ['estilos.css', 'icono.svg']) await copyFile(`src/${f}`, `public/${f}`);
 console.log(`Listo: ${rio.length} puntos del río, ${hitos.length} hitos.`);

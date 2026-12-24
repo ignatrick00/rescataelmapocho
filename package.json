@@ -1,1 +1,13 @@
-{ "name": "rescataelmapocho", "private": true, "type": "module", "license": "MIT", "scripts": { "build": "node build.mjs" }, "engines": { "node": ">=20" } }
+{
+  "name": "rescataelmapocho",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "respaldo": "node respaldo.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

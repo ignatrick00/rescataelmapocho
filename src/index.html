@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rescataelmapocho.cl/">
 <meta property="og:locale" content="es_CL">
-<meta name="theme-color" content="#65432b">
+<meta name="theme-color" content="#0039a6">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,7 @@
 <header class="barra">
   <a class="marca" href="/">Rescata el Mapocho</a>
   <nav aria-label="Principal">
+    <a href="#vivo">El río</a>
     <a href="#que-paso">Qué pasó</a>
     <a href="#ideas">Ideas</a>
     <a href="#sumate">Súmate</a>
@@ -31,19 +32,51 @@
 </header>
 <main id="contenido">
   <section class="portada">
-    <div class="ancho">
-      <h1>Rescatemos el Mapocho</h1>
-      <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
-      <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#ideas">Ver las ideas</a></p>
-    </div>
-    <div class="linea ancho" aria-labelledby="titulo-linea">
-      <div class="linea-cabeza">
-        <h2 id="titulo-linea">Del cerro al Maipo</h2>
-        <p class="leyenda"><span class="punto medido"></span> Con mediciones <span class="punto"></span> Todavía sin datos aquí</p>
+    <div class="ancho rejilla">
+      <div class="titular">
+        <h1>Rescatemos el Mapocho</h1>
+        <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
+        <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#sumate">Sumarme</a></p>
       </div>
+      <figure class="mapa">
+        {{MAPA}}
+        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros. En el resto del río no hay mediciones cargadas.</figcaption>
+      </figure>
+    </div>
+
+    <div class="ancho vivo" id="vivo" aria-labelledby="titulo-vivo">
+      <div class="lectura">
+        <div>
+          <h2 id="titulo-vivo">Así está el río</h2>
+          <p id="cuando">Cargando la última medición…</p>
+        </div>
+        <p class="ph"><span class="rotulo">pH</span> <strong id="ph">–</strong> <span id="juicio"></span></p>
+        <dl class="otros">
+          <div><dt>Caudal</dt><dd id="caudal">–</dd></div>
+          <div><dt>Conductividad</dt><dd id="sales">–</dd></div>
+          <div><dt>Turbiedad</dt><dd id="turbiedad">–</dd></div>
+        </dl>
+      </div>
+      <div class="tiempo">
+        <button type="button" id="play" disabled>Reproducir</button>
+        <div class="pista">
+          <svg id="grafico" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input id="tiempo" type="range" min="0" max="0" value="0" aria-label="Fecha de la medición" disabled>
+        </div>
+        <p class="eje" aria-hidden="true"><span id="desde"></span><span>Arrastra para ver cómo cambió</span><span id="hasta"></span></p>
+        <button type="button" id="ahora" disabled>Lo último</button>
+      </div>
+      <p class="ojo"><strong>Un pH normal no significa que el agua esté limpia.</strong> Esta estación no mide metales. Esos se analizan en laboratorio y están más abajo, punto por punto.</p>
+    </div>
+  </section>
+
+  <section class="puntos" id="puntos">
+    <div class="ancho">
+      <h2>Metales, punto por punto</h2>
+      <p class="intro">Los puntos con borde azul tienen análisis de laboratorio. Los demás esperan que alguien aporte datos.</p>
       <ol class="estaciones">{{ESTACIONES}}</ol>
       <div class="paneles">{{PANELES}}</div>
-      <p class="chico">Esquema sin escala, con orden aproximado. El límite citado es el de agua para riego (NCh 1333), no el de agua potable.</p>
+      <p class="chico"><strong>De dónde salen los datos.</strong> El pH, el caudal, la conductividad y la turbiedad son de la estación Río Mapocho en Los Almendros, de la Dirección General de Aguas (DGA). Son preliminares y pueden corregirse. La estación mide cada 30 minutos, pero su portal no permite lectura automática, así que usamos la copia que <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a> actualiza varias veces al día. Los metales vienen de los reportes diarios de Anglo American a la SMA, hechos por un laboratorio acreditado que contrató la empresa. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
     </div>
   </section>
 

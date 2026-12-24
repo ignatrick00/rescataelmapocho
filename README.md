@@ -20,8 +20,9 @@ No necesitas saber programar para cambiar el contenido:
 
 | Archivo | Qué contiene |
 | --- | --- |
-| `contenido/rio.json` | Puntos del río y sus mediciones |
+| `contenido/rio.json` | Puntos del río y su ubicación |
 | `contenido/hitos.json` | Cronología |
+| `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 
 Para verla en tu computador, con Node 20 o superior:
 
@@ -29,6 +30,12 @@ Para verla en tu computador, con Node 20 o superior:
 npm run build
 npx serve public
 ```
+
+## De dónde salen los datos en vivo
+
+`api/rio.js` lee cada 10 minutos los CSV que publica [Minería Transparente](https://mineriatransparente.cl) con las mediciones de la DGA en Los Almendros y los reportes de laboratorio entregados a la SMA. Si esa fuente se cae, la página muestra la copia de `contenido/respaldo.json`, siempre con su fecha. Para actualizar esa copia: `npm run respaldo`.
+
+El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
 
 ## Reglas
 

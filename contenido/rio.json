@@ -1,55 +1,10 @@
 [
-  {
-    "nombre": "Río San Francisco",
-    "lugar": "Camino La Disputada, Lo Barnechea",
-    "estado": "medido",
-    "texto": "El afluente que recibió las descargas. Es el punto más alto de esta línea.",
-    "mediciones": [
-      { "que": "Cobre", "valor": "55,5 mg/L", "referencia": "277,5 veces el límite para riego" },
-      { "que": "Manganeso", "valor": "45,05 mg/L", "referencia": "225,3 veces el límite para riego" }
-    ],
-    "nota": "Estudio encargado por la Municipalidad de Lo Barnechea, con muestras del 26 de noviembre y el 1 de diciembre de 2026. Otra nota de prensa sobre el mismo estudio informa cifras menores para este río (42,1 y 54,5 veces). Falta contrastarlas con el informe original.",
-    "fuentes": [
-      { "nombre": "La Tercera, 21 dic 2026", "url": "https://www.latercera.com/tendencias/noticia/cuales-son-los-7-metales-que-contaminaron-el-rio-mapocho/" },
-      { "nombre": "El Mostrador, 21 dic 2026", "url": "https://www.elmostrador.cl/agenda-pais/vida-en-linea/2026/12/21/derrame-en-el-mapocho-como-la-acidificacion-del-agua-puede-prolongar-el-dano-ambiental/" }
-    ]
-  },
-  {
-    "nombre": "Unión con el Molina",
-    "lugar": "Lo Barnechea",
-    "estado": "sin-datos",
-    "texto": "Aquí se juntan el San Francisco y el Molina, y nace el Mapocho."
-  },
-  {
-    "nombre": "Los Almendros",
-    "lugar": "Lo Barnechea",
-    "estado": "medido",
-    "texto": "Punto de control del Mapocho en la parte alta de la cuenca.",
-    "mediciones": [
-      { "que": "Manganeso disuelto", "valor": "36,35 mg/L", "referencia": "cerca de 180 veces la referencia para riego" },
-      { "que": "Cobre", "valor": "28,37 mg/L", "referencia": "cerca de 140 veces la referencia para riego" }
-    ],
-    "nota": "Medición del 5 de diciembre de 2026. Los valores cambian mucho de un día a otro.",
-    "fuentes": [
-      { "nombre": "Austerra, 14 dic 2026, citando informes de laboratorio publicados por BioBioChile", "url": "https://austerra.org/articulos/crisis-mapocho-tercera-descarga-anglo-american-fiscalia-investigacion-penal/" }
-    ]
-  },
-  {
-    "nombre": "Camino El Bajo",
-    "lugar": "Lo Barnechea",
-    "estado": "medido",
-    "texto": "El Mapocho antes de entrar de lleno a la ciudad.",
-    "mediciones": [
-      { "que": "Cobre y manganeso", "valor": "Más de 40 veces", "referencia": "sobre el límite para riego" }
-    ],
-    "nota": "Estudio encargado por la Municipalidad de Lo Barnechea, con muestras del 26 de noviembre y el 1 de diciembre de 2026.",
-    "fuentes": [
-      { "nombre": "La Tercera, 21 dic 2026", "url": "https://www.latercera.com/tendencias/noticia/cuales-son-los-7-metales-que-contaminaron-el-rio-mapocho/" }
-    ]
-  },
-  { "nombre": "Vitacura", "lugar": "Vitacura y Las Condes", "estado": "sin-datos", "texto": "El tramo de los parques del sector oriente." },
-  { "nombre": "Providencia", "lugar": "Providencia y Recoleta", "estado": "sin-datos", "texto": "El río encajonado, con parques en sus dos orillas." },
-  { "nombre": "Santiago Centro", "lugar": "Santiago e Independencia", "estado": "sin-datos", "texto": "El tramo del Parque Forestal, el Mercado Central y la Estación Mapocho." },
-  { "nombre": "Pudahuel", "lugar": "De Renca a Maipú", "estado": "sin-datos", "texto": "El río sale de la ciudad y vuelve a tener zonas agrícolas cerca." },
-  { "nombre": "Talagante y El Monte", "lugar": "Llegada al río Maipo", "estado": "sin-datos", "texto": "El último tramo. Aquí el Mapocho entrega sus aguas al Maipo." }
+  { "nombre": "Río San Francisco", "corto": "San Francisco", "lugar": "Antes de recibir al Yerba Loca, Lo Barnechea", "lat": -33.3458, "lon": -70.3650, "laboratorio": "Estero San Francisco antes del Yerba Loca", "texto": "El afluente que recibió las descargas de Los Bronces." },
+  { "nombre": "Los Almendros", "corto": "Los Almendros", "lugar": "Lo Barnechea", "lat": -33.3703, "lon": -70.4508, "laboratorio": "Río Mapocho en Los Almendros", "texto": "Aquí está la estación de la DGA que mide el río cada 30 minutos." },
+  { "nombre": "San Enrique", "corto": "San Enrique", "lugar": "Aguas arriba de la planta de agua potable, Lo Barnechea", "lat": -33.3630, "lon": -70.4794, "laboratorio": "Río Mapocho aguas arriba de la planta San Enrique (Lo Barnechea)", "texto": "El último punto medido antes de que el río entre a la ciudad." },
+  { "nombre": "Vitacura", "corto": "Vitacura", "lugar": "Vitacura y Las Condes", "lat": -33.3800, "lon": -70.5700, "texto": "El tramo de los parques del sector oriente." },
+  { "nombre": "Providencia", "corto": "Providencia", "lugar": "Providencia y Recoleta", "lat": -33.4200, "lon": -70.6150, "texto": "El río encajonado, con parques en sus dos orillas." },
+  { "nombre": "Santiago Centro", "corto": "Santiago", "lugar": "Santiago e Independencia", "lat": -33.4320, "lon": -70.6530, "texto": "El tramo del Parque Forestal, el Mercado Central y la Estación Mapocho." },
+  { "nombre": "Pudahuel", "corto": "Pudahuel", "lugar": "De Renca a Maipú", "lat": -33.4400, "lon": -70.8100, "texto": "El río sale de la ciudad y vuelve a tener zonas agrícolas cerca." },
+  { "nombre": "Talagante y El Monte", "corto": "Talagante", "lugar": "Llegada al río Maipo", "lat": -33.6700, "lon": -70.9500, "texto": "El último tramo antes de entregar sus aguas al Maipo." }
 ]
