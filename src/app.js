@@ -189,10 +189,22 @@ function corriente(mapa, caja, aguas, masAgua) {
     return barra;
   } });
   new Pausa().addTo(mapa);
+  // Mientras se baja por la página o se mueve el mapa, las animaciones esperan: así responde más rápido.
+  let ocupado = 0, moviendo = false, fin = 0;
+  const frenar = () => {
+    ocupado = performance.now() + 200;
+    document.documentElement.classList.add('moviendo');
+    clearTimeout(fin);
+    fin = setTimeout(() => document.documentElement.classList.remove('moviendo'), 200);
+  };
+  addEventListener('scroll', frenar, { passive: true });
+  mapa.on('movestart zoomstart', () => { moviendo = true; frenar(); });
+  mapa.on('move zoom', frenar);
+  mapa.on('moveend zoomend', () => { moviendo = false; });
   (function andar(ahora) {
     const t = ahora - antes;
     // Al ritmo de la pantalla, y solo con el mapa a la vista.
-    if (corre && caja.classList.contains('visible')) {
+    if (corre && !moviendo && ahora > ocupado && caja.classList.contains('visible')) {
       for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
       dibujar();
     }
@@ -753,6 +765,7 @@ function botonVoto(idea) {
       idea.votos = idea.base + (await r.json()).total;
       try { localStorage.setItem('votos', JSON.stringify([...yaVotadas(), idea.id])); } catch { /* sin almacenamiento */ }
       pintar(true);
+      pintarCinta();
     } catch { /* se puede volver a intentar */ }
     b.disabled = false;
   });
@@ -763,7 +776,12 @@ function tarjeta(idea) {
   const art = crear('article', '', 'idea');
   const h = crear('h3', idea.url ? '' : idea.titulo);
   if (idea.url) h.append(enlace(idea.titulo, idea.url));
-  art.append(crear('p', nombre, `estado ${id}`), h, crear('p', resumen(idea.texto)), botonVoto(idea));
+  art.id = `idea-${idea.id}`;
+  const acciones = crear('div', '', 'acciones-idea');
+  acciones.append(botonVoto(idea));
+  // Se comenta en GitHub. Las ideas enviadas sin cuenta todavía no tienen dónde.
+  if (idea.url) acciones.append(enlace(`💬 Comentar en GitHub${idea.comentarios ? ` (${idea.comentarios})` : ''}`, idea.url));
+  art.append(crear('p', nombre, `estado ${id}`), h, crear('p', resumen(idea.texto)), acciones);
   return art;
 }
 async function deGitHub(ruta) {
@@ -777,6 +795,45 @@ async function deAqui(ruta) {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+// La franja en movimiento: las propuestas ordenadas por 👍.
+let enCinta = [], antes = '';
+function pintarCinta() {
+  const cinta = $('#cinta');
+  const orden = [...enCinta].sort((a, b) => b.votos - a.votos);
+  const ahora = JSON.stringify(orden.map((i) => [i.id, i.votos]));
+  if (ahora === antes) return; // no reiniciar el movimiento si nada cambió
+  antes = ahora;
+  const items = orden.length
+    ? orden.map((i) => [`#idea-${i.id}`, i.estado[1], i.titulo, `👍 ${i.votos}`])
+    : [['#proponer', 'Propuesta', 'Todavía no hay propuestas publicadas. Propón la primera', '→']];
+  const ul = crear('ul', '', 'ancho');
+  ul.append(...items.map(([destino, etiqueta, titulo, marca]) => {
+    const li = crear('li'), a = enlace('', destino), barra = crear('span', '', 'ventana');
+    barra.append(crear('i'), crear('i'), crear('i'), crear('small', etiqueta));
+    a.append(barra, crear('strong', titulo), crear('b', marca));
+    li.append(a);
+    return li;
+  }));
+  cinta.replaceChildren(ul);
+  cinta.hidden = false;
+}
+// Rotan de a una. Se detienen con el mouse o el teclado encima.
+setInterval(() => {
+  const cinta = $('#cinta'), ul = cinta.querySelector('ul');
+  if (!ul || document.hidden || cinta.matches(':hover, :focus-within') || ul.scrollWidth <= ul.clientWidth + 1) return;
+  ul.append(ul.firstElementChild);
+  ul.classList.remove('gira');
+  void ul.offsetWidth; // reinicia la animación
+  ul.classList.add('gira');
+}, 3500);
+// Los 👍 de otras personas se ven sin recargar la página.
+setInterval(async () => {
+  if (document.hidden || !enCinta.length) return;
+  const { votos } = await deAqui(`/api/voto?ids=${enCinta.map((i) => i.id).join(',')}`).catch(() => ({}));
+  if (!votos) return;
+  for (const i of enCinta) i.votos = Math.max(i.votos, i.base + (votos[i.id] ?? 0));
+  pintarCinta();
+}, 60000);
 async function cargarIdeas() {
   const [github, propias] = await Promise.allSettled([deGitHub('issues?labels=idea&state=all&per_page=100'), deAqui('/api/ideas')]);
   if (github.status === 'rejected' && propias.status === 'rejected') {
@@ -786,12 +843,14 @@ async function cargarIdeas() {
   const ideas = [
     ...(github.value ?? [])
       .filter((i) => !i.pull_request && !tiene(i, 'por-revisar') && (i.state === 'open' || (i.state_reason === 'completed' && tiene(i, 'lista'))))
-      .map((i) => ({ id: `g${i.number}`, titulo: i.title, texto: i.body, estado: estado(i), url: i.html_url, base: i.reactions?.['+1'] ?? 0 })),
+      .map((i) => ({ id: `g${i.number}`, titulo: i.title, texto: i.body, estado: estado(i), url: i.html_url, comentarios: i.comments, base: i.reactions?.['+1'] ?? 0 })),
     ...(propias.value?.ideas ?? []).map((i) => ({ ...i, estado: ESTADOS.find(([e]) => e === i.estado) ?? ['propuesta', 'Propuesta'], base: 0 })),
   ];
   const { votos = {} } = ideas.length ? await deAqui(`/api/voto?ids=${ideas.map((i) => i.id).join(',')}`).catch(() => ({})) : {};
   for (const i of ideas) i.votos = i.base + (votos[i.id] ?? 0);
   ideas.sort((a, b) => b.votos - a.votos);
+  enCinta = ideas.slice(0, 12);
+  pintarCinta();
   $('#n-ideas').textContent = cuantos(ideas);
   lista.replaceChildren(...(ideas.length
     ? ideas.slice(0, 12).map(tarjeta)
