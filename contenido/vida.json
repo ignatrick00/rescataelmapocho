@@ -1,0 +1,204 @@
+{
+  "reportes": [
+    {
+      "fecha": "23 dic 2026",
+      "texto": "El SAG informa que hasta ahora no ha detectado fauna silvestre directamente afectada. Mantiene un monitoreo en la zona.",
+      "fuente": {
+        "nombre": "SAG",
+        "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
+      }
+    },
+    {
+      "fecha": "23 dic 2026",
+      "texto": "El SAG investiga la muerte de aves en el Club de Golf Los Leones. No pudo acceder a los cuerpos para examinarlos y analiza agua de la laguna. La causa no está determinada.",
+      "fuente": {
+        "nombre": "SAG",
+        "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
+      }
+    },
+    {
+      "fecha": "23 dic 2026",
+      "texto": "La alcaldesa de El Monte alerta sobre reportes de peces y otros animales muertos. No hemos encontrado un resultado oficial sobre la causa.",
+      "fuente": {
+        "nombre": "Gobierno de Santiago",
+        "url": "https://www.gobiernosantiago.cl/2026/12/23/gobernador-orrego-y-alcaldes-rurales-emplazan-al-ejecutivo-a-transparentar-las-mediciones-del-rio-mapocho-aguas-abajo/"
+      }
+    },
+    {
+      "fecha": "21 dic 2026",
+      "texto": "Científicos de la Universidad de Chile advierten que los metales pueden acumularse en el fondo del río, entrar en la cadena alimentaria y causar efectos persistentes, aunque el agua se recupere.",
+      "fuente": {
+        "nombre": "Universidad de Chile",
+        "url": "https://uchile.cl/noticias/248729/declaracion-de-cs-ecologicas-ante-la-contaminacion-del-rio-mapocho"
+      }
+    }
+  ],
+  "especies": [
+    {
+      "nombre": "Bagrecito",
+      "cientifico": "Trichomycterus areolatus",
+      "conservacion": "Vulnerable",
+      "estado": "en-monitoreo",
+      "texto": "Pez nativo que vive en el fondo, donde se acumulan los metales. En 2018 se registró en el tramo bajo, hacia El Monte. La UC comparará ejemplares de antes y después del derrame.",
+      "fuentes": [
+        {
+          "nombre": "Monitoreo 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        },
+        {
+          "nombre": "Estudio UC",
+          "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
+        },
+        {
+          "nombre": "Conservación",
+          "url": "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Trichomycterus_areolatus_P03R2_RCE_CORREGIDO.pdf"
+        }
+      ],
+      "foto": {
+        "archivo": "bagrecito",
+        "autor": "Pablo Reyes Lobao-Tello",
+        "licencia": "CC BY 3.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Trichomycterus_areolatus_Chile.jpg"
+      }
+    },
+    {
+      "nombre": "Pejerrey chileno",
+      "cientifico": "Basilichthys australis",
+      "conservacion": "Vulnerable",
+      "estado": "sin-resultados",
+      "texto": "Pez que solo vive en Chile. Apareció en el monitoreo del Mapocho de 2017, pero no en el de 2018.",
+      "fuentes": [
+        {
+          "nombre": "Monitoreo 2017 y 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        },
+        {
+          "nombre": "Conservación",
+          "url": "https://clasificacionespecies.mma.gob.cl/procesos-de-clasificacion/8o-proceso-de-clasificacion-de-especies-2011-2012/listado-de-especies-y-fichas-finales-8o-proceso-rce/"
+        }
+      ],
+      "foto": {
+        "archivo": "pejerrey",
+        "autor": "Katherin Solis-Lufí",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Basilichthys_australis_244002371.jpg"
+      }
+    },
+    {
+      "nombre": "Garza chica",
+      "cientifico": "Egretta thula",
+      "estado": "sin-resultados",
+      "texto": "Ave acuática. En 2018 se vio en el tramo bajo del río.",
+      "fuentes": [
+        {
+          "nombre": "Monitoreo 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        }
+      ],
+      "foto": {
+        "archivo": "garza-chica",
+        "autor": "Alejandroaguilarc",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Garza_chica_(Egretta_thula).jpg"
+      }
+    },
+    {
+      "nombre": "Pato jergón",
+      "cientifico": "Anas georgica",
+      "estado": "sin-resultados",
+      "texto": "Pato nativo, registrado en 2018 en El Monte. El 23 de diciembre el SAG vio ejemplares en buenas condiciones en el Club de Golf Los Leones.",
+      "fuentes": [
+        {
+          "nombre": "Monitoreo 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        },
+        {
+          "nombre": "SAG",
+          "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
+        }
+      ],
+      "foto": {
+        "archivo": "pato-jergon",
+        "autor": "xerofito",
+        "licencia": "CC BY-SA 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Anas_georgica_(10013659113).jpg"
+      }
+    },
+    {
+      "nombre": "Coipo",
+      "cientifico": "Myocastor coypus",
+      "conservacion": "Preocupación menor",
+      "estado": "sin-resultados",
+      "texto": "Roedor nativo que vive en el agua y la ribera. Se observó en el Mapocho en 2017, pero no en 2018.",
+      "fuentes": [
+        {
+          "nombre": "Monitoreo 2017 y 2018",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf"
+        },
+        {
+          "nombre": "Conservación",
+          "url": "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Myocastor_coypus_12RCE_FIN.pdf"
+        }
+      ],
+      "foto": {
+        "archivo": "coipo",
+        "autor": "Sabrinaqs",
+        "licencia": "CC BY-SA 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Coipo_en_humedal_El_Trapiche.jpg"
+      }
+    },
+    {
+      "nombre": "Sauce amargo",
+      "cientifico": "Salix humboldtiana",
+      "estado": "sin-resultados",
+      "texto": "Árbol nativo de la ribera. Figura en la flora del humedal urbano río Mapocho.",
+      "fuentes": [
+        {
+          "nombre": "Informe del humedal",
+          "url": "https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_INFORME-ANTECEDENTES-RIO-MAPOCHO.pdf"
+        }
+      ],
+      "foto": {
+        "archivo": "sauce",
+        "autor": "Patricio Novoa Quezada",
+        "licencia": "CC BY 2.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Salix_humboldtiana_(30647841302).jpg"
+      }
+    }
+  ],
+  "monitoreos": [
+    {
+      "quien": "Ministerio del Medio Ambiente y SBAP",
+      "que": "Agua, sedimentos y organismos que viven en ellos. Partió el 22 de diciembre y se intensifica por tres meses.",
+      "resultado": "Pendiente",
+      "fuente": {
+        "nombre": "Ver el plan",
+        "url": "https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/"
+      }
+    },
+    {
+      "quien": "Universidad Católica",
+      "que": "Metales en el bagrecito y cambios en los microorganismos del agua, comparados con datos de antes del derrame.",
+      "resultado": "Pendiente",
+      "fuente": {
+        "nombre": "Ver el estudio",
+        "url": "https://biologia.uc.cl/crisis-ambiental-por-vertimientos-al-rio-mapocho-profesores-enrico-rezende-y-rodrigo-de-la-iglesia-lideran-equipos-para-monitorear-impactos-a-la-biodiversidad/"
+      }
+    },
+    {
+      "quien": "SAG",
+      "que": "Fauna silvestre en los sectores afectados y agua de la laguna del Club de Golf Los Leones.",
+      "resultado": "Análisis de agua pendiente",
+      "fuente": {
+        "nombre": "Ver el informe",
+        "url": "https://www.sag.gob.cl/noticias/sag-realiza-fiscalizacion-y-toma-de-muestras-para-investigar-mortalidad-de-aves-en-club-de-golf-los-leones"
+      }
+    }
+  ]
+}

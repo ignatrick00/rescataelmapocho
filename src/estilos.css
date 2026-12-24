@@ -113,6 +113,23 @@ section{padding-block:clamp(3.5rem,8vw,6.5rem)}
 .fuentes li{margin-bottom:.6rem}
 .fuentes p{max-width:75ch}
 
+.vida{background:var(--cielo)}
+.vida h3{font-size:1.5rem;margin-top:3rem}
+.vida h4{font-size:1.25rem;line-height:1.3;margin:0}
+.reportes,.especies,.monitoreos{list-style:none;padding:0;display:grid;gap:1.25rem}
+.especies{grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));margin-block:1.5rem 2rem}
+.especies li{display:flex;flex-direction:column;background:var(--blanco);border-radius:12px;overflow:hidden}
+.especies img{display:block;width:100%;height:auto}
+.especies li>div{padding:.75rem 1.25rem 1.5rem}
+.especies p+p{margin-top:.6rem}
+.especies h4{margin-top:.6rem}
+.credito-foto{font-size:.8rem;padding:.4rem 1.25rem 0}
+.estado.afectada{background:var(--rojo);border-color:var(--rojo);color:var(--blanco)}
+.estado.en-monitoreo{background:var(--azul);color:var(--blanco)}
+.monitoreos p+p{margin-top:.3rem}
+.aviso{background:var(--noche);color:var(--blanco);border-radius:12px;padding:clamp(1.25rem,3vw,2rem);align-self:start;margin-top:3rem}
+.aviso h3{margin-top:0}
+.aviso :focus-visible{outline-color:var(--blanco)}
 .que-paso{background:var(--hielo)}
 .hitos{list-style:none;padding:0;display:grid;gap:1.5rem}
 .hitos time,.hitos b{display:block;font-weight:800}
@@ -172,7 +189,7 @@ footer :focus-visible{outline-color:var(--blanco)}
   .dos{grid-template-columns:1fr 1fr}
   .cuidado{order:0}
   .que-paso .dos{grid-template-columns:1.35fr 1fr}
-  .hitos li{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem}
+  .hitos li,.reportes li{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem}
   .muestras,.lista{grid-template-columns:1fr 1fr}
   .rejilla{grid-template-columns:1fr 1.15fr;align-items:center}
   .otros{flex-wrap:nowrap;white-space:nowrap}

@@ -10,16 +10,23 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa, sma, siss] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss'].map(json));
+const [rio, hitos, mapa, sma, siss, vida] = await Promise.all(['rio', 'hitos', 'mapa', 'sma', 'siss', 'vida'].map(json));
 const repo = `https://github.com/${REPO_API}`;
 
 // Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
 // La prensa sirve para encontrar el documento, no para citarla.
 const OFICIALES = ['gob.cl', 'minsal.cl', 'sernageomin.cl', 'bcn.cl', 'tribunalambiental.cl', 'gobiernosantiago.cl', 'lobarnechea.cl', 'uchile.cl', 'uc.cl', 'usach.cl', 'chile.angloamerican.com'];
-for (const h of hitos) {
-  const { hostname } = new URL(h.url);
-  if (!OFICIALES.some((d) => hostname === d || hostname.endsWith(`.${d}`))) throw new Error(`"${h.fecha}" cita ${hostname}, que no es una fuente oficial`);
+const citas = [
+  ...hitos.map((h) => [h.fecha, h.url]),
+  ...[...vida.reportes, ...vida.monitoreos].map((x) => [x.fecha ?? x.quien, x.fuente.url]),
+  ...vida.especies.flatMap((e) => e.fuentes.map((f) => [e.nombre, f.url])),
+];
+for (const [que, url] of citas) {
+  const { hostname } = new URL(url);
+  if (!OFICIALES.some((d) => hostname === d || hostname.endsWith(`.${d}`))) throw new Error(`"${que}" cita ${hostname}, que no es una fuente oficial`);
 }
+const ESTADOS = { 'sin-resultados': 'Sin resultados aún', 'en-monitoreo': 'En monitoreo', 'sin-efecto': 'Sin efecto detectado', afectada: 'Afectada' };
+for (const e of vida.especies) if (!ESTADOS[e.estado]) throw new Error(`${e.nombre}: estado desconocido "${e.estado}"`);
 
 // Ubica cada punto sobre el trazado del río
 const aXY = ({ lat, lon }) => [((lon - mapa.oeste) / (mapa.este - mapa.oeste)) * mapa.ancho, ((mapa.norte - lat) / (mapa.norte - mapa.sur)) * mapa.alto];
@@ -60,6 +67,9 @@ const valores = {
       ? `<div class="muestras">${e.siss ? `<div data-siss="${esc(JSON.stringify(siss))}"></div>` : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
+  REPORTES: vida.reportes.map((x) => `<li><b>${esc(x.fecha)}</b><p>${esc(x.texto)} <span class="chico">${link(x.fuente.nombre, x.fuente.url)}</span></p></li>`).join(''),
+  ESPECIES: vida.especies.map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="${esc(e.nombre)}"><p class="credito-foto">Foto: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}, recortada</p><div><p class="estado ${esc(e.estado)}">${ESTADOS[e.estado]}</p><h4>${esc(e.nombre)}</h4><p class="chico"><i>${esc(e.cientifico)}</i>${e.conservacion ? `. Conservación: ${esc(e.conservacion.toLowerCase())}` : ''}</p><p>${esc(e.texto)}</p><p class="chico">${e.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></div></li>`).join(''),
+  MONITOREOS: vida.monitoreos.map((m) => `<li><h4>${esc(m.quien)}</h4><p>${esc(m.que)}</p><p class="chico"><strong>Resultados: ${esc(m.resultado.toLowerCase())}.</strong> ${link(m.fuente.nombre, m.fuente.url)}</p></li>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),
 };
 const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {

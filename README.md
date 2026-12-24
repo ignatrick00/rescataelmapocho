@@ -40,6 +40,7 @@ No necesitas saber programar para cambiar el contenido:
 | --- | --- |
 | `contenido/rio.json` | Puntos del río y su ubicación |
 | `contenido/hitos.json` | Cronología |
+| `contenido/vida.json` | Flora y fauna: reportes, especies y monitoreos |
 | `contenido/mapa.json` | Trazado del río, de OpenStreetMap (ODbL) |
 
 Para verla en tu computador, con Node 20 o superior:
@@ -62,6 +63,10 @@ Los datos en vivo se guardan 10 minutos y se pueden usar desde cualquier sitio: 
 
 El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
 
+## Flora y fauna
+
+Cada especie de `contenido/vida.json` tiene un `estado`: `sin-resultados`, `en-monitoreo`, `sin-efecto` o `afectada`. Solo se usa `afectada` o `sin-efecto` cuando lo dice un organismo oficial o un estudio, con su enlace. Un animal muerto sin causa determinada va en `reportes`, no como especie afectada.
+
 ## Reglas
 
 1. Todo dato lleva fecha, unidad y el enlace a su fuente primaria: un organismo público, un tribunal, una universidad o un laboratorio. La prensa sirve para encontrar el documento, no para citarla. La construcción falla si la cronología cita otra cosa.
@@ -71,4 +76,4 @@ El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://g
 
 ## Licencia
 
-Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL). La foto de portada es [Mapocho river, Santiago](https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg), de Deensel, recortada, con licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL). La foto de portada es [Mapocho river, Santiago](https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg), de Deensel, recortada, con licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Las fotos de especies llevan su autor y licencia en la página y en `contenido/vida.json`.

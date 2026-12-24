@@ -13,6 +13,7 @@ Cualquiera puede proponer cambios. Nada se publica hasta que lo aprueba quien ad
 1. Abre el archivo que quieres cambiar:
    - [Puntos del río y mediciones](contenido/rio.json)
    - [Cronología](contenido/hitos.json)
+   - [Flora y fauna](contenido/vida.json)
    - [Textos de la página](src/index.html)
 2. Aprieta el lápiz para editar. GitHub crea una copia para ti.
 3. Haz el cambio y aprieta **Commit changes** y después **Propose changes**.

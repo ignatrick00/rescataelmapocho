@@ -28,6 +28,7 @@
   <a class="marca" href="/">Rescata el Mapocho</a>
   <nav aria-label="Principal">
     <a href="#vivo">El río</a>
+    <a href="#vida">Flora y fauna</a>
     <a href="#que-paso">Qué pasó</a>
     <a href="#ideas">Soluciones</a>
     <a href="#sumate">Súmate</a>
@@ -92,6 +93,32 @@
         </ul>
         <p>El límite de 0,2 mg/L de cobre y de manganeso es el de agua para riego (NCh 1333). El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
         <p><a class="enlace" href="/api/rio">Descargar los datos que se actualizan solos (JSON)</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vida" id="vida">
+    <div class="ancho">
+      <h2>La vida del río</h2>
+      <p class="intro"><strong>Todavía no hay un daño confirmado oficialmente en la fauna silvestre.</strong> Eso no significa que no exista: recién se está midiendo.</p>
+      <h3>Qué se sabe hoy</h3>
+      <ol class="reportes">{{REPORTES}}</ol>
+      <h3>Especies en observación</h3>
+      <p>Todas tienen registro en el Mapocho. Que estén aquí no significa que estén afectadas.</p>
+      <ul class="especies">{{ESPECIES}}</ul>
+      <p>También importa lo que no se ve. El <a href="https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_MONITOREO-ECOSISTEMICO-RIO-MAPOCHO.pdf">monitoreo de 2018</a> encontró 72 tipos de microalgas y 12 de pequeños invertebrados en el fondo del río. Son alimento para otros animales.</p>
+      <p>¿Y las 83 especies de las que se habla? Son la <a href="https://lobarnechea.cl/wp-content/uploads/2025/11/DSS_INFORME-ANTECEDENTES-RIO-MAPOCHO.pdf">fauna que podría vivir en el Mapocho</a>, según el informe para declararlo humedal urbano. No es un conteo de animales afectados.</p>
+      <div class="dos seguimiento">
+        <div>
+          <h3>Quién está monitoreando</h3>
+          <ul class="monitoreos">{{MONITOREOS}}</ul>
+        </div>
+        <div class="aviso">
+          <h3>¿Viste un animal enfermo o muerto?</h3>
+          <p><strong>No lo toques ni lo muevas.</strong> Anota el lugar y la hora, saca una foto de lejos y avisa al SAG.</p>
+          <p>WhatsApp: <a href="https://wa.me/56938663611">+56 9 3866 3611</a><br>Teléfono: <a href="tel:+56227608550">+56 2 2760 8550</a></p>
+          <p>¿Tienes un estudio o un resultado oficial? <a href="{{REPO}}/issues/new?template=dato.yml">Súbelo aquí</a> y lo sumamos.</p>
+        </div>
       </div>
     </div>
   </section>
