@@ -10,7 +10,7 @@ Sitio: [rescataelmapocho.cl](https://rescataelmapocho.cl)
 - **Quieres ayudar:** [cuéntanos en qué](../../issues/new?template=ayuda.yml).
 - **Quieres votar:** ponle 👍 a las [ideas](../../issues?q=is%3Aissue+label%3Aidea) que te gusten.
 
-**¿Sin cuenta de GitHub?** Escribe a rescataelmapocho@gmail.com.
+**¿Sin cuenta de GitHub?** Escribe a contacto@rescataelmapocho.cl.
 
 ## Para quien administra
 
