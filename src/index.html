@@ -30,9 +30,9 @@
     <a class="marca" href="/"><img src="/logo.svg" width="41" height="40" alt="">Rescata el Mapocho</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menú</button>
     <nav id="nav" aria-label="Principal">
-      <a href="#vivo">El río</a>
-      <a href="#frutas">Frutas y verduras</a>
-      <a href="#vida">Flora y fauna</a>
+      <a href="#tablero-rio">El río</a>
+      <a href="#mapa-frutas">Frutas y verduras</a>
+      <a href="#tablero-vida">Flora y fauna</a>
       <a href="#que-paso">Qué pasó</a>
       <a href="#ideas">Soluciones</a>
       <a href="#sumate">Súmate</a>
@@ -58,12 +58,16 @@
         <h2 id="titulo-vivo">El Mapocho en vivo</h2>
         <p class="pulso" id="pulso">Cargando la última medición…</p>
       </div>
+      <div class="modos" id="modos" role="group" aria-label="Qué ver en el mapa">
+        <button type="button" data-modo="agua" aria-pressed="true">El agua</button>
+        <button type="button" data-modo="frutas" aria-pressed="false">Frutas y verduras</button>
+        <button type="button" data-modo="vida" aria-pressed="false">Flora y fauna</button>
+      </div>
       <div class="tablero" id="tablero-rio">
         <div class="mandos">
           <h3 id="elige">Elige el tóxico</h3>
           <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué mostrar en el mapa" hidden>
             <select id="limite" aria-label="Marcar una comuna en el mapa"><option value="">Elige una comuna</option>{{LIMITES}}</select>
-            <button type="button" data-ver="vida" aria-pressed="false">Animales y plantas</button>
             <button type="button" data-ver="canales" aria-pressed="false">Canales de riego</button>
             <button type="button" id="hasta-mar">Ver hasta el mar</button>
           </div>
@@ -73,7 +77,8 @@
         <div class="fechas" id="fechas" role="group" aria-label="Elige la fecha de la muestra" hidden></div>
         <ol class="estaciones">{{ESTACIONES}}</ol>
         <div class="vista">
-          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div><figcaption class="leyenda chico"></figcaption></figure>
+          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div></figure>
+          <p class="leyenda chico"></p>
           <div class="paneles" id="resumen">{{PANELES}}</div>
           <button type="button" class="achicar" id="achicar" aria-controls="resumen" hidden></button>
         </div>
@@ -84,6 +89,33 @@
           <p class="chico">Dos números juntos son dos muestras del mismo día. El laboratorio y el lugar exacto pueden cambiar de una fecha a otra: toca un número para ver quién lo midió.</p>
         </div>
       </div>
+      <div class="tablero" id="mapa-frutas" hidden>
+        <div class="vista">
+          <div class="elegir">
+            <div class="buscar">
+              <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
+              <label>Mercados de<select id="mercado"></select></label>
+            </div>
+            <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
+            <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
+            <ul class="canasta" id="canasta"></ul>
+          </div>
+          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
+          <p class="leyenda chico"><span><i class="rm"></i>Viene de la Región Metropolitana</span><span><i class="chile"></i>Viene de otra región</span><span><i class="via"></i>Camino hasta el mercado</span><span><i class="rio"></i>Río Mapocho</span></p>
+        </div>
+        <p class="chico frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto, y el camino muestra desde dónde llega, no la ruta real. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
+      </div>
+      <div class="tablero" id="tablero-vida" hidden>
+        <div class="mandos"><h3>Qué vive en tu comuna</h3><label class="comuna">Elige tu comuna <select id="comuna"><option value="">Selecciona</option>{{COMUNAS}}</select></label></div>
+        <div class="capas grupos" role="group" aria-label="Elige qué ver">{{GRUPOS}}</div>
+        <ol class="estaciones">{{LUGARES}}</ol>
+        <div class="vista">
+          <p class="leyenda chico"></p>
+          <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
+        </div>
+      </div>
+      <p class="chico solo-vida" hidden>El río va con el color del tóxico que elegiste. Más abajo están <a href="#vida">las especies y qué ha dicho cada organismo</a>.</p>
+      <div id="estacion">
       <div class="lectura">
         <div>
           <h3>Estación Los Almendros</h3>
@@ -106,13 +138,14 @@
         <button type="button" id="ahora" disabled>Lo último</button>
       </div>
       <p class="ojo"><strong>Un pH normal no significa que el agua esté limpia.</strong> Esta estación no mide metales. Esos se analizan en laboratorio, y en el mapa ves la última muestra de cada punto con su fecha.</p>
+      </div>
     </div>
   </section>
 
   <section class="frutas" id="frutas">
     <div class="ancho">
-      <h2>¿De dónde vienen tus frutas y verduras?</h2>
-      <p class="intro">Elige una y mira en el mapa de qué zona llegó a los mercados mayoristas, que abastecen a ferias y negocios.</p>
+      <h2>Frutas y verduras</h2>
+      <p class="intro">En el mapa puedes ver de qué zona llegó cada una a los mercados mayoristas, que abastecen a ferias y negocios.</p>
       <div class="lechugas">
         <h3>Cuidado con las lechugas</h3>
         <p>El 24 de diciembre el Ministerio de Salud pidió no vender las lechugas regadas por surcos con agua del Mapocho. Una de 12 muestras tomadas el 11 de diciembre tuvo más cobre de lo esperado, y no hay certeza de que sea por el riego. Es una medida preventiva, solo para esas lechugas. <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a></p>
@@ -122,23 +155,7 @@
           <li><b>En tu casa</b>Lávalas bien con agua de la llave, nunca con agua del río o de un canal.</li>
         </ul>
       </div>
-      <div class="mapa-frutas" id="mapa-frutas">
-        <div class="elegir">
-          <div class="buscar">
-            <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
-            <label>Mercados de<select id="mercado"></select></label>
-          </div>
-          <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
-          <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
-          <ul class="canasta" id="canasta"></ul>
-        </div>
-        <div class="origen">
-          <div class="lienzo" id="lienzo-frutas"></div>
-          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
-          <p class="leyenda chico"><span><i class="rm"></i>Viene de la Región Metropolitana</span><span><i class="chile"></i>Viene de otra región</span><span><i class="rio"></i>Río Mapocho</span></p>
-        </div>
-      </div>
-      <p class="chico frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
+      <p><a class="boton" href="#mapa-frutas">Ver en el mapa de dónde vienen</a></p>
     </div>
   </section>
 
@@ -172,15 +189,7 @@
       <h2>La vida del río</h2>
       <p class="intro"><strong>Todavía no hay un daño confirmado oficialmente en la fauna silvestre.</strong> Eso no significa que no exista: recién se está midiendo.</p>
       <p class="pulso">Última novedad oficial: {{NOVEDAD}}</p>
-      <div class="tablero" id="tablero-vida">
-        <div class="mandos"><h3>Qué vive en tu comuna</h3><label class="comuna">Elige tu comuna <select id="comuna"><option value="">Selecciona</option>{{COMUNAS}}</select></label></div>
-        <div class="capas grupos" role="group" aria-label="Elige qué ver">{{GRUPOS}}</div>
-        <ol class="estaciones">{{LUGARES}}</ol>
-        <div class="vista">
-          <figure class="mapa"><div class="lienzo"><p>El mapa no cargó, pero abajo está la información de cada lugar.</p></div><figcaption class="leyenda chico"></figcaption></figure>
-          <div class="paneles">{{FICHAS}}</div>
-        </div>
-      </div>
+      <p><a class="boton" href="#tablero-vida">Ver la flora y fauna en el mapa</a></p>
       <details class="mas origen">
         <summary>De dónde salen los {{TOTAL_REGISTROS}} registros de flora y fauna</summary>
         <p>Son avistamientos de {{TOTAL_ESPECIES}} especies del río y sus orillas, a menos de 1 km del río, entre enero de 2015 y el 24 de noviembre de 2026, un día antes del derrame. Los juntan científicos y observadores en <a href="https://www.gbif.org/es/">GBIF</a>, la red mundial de datos abiertos de biodiversidad. No son un conteo del Estado ni un censo: donde va más gente a mirar, hay más registros.</p>

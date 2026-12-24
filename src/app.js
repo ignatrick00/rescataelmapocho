@@ -27,11 +27,11 @@ function hace(t) {
 // Mapas. Usan Leaflet; si no carga, quedan el dibujo del río y las fichas.
 const geo = JSON.parse($('#geo').textContent);
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre, masAgua }) {
+function tablero(raiz, lugares, { alCrear, alListo, alElegir, icono, encuadre, masAgua }) {
   const botones = [...raiz.querySelectorAll('.estaciones button')];
   const paneles = [...raiz.querySelectorAll('.panel')];
   const caja = raiz.querySelector('.lienzo');
-  let mapa, moverAgua, marcas = [], actual = 0;
+  let mapa, moverAgua, marcas = [], grupoMarcas, actual = 0;
   raiz.querySelector('.paneles').setAttribute('aria-live', 'polite');
   function pintar() {
     marcas.forEach((m, n) => {
@@ -64,7 +64,7 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre, masAgua })
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
     verTodo(false);
-    mapa.on('resize', () => verTodo(false));
+    mapa.on('resize', () => encuadrar());
     // La rueda acerca el mapa solo después de tocarlo, para no trabar la página.
     mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
     caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
@@ -75,9 +75,24 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre, masAgua })
     alCrear?.(trazo, mapa);
     moverAgua = corriente(mapa, caja, aguas, masAgua);
     L.marker(geo.mina, { icon: L.divIcon({ html: '<i></i><b>Mina Los Bronces</b>', className: 'marca-mina', iconSize: null }), interactive: false, keyboard: false }).addTo(mapa);
-    marcas = lugares.map((l, n) => L.marker(l.en, { title: l.nombre, icon: L.divIcon({ iconSize: null }) }).addTo(mapa).on('click', () => { parar(); elegir(n, false); }));
-    pintar();
+    ponerMarcas();
+    grupoMarcas.addTo(mapa);
+    alListo?.();
     new IntersectionObserver(([e]) => caja.classList.toggle('visible', e.isIntersecting)).observe(caja);
+  }
+  function ponerMarcas() {
+    marcas = lugares.map((l, n) => L.marker(l.en, { title: l.nombre, icon: L.divIcon({ iconSize: null }) }).on('click', () => { parar(); elegir(n, false); }));
+    grupoMarcas = L.layerGroup(marcas);
+    pintar();
+  }
+  // Muestra o esconde estos puntos. Los de flora y fauna usan el mismo mapa del río.
+  function mostrar(ver) {
+    if (!mapa) {
+      if (!ver || !mapaL) return;
+      mapa = mapaL;
+      ponerMarcas();
+    }
+    if (ver) grupoMarcas.addTo(mapa); else { parar(); grupoMarcas.remove(); }
   }
   // Recorrido: baja por el río, punto por punto, hasta que alguien toque algo.
   const recorrer = raiz.querySelector('.recorrer');
@@ -95,15 +110,15 @@ function tablero(raiz, lugares, { alCrear, alElegir, icono, encuadre, masAgua })
     recorrer.textContent = 'Detener';
     avanzar(0);
   });
-  caja.addEventListener('pointerdown', () => { if (reloj) parar(); });
+  caja?.addEventListener('pointerdown', () => { if (reloj) parar(); });
   botones.forEach((b, i) => b.addEventListener('click', () => { parar(); elegir(i); }));
   // El mapa se crea al acercarse, para no pedir imágenes que nadie va a ver.
-  new IntersectionObserver(([e], o) => {
+  if (caja) new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
     o.disconnect(); crearMapa();
     if (mapa && recorrer) recorrer.hidden = false;
   }, { rootMargin: '1200px' }).observe(caja);
-  return { elegir, pintar, parar, verTodo: () => mapa && verTodo(!quieto), moverAgua: () => moverAgua?.() };
+  return { elegir, pintar, parar, mostrar, verTodo: (animate = !quieto) => mapa && verTodo(animate), moverAgua: () => moverAgua?.() };
 }
 // El agua corre por el río: hilos de luz que bajan en el sentido de la corriente, sobre los colores.
 // Parte sola. El botón de pausa del mapa la detiene, y se recuerda en este navegador.
@@ -205,8 +220,11 @@ function corriente(mapa, caja, aguas, masAgua) {
     const t = ahora - antes;
     // Al ritmo de la pantalla, y solo con el mapa a la vista.
     if (corre && !moviendo && ahora > ocupado && caja.classList.contains('visible')) {
-      for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
-      dibujar();
+      if (modo === 'frutas') frutas.andar(Math.min(100, t) / 1000);
+      else {
+        for (const h of hilos) h.d = (h.d + h.vel * Math.min(100, t) / 1000) % h.camino.length;
+        dibujar();
+      }
     }
     antes = ahora;
     requestAnimationFrame(andar);
@@ -214,13 +232,56 @@ function corriente(mapa, caja, aguas, masAgua) {
   return medir;
 }
 
+// Un solo mapa para todo. Al cambiar entre el agua, las frutas y la vida, el mapa se mueve a ese tablero.
+let modo = 'agua';
+const TABLEROS = { agua: '#tablero-rio', frutas: '#mapa-frutas', vida: '#tablero-vida' };
+const figura = $('#tablero-rio .mapa');
+function verModo(m) {
+  if (m !== modo) {
+    modo = m;
+    mapaRio.parar();
+    for (const [k, id] of Object.entries(TABLEROS)) $(id).hidden = k !== m;
+    document.querySelectorAll('#modos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.modo === m));
+    $('#estacion').hidden = m !== 'agua';
+    $('.solo-vida').hidden = m !== 'vida';
+    figura.dataset.modo = m;
+    $(`${TABLEROS[m]} .vista`).prepend(figura);
+  }
+  if (m === 'frutas') frutas.cargar();
+  if (!mapaL) return;
+  mapaL.closePopup();
+  // Las frutas llegan de todo Chile y de otros países; el agua y la vida se miran de cerca.
+  if (m === 'frutas') { mapaL.setMaxBounds(null); mapaL.setMinZoom(3); }
+  mapaL.invalidateSize({ pan: false });
+  mapaRio.mostrar(m === 'agua');
+  mapaVida.mostrar(m === 'vida');
+  frutas.mostrar(m === 'frutas');
+  encuadrar();
+  if (m !== 'frutas') { mapaL.setMinZoom(8); mapaL.setMaxBounds(L.latLngBounds([...trazado, ...geo.maipo]).pad(.6)); }
+}
+function encuadrar() {
+  if (modo === 'frutas') frutas.dibujar();
+  else if (modo === 'vida') mapaVida.verTodo(false);
+  else mapaRio.verTodo(false);
+}
+$('#modos').addEventListener('click', (e) => { const m = e.target.closest('button')?.dataset.modo; if (m) verModo(m); });
+// Los enlaces al mapa abren la vista que corresponde.
+function abrirDesdeEnlace() {
+  const m = Object.keys(TABLEROS).find((k) => TABLEROS[k] === location.hash);
+  if (!m) return;
+  verModo(m);
+  $('#modos').scrollIntoView({ behavior: 'auto' });
+}
+addEventListener('hashchange', abrirDesdeEnlace);
+document.addEventListener('click', (e) => { if (e.target.closest('a')?.getAttribute('href') === location.hash) setTimeout(abrirDesdeEnlace); });
+
 // Mapa del río: un color según cuántas veces se supera el máximo para riego.
 const cifra = (v) => fmt(v, v < 1.1 ? 2 : v < 10 ? 1 : 0);
 const trazado = [...geo.sanFrancisco, ...geo.rio];
 let tramos, mapaL;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const LEYENDA = {
-  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['ani', 'Animales: borde rojo si hay muertes en investigación'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego']],
+  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego']],
   ph: [['n0', 'pH dentro de la norma'], ['n3', 'pH fuera de la norma'], ['gris', 'No se mide en vivo']],
   vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
@@ -334,6 +395,7 @@ function marcaRio(e) {
   pintar();
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
+  alListo: () => verModo(modo),
   icono: iconoRio,
   encuadre: () => (angosto() && !hastaElMar
     ? [[...trazado, geo.mina], { padding: [30, 44] }]
@@ -367,18 +429,11 @@ $('#hasta-mar').addEventListener('click', (e) => {
   e.currentTarget.textContent = hastaElMar ? 'Ver solo el Mapocho' : 'Ver hasta el mar';
   mapaRio.verTodo();
 });
-// Lo que se suma sobre el río: animales y plantas, y los canales que riegan con su agua.
-let capaVida, capaCanales, red = [];
-const CORRIDO = { 'Nacimiento del Mapocho': 'corrido-a', 'Club de Golf Los Leones': 'corrido-b', 'Santiago Centro': 'corrido-c' };
+// Lo que se suma sobre el río: los canales que riegan con su agua.
+let capaCanales, red = [];
 function crearCapas(mapa) {
   mapa.createPane('canales').style.zIndex = 350;
   capaCanales = L.layerGroup();
-  capaVida = L.layerGroup(geo.lugares.map((l, i) => {
-    const { tipo } = l.grupos.todos, foto = fotoDe(l);
-    const html = `<span>${foto ? `<img src="/fotos/especies/${foto}.webp" alt="">` : ''}</span>`;
-    return L.marker(l.en, { title: `Animales y plantas: ${l.nombre}`, icon: L.divIcon({ html, className: `marca-vida ${tipo} ${CORRIDO[l.nombre] ?? ''}`, iconSize: null }), zIndexOffset: -200 })
-      .bindPopup(() => globoVida(l, i), { maxWidth: 270 });
-  }));
   pedir('/canales.json').then((r) => { red = r; pintarRed(); mapaRio.moverAgua(); }).catch(() => { $('#ver-capas [data-ver=canales]').hidden = true; });
 }
 // Las comunas de la región. Al elegir una, en la lista o en el mapa, se marca su límite y el resto se aclara.
@@ -400,6 +455,11 @@ function elegirComuna(nombre, mover = true) {
   const habia = marcada;
   marcada = nombre;
   $('#limite').value = nombre;
+  // En flora y fauna, tocar una comuna muestra también su ficha.
+  if (modo === 'vida' && nombre) {
+    const o = [...comuna.options].find((x) => x.text === nombre);
+    if (o && comuna.value !== o.value) { mapaVida.elegir(Number(o.value), false); comuna.value = o.value; }
+  }
   if (!limites) return;
   limites.clearLayers();
   const c = comunas.find((x) => x.nombre === nombre);
@@ -412,9 +472,9 @@ function elegirComuna(nombre, mover = true) {
     const orilla = angosto() ? { padding: [24, 24] } : { paddingTopLeft: [350, 40], paddingBottomRight: [330, 40] };
     // La ficha del punto acompaña a la comuna: muestra su primer punto, si no estaba ya en uno de ella.
     const elegido = [...document.querySelectorAll('#tablero-rio .estaciones button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
-    if (mover && c.puntos.length && !c.puntos.includes(elegido)) { mapaRio.parar(); mapaRio.elegir(c.puntos[0], false); }
+    if (mover && modo === 'agua' && c.puntos.length && !c.puntos.includes(elegido)) { mapaRio.parar(); mapaRio.elegir(c.puntos[0], false); }
     if (mover) mapaL.fitBounds(c.forma.getBounds(), { ...orilla, maxZoom: 13, animate: !quieto });
-  } else if (habia && mover) mapaRio.verTodo();
+  } else if (habia && mover) encuadrar();
 }
 function pintarComuna() {
   const c = comunas.find((x) => x.nombre === marcada), ficha = $('#ficha-comuna');
@@ -444,22 +504,6 @@ function pintarComuna() {
   }
 }
 $('#limite').addEventListener('change', (e) => elegirComuna(e.target.value));
-const fotoDe = (l) => l.grupos.todos.foto ?? Object.values(l.grupos).find((g) => g.foto)?.foto;
-function globoVida(l, i) {
-  const { tipo } = l.grupos.todos, foto = fotoDe(l);
-  const caja = crear('div', '', 'globo');
-  if (foto) { const img = crear('img'); img.src = `/fotos/especies/${foto}.webp`; img.alt = ''; caja.append(img); }
-  const ver = crear('button', 'Ver qué vive aquí');
-  ver.type = 'button';
-  ver.addEventListener('click', () => {
-    verGrupo('todos');
-    mapaVida.elegir(i);
-    $('#tablero-vida').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
-  });
-  caja.append(crear('b', l.nombre), crear('p', LEYENDA.vida.find(([t]) => t === tipo)[1], `estado ${tipo}`), crear('p', Object.keys(l.grupos).filter((g) => g !== 'todos').map((g) => NOMBRE_GRUPO[g]).join(', ')), ver);
-  return caja;
-}
-const NOMBRE_GRUPO = { aves: 'Aves', peces: 'peces', anfibios: 'ranas y sapos', mamiferos: 'mamíferos', fondo: 'vida del fondo', plantas: 'plantas' };
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
 const puntosCanal = {};
 function pintarRed() {
@@ -490,9 +534,8 @@ function pintarRed() {
 document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEventListener('click', () => {
   const ver = b.getAttribute('aria-pressed') !== 'true';
   b.setAttribute('aria-pressed', ver);
-  const c = b.dataset.ver === 'vida' ? capaVida : capaCanales;
-  if (ver) c.addTo(mapaL); else c.remove();
-  if (c === capaCanales) mapaRio.moverAgua();
+  if (ver) capaCanales.addTo(mapaL); else capaCanales.remove();
+  mapaRio.moverAgua();
   $('#tablero-rio').classList.toggle(`con-${b.dataset.ver}`, ver);
 }));
 const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
@@ -612,6 +655,7 @@ $('#tablero-rio').addEventListener('click', (e) => {
 let grupo = 'todos';
 const comuna = $('#comuna');
 const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
+  encuadre: () => [[...trazado, geo.mina], angosto() ? { padding: [30, 44] } : { paddingTopLeft: [350, 50], paddingBottomRight: [70, 50] }],
   // El selector de comuna sigue al lugar elegido.
   alElegir: (i) => { if (comuna.value !== '' && Number(comuna.value) !== i) comuna.value = ''; },
   icono: (l) => {
@@ -642,7 +686,12 @@ function verGrupo(g) {
   else mapaVida.pintar();
 }
 document.querySelectorAll('.grupos button').forEach((b) => b.addEventListener('click', () => verGrupo(b.dataset.grupo)));
-comuna.addEventListener('change', () => { if (comuna.value !== '') mapaVida.elegir(Number(comuna.value)); });
+comuna.addEventListener('change', () => {
+  if (comuna.value === '') return elegirComuna('');
+  const nombre = comuna.selectedOptions[0].text;
+  mapaVida.elegir(Number(comuna.value), false);
+  elegirComuna(comunas.some((c) => c.nombre === nombre) ? nombre : '');
+});
 document.querySelectorAll('.ver-mas').forEach((b) => b.addEventListener('click', () => {
   const abierta = b.parentElement.classList.toggle('abierta');
   b.setAttribute('aria-expanded', abierta);
@@ -651,6 +700,7 @@ document.querySelectorAll('.ver-mas').forEach((b) => b.addEventListener('click',
 }));
 document.querySelectorAll('.mortalidad button').forEach((b) => b.addEventListener('click', () => {
   if (grupo === 'todos') verGrupo(b.parentElement.dataset.grupo);
+  verModo('vida');
   mapaVida.elegir(Number(b.dataset.lugar));
   $('#tablero-vida').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
 }));
@@ -1158,13 +1208,14 @@ const ORIGENES = {
   rm: ['De la Región Metropolitana', (x) => x.de.some((o) => o.tipo === 'rm')],
   otras: ['Solo de otros lugares', (x) => x.de.every((o) => o.tipo === 'chile' || o.tipo === 'importado')],
 };
+const CAMION = '<svg viewBox="0 0 50 32" aria-hidden="true"><path d="M31 10h8.500l7.500 7.500V26H31z" fill="#d52b1e"/><path d="M34.500 13h4l4 4.500h-8z" fill="#fff"/><rect x="2" y="3" width="29" height="23" rx="3" fill="#fff" stroke="#0a1f4d" stroke-width="2"/><g fill="#0a1f4d"><circle cx="11" cy="27" r="4"/><circle cx="38" cy="27" r="4"/></g></svg>';
 const PLAZAS = { Santiago: [-33.45, -70.66], Arica: [-18.48, -70.31], 'La Serena': [-29.91, -71.25], Ovalle: [-30.6, -71.2], 'La Calera': [-32.79, -71.2], Talca: [-35.43, -71.65], Chillán: [-36.61, -72.1], Concepción: [-36.82, -73.04], Temuco: [-38.74, -72.6], 'Puerto Montt': [-41.47, -72.94] };
 // Países que se alcanzan a dibujar. De los demás se dice solo el nombre.
 const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], Brasil: [-15, -50], Colombia: [4, -74], Argentina: [-34.6, -66] };
-{
+const frutas = (() => {
   const sinTilde = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), caja = $('#lienzo-frutas'), cartel = $('#ficha-fruta');
-  let datos, zonas, filtro = 'todas', elegida = 'Lechuga', mapa, capas, rutas = [], mover;
+  const buscar = $('#fruta'), mercado = $('#mercado'), filtros = $('#origenes'), canasta = $('#canasta'), caja = figura.querySelector('.lienzo'), cartel = $('#ficha-fruta');
+  let datos, zonas, filtro = 'todas', elegida = 'Lechuga', mapa, capas, garaje, cargando, rutas = [], camiones = [];
   const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
   // El centro del pedazo más grande de cada zona.
   const centro = (zona) => {
@@ -1180,25 +1231,9 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
     const m = [(a[0] + b[0]) / 2 + (b[1] - a[1]) * .22, (a[1] + b[1]) / 2 - (b[0] - a[0]) * .22];
     return Array.from({ length: 41 }, (_, i) => { const t = i / 40; return [0, 1].map((n) => (1 - t) ** 2 * a[n] + 2 * t * (1 - t) * m[n] + t * t * b[n]); });
   };
-  const crearMapa = () => {
-    if (!window.L || mapa) return;
-    caja.replaceChildren();
-    mapa = L.map(caja, { minZoom: 3, maxZoom: 11, zoomSnap: .25, scrollWheelZoom: false, zoomControl: false }).setView(PLAZAS.Santiago, 7);
-    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
-    mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
-    mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
-    caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
-    L.polyline(trazado, { className: 'rio-frutas', weight: 3, interactive: false }).addTo(mapa);
-    capas = L.layerGroup().addTo(mapa);
-    mapa.on('zoomend', () => caja.classList.toggle('muy-lejos', mapa.getZoom() < 5.5));
-    mover = corriente(mapa, caja, [], () => rutas);
-    mapa.on('resize', () => dibujar());
-    new IntersectionObserver(([e]) => caja.classList.toggle('visible', e.isIntersecting)).observe(caja);
-  };
   const dibujar = () => {
     const x = datos?.mercados[mercado.value]?.[elegida];
-    if (!mapa || !zonas) return;
+    if (!mapa || !zonas || modo !== 'frutas') return;
     capas.clearLayers();
     rutas = [];
     const plaza = PLAZAS[mercado.value], cabe = L.latLngBounds([plaza]), lejos = [];
@@ -1220,8 +1255,8 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
       if (lejos.length === x.de.length) cabe.extend(c);
     }
     for (const r of rutas) {
-      L.polyline(r.trazo, { className: `ruta ${r.tipo}`, weight: 6, interactive: false }).addTo(capas);
-      Object.assign(r, { ancho: 1.6, grosor: 1, cada: 7 });
+      // Un caminito: borde blanco, asfalto y la línea del medio.
+      for (const [clase, weight] of [['orilla', 12], ['asfalto', 8.5], ['linea', 1.6]]) L.polyline(r.trazo, { className: `via ${clase}`, weight, interactive: false, smoothFactor: .5 }).addTo(capas);
     }
     for (const [m, en] of Object.entries(PLAZAS)) {
       L.marker(en, { title: `Mercados de ${m}`, zIndexOffset: m === mercado.value ? 1000 : 0, icon: L.divIcon({ html: `<i></i><b>${m}</b>`, className: `plaza${m === mercado.value ? ' elegida' : ''}`, iconSize: null }) })
@@ -1229,8 +1264,48 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
     }
     if (cabe.getNorth() - cabe.getSouth() < 2) cabe.extend([plaza[0] + 1, plaza[1]]).extend([plaza[0] - 1, plaza[1]]);
     const ancho = matchMedia('(min-width:62rem)').matches;
-    mapa.fitBounds(cabe, { paddingTopLeft: [ancho ? 270 : 24, 30], paddingBottomRight: [40, 30], animate: false });
-    mover();
+    mapa.fitBounds(cabe, { paddingTopLeft: [ancho ? 370 : 24, 34], paddingBottomRight: [ancho ? 330 : 40, 34], maxZoom: 9, animate: false });
+    estacionar();
+  };
+  // Los camiones salen de la zona, siguen el caminito y llegan al mercado con la fruta en la carga.
+  const estacionar = () => {
+    garaje.replaceChildren();
+    camiones = rutas.flatMap(({ trazo }) => {
+      const p = trazo.map((x) => mapa.latLngToLayerPoint(x)), hasta = [0];
+      for (let i = 1; i < p.length; i++) hasta.push(hasta[i - 1] + p[i].distanceTo(p[i - 1]));
+      const largo = hasta.at(-1), n = largo < 45 ? 0 : Math.min(2, Math.ceil(largo / 260));
+      return Array.from({ length: n }, (_, k) => {
+        const el = crear('div', '', 'camion leaflet-zoom-hide');
+        el.innerHTML = CAMION;
+        el.append(crear('span', DIBUJO[elegida] ?? '🌿'));
+        garaje.append(el);
+        return { el, p, hasta, largo, d: largo * (k + .45) / n };
+      });
+    });
+    andar(0);
+  };
+  const andar = (s) => {
+    for (const c of camiones) {
+      c.d = (c.d + 38 * s) % c.largo;
+      let i = 1;
+      while (i < c.hasta.length - 1 && c.hasta[i] < c.d) i++;
+      const [a, b] = [c.p[i - 1], c.p[i]], t = (c.d - c.hasta[i - 1]) / (c.hasta[i] - c.hasta[i - 1] || 1);
+      c.el.style.transform = `translate(${(a.x + (b.x - a.x) * t).toFixed(1)}px,${(a.y + (b.y - a.y) * t).toFixed(1)}px)`;
+      c.el.classList.toggle('izquierda', b.x < a.x);
+      c.el.style.opacity = Math.min(1, c.d / 18, (c.largo - c.d) / 18).toFixed(2);
+    }
+  };
+  const mostrar = (ver) => {
+    if (!mapa) {
+      if (!ver) return;
+      mapa = mapaL;
+      capas = L.layerGroup();
+      garaje = mapa.createPane('camiones');
+      garaje.style.zIndex = 640;
+      L.polyline(trazado, { className: 'rio-frutas', weight: 3, interactive: false }).addTo(mapa);
+      mapa.on('zoomend', () => { caja.classList.toggle('muy-lejos', mapa.getZoom() < 5.5); if (modo === 'frutas') estacionar(); });
+    }
+    if (ver) capas.addTo(mapa); else { capas.remove(); garaje.replaceChildren(); camiones = []; }
   };
   const ficha = () => {
     const x = datos.mercados[mercado.value][elegida];
@@ -1243,7 +1318,9 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
       if (nota) li.append(' ', crear('small', nota));
       return li;
     }));
-    cartel.replaceChildren(titulo, ul, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
+    // Si todo viene de la misma región del mercado, no hay camino que dibujar.
+    const cerca = !rutas.length && x.de.every((o) => o.tipo !== 'importado') ? [crear('p', `Llega desde la misma región donde están los mercados de ${mercado.value}.`)] : [];
+    cartel.replaceChildren(titulo, ul, ...cerca, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
   };
   const pintar = () => {
     if (!datos) return;
@@ -1278,12 +1355,14 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
           : 'ODEPA no informa ese producto en el último mes. Revisa cómo está escrito o prueba con otro.';
     }
     $('#frutas-cuenta').textContent = texto;
-    ficha();
     dibujar();
+    ficha();
   };
   const cargar = async () => {
-    crearMapa();
+    if (datos || cargando) return;
+    cargando = true;
     [datos, zonas] = await Promise.all([pedir('/api/frutas').catch(() => pedir('/frutas.json')).catch(() => null), pedir('/zonas.json').catch(() => ({}))]);
+    cargando = false;
     if (!datos) { $('#frutas-cuenta').textContent = 'No se pudieron cargar los datos. Recarga la página para intentar de nuevo.'; return; }
     mercado.replaceChildren(...Object.keys(datos.mercados).map((m) => crear('option', m)));
     $('#frutas-fuente').replaceChildren(enlace(`boletín de ODEPA del ${fecha(datos.hasta)}`, datos.boletin), ', Ministerio de Agricultura');
@@ -1303,10 +1382,10 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
     elegida = p; pintar();
     canasta.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
     // En el celular el mapa queda más abajo que la lista.
-    if (!matchMedia('(min-width:62rem)').matches) cartel.parentElement.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
+    if (angosto()) figura.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
   });
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); cargar(); } }, { rootMargin: '900px' }).observe($('#frutas'));
-}
+  return { cargar, mostrar, dibujar, andar };
+})();
 cargarIdeas();
 cargarCambios();
 contarVisita();
@@ -1317,5 +1396,6 @@ mapaVida.elegir(2, false);
 verGrupo('todos');
 latir();
 cargarRio();
+abrirDesdeEnlace();
 setInterval(() => { if (!document.hidden) cargarRio(); }, 6e5);
 setInterval(latir, 6e4);
