@@ -1,4 +1,5 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
+import { PUNTOS_DGA } from './lib/rio.js';
 import { readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
 const REPO_API = 'ignatrick00/rescataelmapocho';
@@ -9,8 +10,16 @@ const link = (nombre, url) => {
   return `<a href="${esc(url)}">${esc(nombre)}</a>`;
 };
 
-const [rio, hitos, mapa] = await Promise.all(['rio', 'hitos', 'mapa'].map(json));
+const [rio, hitos, mapa, sma] = await Promise.all(['rio', 'hitos', 'mapa', 'sma'].map(json));
 const repo = `https://github.com/${REPO_API}`;
+
+// Solo fuentes primarias: Estado, tribunales, universidades y declaraciones de la propia empresa.
+// La prensa sirve para encontrar el documento, no para citarla.
+const OFICIALES = ['gob.cl', 'minsal.cl', 'sernageomin.cl', 'bcn.cl', 'tribunalambiental.cl', 'gobiernosantiago.cl', 'lobarnechea.cl', 'uchile.cl', 'uc.cl', 'usach.cl', 'chile.angloamerican.com'];
+for (const h of hitos) {
+  const { hostname } = new URL(h.url);
+  if (!OFICIALES.some((d) => hostname === d || hostname.endsWith(`.${d}`))) throw new Error(`"${h.fecha}" cita ${hostname}, que no es una fuente oficial`);
+}
 
 // Ubica cada punto sobre el trazado del río
 const aXY = ({ lat, lon }) => [((lon - mapa.oeste) / (mapa.este - mapa.oeste)) * mapa.ancho, ((mapa.norte - lat) / (mapa.norte - mapa.sur)) * mapa.alto];
@@ -21,8 +30,13 @@ for (const e of rio) {
   const xy = aXY(e);
   e.xy = e.nombre === 'Río San Francisco' ? xy : mapa.mapocho[cerca(xy)];
 }
+for (const e of rio) {
+  if (e.dga && !PUNTOS_DGA[e.dga]) throw new Error(`${e.nombre}: no existe el punto DGA ${e.dga}`);
+  if (e.sma && !sma[e.sma]) throw new Error(`${e.nombre}: falta en sma.json`);
+  e.medido = Boolean(e.dga || e.sma);
+}
 const corte = cerca(rio.find((e) => e.nombre === 'San Enrique').xy);
-const etiquetas = { 'Los Almendros': [0, 46, 'middle'], Providencia: [16, 40, 'start'], 'Santiago Centro': [-8, 48, 'middle'], Pudahuel: [-26, 10, 'end'], 'Talagante y El Monte': [26, 10, 'start'], Vitacura: [0, -26, 'middle'] };
+const etiquetas = { 'Los Almendros': [22, 44, 'middle'], Vitacura: [-14, -24, 'end'], Providencia: [16, 40, 'start'], 'Santiago Centro': [-8, 48, 'middle'], Pudahuel: [-26, 10, 'end'], Maipú: [26, 10, 'start'], 'El Monte': [28, 12, 'start'] };
 const mina = aXY({ lat: -33.148, lon: -70.283 });
 const texto = (x, y, t, ancla = 'middle', clase = '') => `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="${ancla}" class="${clase}">${esc(t)}</text>`;
 const svg = `<svg viewBox="0 0 ${mapa.ancho} ${mapa.alto}" role="img" aria-label="Mapa del río Mapocho, desde la cordillera hasta el río Maipo">
@@ -32,17 +46,17 @@ const svg = `<svg viewBox="0 0 ${mapa.ancho} ${mapa.alto}" role="img" aria-label
 <rect class="mina" x="${(mina[0] - 11).toFixed(0)}" y="${(mina[1] - 11).toFixed(0)}" width="22" height="22" transform="rotate(45 ${mina[0].toFixed(0)} ${mina[1].toFixed(0)})"/>
 ${texto(mina[0] - 28, mina[1] + 10, 'Mina Los Bronces', 'end')}
 ${texto(560, 640, 'Río Maipo', 'middle', 'tenue')}
-${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<g class="marca-rio${e.laboratorio ? ' medido' : ''}${['Vitacura', 'Providencia', 'Pudahuel'].includes(e.nombre) ? ' menor' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>${t ? texto(x + t[0], y + t[1], e.corto, t[2]) : ''}</g>`; }).join('')}
+${rio.map((e) => { const [x, y] = e.xy; const t = etiquetas[e.nombre]; return `<g class="marca-rio${e.medido ? ' medido' : ''}${['Vitacura', 'Providencia', 'Pudahuel', 'Maipú'].includes(e.nombre) ? ' menor' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/>${t ? texto(x + t[0], y + t[1], e.corto, t[2]) : ''}</g>`; }).join('')}
 </svg>`;
 
 const valores = {
   REPO: repo,
   REPO_API,
   MAPA: svg,
-  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.laboratorio ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.laboratorio ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
+  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}${e.medido ? '' : '<span class="chico"> sin datos</span>'}</button></li>`).join(''),
   PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}</p><p>${esc(e.texto)}</p>${
-    e.laboratorio
-      ? `<div data-lab="${esc(e.laboratorio)}"><p>No pudimos cargar los análisis de este punto. <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">Ver el expediente de la SMA</a>.</p></div>`
+    e.medido
+      ? `<div class="muestras">${e.siss ? '<div data-siss></div>' : ''}${e.dga ? `<div data-dga="${esc(e.dga)}"><p>No pudimos cargar los análisis de la DGA. <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">Ver los informes</a>.</p></div>` : ''}${e.sma ? `<div data-sma="${esc(JSON.stringify(sma[e.sma]))}"></div>` : ''}</div>`
       : `<p>Aún no cargamos mediciones de este tramo. <a href="${repo}/issues/new?template=dato.yml">¿Conoces una? Súbela con su fuente</a>.</p>`
   }</article>`).join(''),
   HITOS: hitos.map((h) => `<li><b>${esc(h.fecha)}</b><p>${esc(h.texto)} <span class="chico">${link(h.fuente, h.url)}</span></p></li>`).join(''),

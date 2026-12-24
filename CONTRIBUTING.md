@@ -22,7 +22,7 @@ Una revisión automática comprueba que la página se pueda construir. Después,
 
 ## Qué se revisa
 
-- Que cada dato tenga fuente, fecha y unidad.
+- Que cada dato tenga fecha, unidad y el enlace a su fuente primaria. Una nota de prensa no basta: busca el documento oficial que cita.
 - Que los hechos en investigación se atribuyan a quien los afirma, sin acusar a personas.
 - Que no haya datos personales, spam ni ataques.
 - Que nadie haya entrado al río a sacar muestras para este proyecto.

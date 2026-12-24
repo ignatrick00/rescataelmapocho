@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { leerValor, leerDGA, leerReporte, PUNTOS_DGA } from '../lib/rio.js';
+
+test('lee números chilenos y límites de detección', () => {
+  assert.deepEqual(leerValor('0,913'), { valor: 0.913 });
+  assert.deepEqual(leerValor('< 0,007'), { valor: 0.007, bajo: true });
+  assert.equal(leerValor('-'), null);
+});
+
+test('reconoce el mismo punto aunque la DGA lo escriba distinto', () => {
+  const [sf] = PUNTOS_DGA['san-francisco'];
+  for (const n of ['Río San Francisco antes Estero Yerba Loca', 'Río San Francisco antes de Estero Yerba Loca', 'Rio San Francisco antes de Yerba Loca', 'RÍO SAN FRANCISCO ANTES ESTERO YERBA LOCA']) assert.match(n, sf);
+  assert.doesNotMatch('Estero Yerba loca antes de Junta San Francisco', sf);
+  assert.match('MP-2.2 NSCA OBS- RÍO MAPOCHO DESPUES DE JUNTA CON ESTERO COLINA', PUNTOS_DGA.colina[0]);
+  assert.match('MP-2.1 NSCA OBS- RIO MAPOCHO DESP DE JUNTA CON ESTERO HUALTATAS', PUNTOS_DGA.hualtatas[0]);
+});
+
+test('se queda con la muestra más nueva y no mezcla estaciones', () => {
+  const inf = (numero, fecha, cu) => ({
+    numero, archivo: `api/informes/${numero}.pdf`,
+    estaciones: [{ nombre: 'Otra', fecha, hora: '9:00' }, { nombre: 'Río Mapocho en Los Almendros', fecha, hora: '9:05' }],
+    parametros: [{ clave: 'Cu', unidad: 'mg/L', valores: ['99,0', cu] }],
+  });
+  const m = leerDGA({ informes: [inf('2', '17-12-2026', '1,380'), inf('1', '04-12-2026', '4,200')] })['los-almendros'];
+  assert.equal(m.cobre.valor, 1.38);
+  assert.equal(m.fecha, '2026-12-17 09:05');
+});
+
+test('lee el manganeso del Reporte Mapocho y avisa si cambia el formato', () => {
+  const r = leerReporte("<div>Manganeso en el río</div><div>0,921mg/L en la bocatoma San Enrique.</div><p>Subió.</p><small>Fuente: SISS · Dato del 23 de diciembre a las 19:00.</small>");
+  assert.equal(r.manganeso.valor, 0.921);
+  assert.equal(r.cuando, '23 de diciembre a las 19:00');
+  assert.throws(() => leerReporte('<p>otra cosa</p>'));
+});

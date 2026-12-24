@@ -31,19 +31,26 @@ npm run build
 npx serve public
 ```
 
-## De dónde salen los datos en vivo
+## De dónde salen los datos
 
-`api/rio.js` lee cada 10 minutos los CSV que publica [Minería Transparente](https://mineriatransparente.cl) con las mediciones de la DGA en Los Almendros y los reportes de laboratorio entregados a la SMA. Si esa fuente se cae, la página muestra la copia de `contenido/respaldo.json`, siempre con su fecha. Para actualizar esa copia: `npm run respaldo`.
+| Dato | Fuente oficial | Cómo llega |
+| --- | --- | --- |
+| Metales del río | [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | `api/rio.js`, en vivo |
+| Manganeso en San Enrique | SISS, en el [Reporte Mapocho](https://www.gob.cl/reportemapocho/) | `api/rio.js`, en vivo |
+| Metales que reporta la empresa | [Expediente MP-016-2026 de la SMA](https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536) | `npm run sma` copia el Excel original a `contenido/sma.json` |
+| pH, caudal, conductividad y turbiedad | Estación DGA en Los Almendros | `api/rio.js`, desde la copia de [Minería Transparente](https://mineriatransparente.cl), porque el portal de la DGA pide captcha |
+
+Los datos en vivo se guardan 10 minutos y se pueden usar desde cualquier sitio: `https://rescataelmapocho.cl/api/rio`. Si una fuente se cae, se muestra la copia de `contenido/respaldo.json` con su fecha (`npm run respaldo` la actualiza).
 
 El mapa y la línea de tiempo se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.
 
 ## Reglas
 
-1. Todo dato lleva fuente, fecha y unidad.
+1. Todo dato lleva fecha, unidad y el enlace a su fuente primaria: un organismo público, un tribunal, una universidad o un laboratorio. La prensa sirve para encontrar el documento, no para citarla. La construcción falla si la cronología cita otra cosa.
 2. Los hechos en investigación se atribuyen a quien los afirma. No acusamos a personas.
 3. Nadie debe entrar al río para sacar muestras para este proyecto.
 4. Se discuten las ideas, no a quienes las proponen.
 
 ## Licencia
 
-Código bajo licencia MIT. Las noticias y los estudios citados pertenecen a sus autores.
+Código bajo licencia MIT. Los datos y documentos citados pertenecen a los organismos que los publican. El trazado del río es de OpenStreetMap (ODbL).

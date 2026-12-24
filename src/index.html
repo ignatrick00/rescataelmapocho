@@ -40,7 +40,7 @@
       </div>
       <figure class="mapa">
         {{MAPA}}
-        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros. En el resto del río no hay mediciones cargadas.</figcaption>
+        <figcaption class="chico">El tramo de color cambia con el pH medido en Los Almendros.</figcaption>
       </figure>
     </div>
 
@@ -73,10 +73,21 @@
   <section class="puntos" id="puntos">
     <div class="ancho">
       <h2>Metales, punto por punto</h2>
-      <p class="intro">Los puntos con borde azul tienen análisis de laboratorio. Los demás esperan que alguien aporte datos.</p>
+      <p class="intro">Lo último que midió cada laboratorio. Donde se puede, mostramos lo que dice el Estado junto a lo que reporta la empresa. Fíjate en las fechas: no siempre son del mismo día.</p>
       <ol class="estaciones">{{ESTACIONES}}</ol>
       <div class="paneles">{{PANELES}}</div>
-      <p class="chico"><strong>De dónde salen los datos.</strong> El pH, el caudal, la conductividad y la turbiedad son de la estación Río Mapocho en Los Almendros, de la Dirección General de Aguas (DGA). Son preliminares y pueden corregirse. La estación mide cada 30 minutos, pero su portal no permite lectura automática, así que usamos la copia que <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a> actualiza varias veces al día. Los metales vienen de los reportes diarios de Anglo American a la SMA, hechos por un laboratorio acreditado que contrató la empresa. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
+      <div class="fuentes">
+        <h3>De dónde salen los datos</h3>
+        <p>Usamos documentos oficiales, no notas de prensa. Cada número tiene el enlace a su informe.</p>
+        <ul>
+          <li><strong>Laboratorio de la DGA:</strong> <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">informes de ensayo firmados</a> de la Dirección General de Aguas. Se leen automáticamente.</li>
+          <li><strong>Reportes de la empresa:</strong> los que Anglo American debe entregar a la SMA, en el <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">expediente MP-016-2026</a>. Los análisis los hace un laboratorio acreditado que contrata la empresa.</li>
+          <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno.</li>
+          <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
+        </ul>
+        <p>El límite de 0,2 mg/L de cobre y de manganeso es el de agua para riego (NCh 1333). El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
+        <p><a class="enlace" href="/api/rio">Descargar los datos (JSON)</a></p>
+      </div>
     </div>
   </section>
 
@@ -88,9 +99,10 @@
       </div>
       <aside class="cuidado">
         <h3>Si vives cerca del río</h3>
-        <p><strong>No te metas ni toques el agua.</strong> El Ministerio de Salud llamó a evitar el contacto directo y las actividades recreativas en el Mapocho y sus cauces.</p>
-        <p><strong>El agua de la llave:</strong> el ministerio descartó que tenga residuos mineros.</p>
-        <p class="chico">Información del 20 de diciembre de 2026, según <a href="https://www.eldinamo.cl/pais/2026/12/20/minsal-descarta-contaminacion-del-agua-potable-tras-nuevo-derrame-en-el-rio-mapocho/">El Dínamo</a>. Puede cambiar: revisa siempre los avisos del <a href="https://www.minsal.cl/">Ministerio de Salud</a>.</p>
+        <p><strong>No te metas ni toques el agua</strong> del río San Francisco, del Mapocho ni de los canales que salen de ellos. Tampoco la uses para cocinar o lavar alimentos.</p>
+        <p><strong>El agua de la llave es segura</strong> en Lo Barnechea, Vitacura, Las Condes y el resto de la región, según el Gobierno. No hace falta juntar agua.</p>
+        <p><strong>¿Dudas de salud?</strong> Llama a Salud Responde: <a href="tel:6003607777">600 360 7777</a>.</p>
+        <p class="chico">Información oficial del 23 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>.</p>
         <p>No tomes muestras del río por tu cuenta. Si tienes un informe o una medición de laboratorio, <a href="{{REPO}}/issues/new?template=dato.yml">súbelo aquí</a>.</p>
       </aside>
     </div>
@@ -132,7 +144,7 @@
       <p class="intro">Cualquiera puede aportar información o cambiar la página. Todo se revisa antes de publicarse.</p>
       <div class="dos">
         <ul class="formas">
-          <li><h3><a href="{{REPO}}/issues/new?template=dato.yml">Sube información</a></h3><p>Una medición, un informe, una noticia o una corrección, siempre con su fuente.</p></li>
+          <li><h3><a href="{{REPO}}/issues/new?template=dato.yml">Sube información</a></h3><p>Una medición, un informe oficial, un estudio o una corrección, siempre con el documento original.</p></li>
           <li><h3><a href="{{REPO}}/blob/main/CONTRIBUTING.md">Mejora la página</a></h3><p>Cambia un texto, el diseño o el código. Para los textos y los datos no necesitas programar.</p></li>
           <li><h3><a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a></h3><p>Tu tiempo, lo que sabes o un contacto que sirva.</p></li>
         </ul>
@@ -151,7 +163,7 @@
 <footer>
   <div class="ancho">
     <p class="cierre">Esta página también es de todos.</p>
-    <p>El código y los datos están en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
+    <p>Es código abierto con <a href="{{REPO}}/blob/main/LICENSE">licencia MIT</a>: puedes revisarlo, copiarlo y mejorarlo en <a href="{{REPO}}">GitHub</a>. ¿Viste un error? <a href="{{REPO}}/issues/new?template=dato.yml">Corrígelo con una fuente</a>.</p>
     <p class="chico">Iniciativa ciudadana independiente, sin relación con organismos públicos, empresas ni partidos.</p>
   </div>
 </footer>

@@ -5,7 +5,9 @@
   "license": "MIT",
   "scripts": {
     "build": "node build.mjs",
-    "respaldo": "node respaldo.mjs"
+    "respaldo": "node respaldo.mjs",
+    "sma": "python3 herramientas/sma.py",
+    "test": "node --test pruebas/*.test.js"
   },
   "engines": {
     "node": ">=20"

@@ -23,35 +23,47 @@ $('.paneles').setAttribute('aria-live', 'polite');
 elegir(1);
 
 // Metales: límite de 0,2 mg/L para riego, NCh 1333
-function pintarMetales(laboratorio) {
-  document.querySelectorAll('[data-lab]').forEach((caja) => {
-    const lugar = laboratorio[caja.dataset.lab];
-    if (!lugar) return;
-    const listas = [];
-    let ref;
-    for (const [clave, nombre] of [['Cobre', 'Cobre total'], ['Manganeso total', 'Manganeso total']]) {
-      const m = lugar[clave];
-      if (!m) continue;
-      ref = m;
-      const veces = m.valor / 0.2;
-      const dl = crear('dl');
-      dl.append(
-        crear('dt', nombre),
-        crear('dd', `${fmt(m.valor, 2)} mg/L`),
-        crear('dd', veces > 1 ? `${fmt(veces, veces < 10 ? 1 : 0)} veces el máximo para riego` : 'Bajo el máximo para riego'),
-        crear('dd', `Muestra del ${fecha(m.cuando)}`, 'chico'),
-      );
-      listas.push(dl);
-    }
-    if (!listas.length) return;
-    const div = crear('div', '', 'mediciones');
-    div.append(...listas);
-    const p = crear('p', 'Es el último análisis disponible, no el estado de hoy. ', 'chico');
-    const a = crear('a', 'Ver el reporte entregado a la SMA');
-    a.href = ref.url;
-    p.append(a);
-    caja.replaceChildren(div, p);
+function bloque(titulo, muestra, textoLink) {
+  const caja = crear('div', '', 'muestra');
+  caja.append(crear('h4', titulo));
+  const lista = crear('div', '', 'mediciones');
+  for (const [nombre, m] of [['Cobre', muestra.cobre], ['Manganeso', muestra.manganeso]]) {
+    if (!m) continue;
+    const veces = m.valor / 0.2;
+    const alto = !m.bajo && veces > 1;
+    const dl = crear('dl', '', alto ? 'alto' : '');
+    dl.append(
+      crear('dt', nombre),
+      crear('dd', `${m.bajo ? 'Menos de ' : ''}${fmt(m.valor, 3)} mg/L`),
+      crear('dd', alto ? `${fmt(veces, veces < 10 ? 1 : 0)} veces el máximo para riego` : 'Bajo el máximo para riego'),
+    );
+    lista.append(dl);
+  }
+  const pie = crear('p', `Muestra del ${fecha(muestra.fecha)}. `, 'chico');
+  if (muestra.fecha < '2026-11-25') pie.prepend(crear('strong', 'Anterior al derrame. '));
+  const a = crear('a', textoLink);
+  a.href = muestra.url;
+  pie.append(a);
+  caja.append(lista, pie);
+  return caja;
+}
+function pintarMetales(metales, sanEnrique) {
+  document.querySelectorAll('[data-dga]').forEach((caja) => {
+    const m = metales?.[caja.dataset.dga];
+    if (m) caja.replaceChildren(bloque('Laboratorio de la DGA', m, `Informe ${m.informe}`));
   });
+  const caja = document.querySelector('[data-siss]');
+  if (caja && sanEnrique) {
+    const v = sanEnrique.manganeso.valor;
+    const p = crear('p', `Manganeso: ${fmt(v, 3)} mg/L el ${sanEnrique.cuando}. `);
+    p.append(crear('strong', v > 0.6 ? 'Sobre el límite de 0,6 mg/L para volver a captar agua potable. ' : 'Bajo el límite de 0,6 mg/L para captar agua potable. '));
+    const a = crear('a', 'Reporte Mapocho');
+    a.href = sanEnrique.url;
+    p.append(a);
+    const d = crear('div', '', 'muestra');
+    d.append(crear('h4', 'Dato oficial más reciente (SISS)'), p);
+    caja.replaceChildren(d);
+  }
 }
 
 // Línea de tiempo. La interacción sigue el patrón "Time Slider" de open-ui (ref. 1490070453).
@@ -151,14 +163,15 @@ async function pedir(url) {
   return r.json();
 }
 async function cargarRio() {
-  let datos;
-  try { datos = await pedir('/api/rio'); }
-  catch {
-    try { datos = await pedir('/respaldo.json'); }
-    catch { $('#cuando').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.'; return; }
+  let datos = await pedir('/api/rio').catch(() => ({}));
+  if (!datos.lecturas || !datos.metales || !datos.sanEnrique) {
+    // Lo que falte se completa con la copia guardada, que muestra su propia fecha.
+    const copia = await pedir('/respaldo.json').catch(() => ({}));
+    datos = { lecturas: datos.lecturas ?? copia.lecturas, metales: datos.metales ?? copia.metales, sanEnrique: datos.sanEnrique ?? copia.sanEnrique };
   }
-  iniciarTiempo(datos.lecturas);
-  pintarMetales(datos.laboratorio);
+  if (datos.lecturas) iniciarTiempo(datos.lecturas);
+  else $('#cuando').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.';
+  pintarMetales(datos.metales, datos.sanEnrique);
 }
 
 // Ideas publicadas en GitHub. Las marcadas "por-revisar" no se muestran aquí.
@@ -198,5 +211,8 @@ async function cargarIdeas() {
     lista.replaceChildren(crear('p', 'No pudimos cargar las ideas desde GitHub. Puedes verlas directamente en el enlace de abajo.'));
   }
 }
+document.querySelectorAll('[data-sma]').forEach((caja) => {
+  caja.replaceChildren(bloque('Reporte de Anglo American a la SMA', JSON.parse(caja.dataset.sma), 'Descargar el original (zip)'));
+});
 cargarIdeas();
 cargarRio();

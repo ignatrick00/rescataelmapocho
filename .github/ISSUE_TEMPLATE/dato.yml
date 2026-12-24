@@ -8,5 +8,5 @@ body:
     validations: { required: true }
   - type: input
     id: fuente
-    attributes: { label: Fuente, description: Link al informe o a la noticia. Sin fuente no se publica. }
+    attributes: { label: Fuente, description: "Link al informe, documento oficial o estudio. Una nota de prensa no basta." }
     validations: { required: true }
