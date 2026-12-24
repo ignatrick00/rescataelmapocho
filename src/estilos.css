@@ -150,6 +150,27 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 .vivo .estaciones button{color:var(--blanco)}
 .vivo .estaciones button:hover{background:#ffffff26}
 .vivo .estaciones button:not(.medido):not([aria-pressed=true]){color:#c9d9fb}
+.fechas{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none;margin-top:.75rem;padding:.25rem;border-radius:14px;background:#ffffff24}
+.fechas button{flex:1 0 auto;font:inherit;font-size:.95rem;font-weight:500;white-space:nowrap;color:var(--blanco);background:none;border:0;border-radius:11px;min-height:2.6rem;padding:.25rem .8rem;cursor:pointer}
+.fechas button:hover{background:#ffffff26}
+.fechas button[aria-pressed=true]{background:var(--blanco);color:var(--azul);font-weight:600}
+.comparar{margin-top:1rem;background:var(--blanco);color:var(--tinta);border-radius:var(--radio);padding:clamp(1.25rem,2.5vw,2rem)}
+.comparar h3{font-family:var(--titulo);font-weight:500;font-size:1.9rem;line-height:1.15;color:var(--azul);margin-bottom:.4rem}
+.deslizar{overflow-x:auto;margin-block:1.25rem 1rem}
+.comparar table{border-collapse:separate;border-spacing:.25rem;width:100%;font-variant-numeric:tabular-nums}
+.comparar th{font-weight:500;text-align:left;white-space:nowrap;padding:.2rem .5rem .2rem 0}
+.comparar th:first-child{position:sticky;left:0;background:var(--blanco);z-index:1}
+.comparar thead th{color:var(--gris)}
+.comparar .grupo th{position:static;font-size:.92rem;color:var(--gris);padding-top:.9rem}
+.comparar td{position:relative;min-width:4.2rem;height:2.75rem;padding:0;border-radius:9px;background:var(--nieve)}
+.comparar button{font:inherit;width:100%;min-height:2.75rem;border:0;border-radius:9px;cursor:pointer;white-space:nowrap}
+.comparar td button{font-weight:600;background:var(--c);color:var(--t);padding:.2rem .5rem}
+.comparar thead button{background:none;color:var(--azul);font-weight:600;padding:.2rem .4rem}
+.comparar thead button:hover{background:var(--hielo)}
+.comparar thead button[aria-pressed=true]{background:var(--azul);color:var(--blanco)}
+.comparar td.elegido{box-shadow:0 0 0 2px var(--azul)}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.barras .elegida{background:var(--hielo);border-radius:8px;box-shadow:0 0 0 .4rem var(--hielo)}
 .vista{display:grid;background:var(--blanco);color:var(--tinta);border-radius:var(--radio);overflow:hidden}
 .mapa{position:relative;display:flex;flex-direction:column}
 .lienzo{flex:1;height:clamp(22rem,58svh,36rem);min-height:22rem;background:var(--hielo);z-index:0}
@@ -195,11 +216,12 @@ section{padding-block:clamp(4rem,8.5vw,7.5rem)}
 #tablero-rio .marca-mapa::after{content:"";position:absolute;translate:-50% -50%;width:.95rem;height:.95rem;border-radius:50%;background:var(--c);border:2px solid var(--blanco);box-shadow:0 1px 4px #0a1f4d73}
 #tablero-rio .marca-mapa.sin::after{border-color:#5d6b88}
 #tablero-rio .marca-mapa::before{width:1rem;height:1rem}
-#tablero-rio .marca-mapa span{min-width:0;height:1.75rem;padding-inline:.55rem;border-width:2px;border-radius:9px;z-index:1}
+#tablero-rio .marca-mapa span{min-width:0;height:auto;padding:.22rem .5rem .3rem;line-height:1.15;text-align:center;border-width:2px;border-radius:9px;z-index:1}
 #tablero-rio .marca-mapa.sin span{display:none}
 #tablero-rio .marca-mapa.elegida span{outline-width:2px}
-#tablero-rio .arriba{--y:-1.75rem;--ny:-3.35rem}
-#tablero-rio .abajo{--y:1.75rem;--ny:3.35rem}
+#tablero-rio .arriba{--y:-1.95rem;--ny:-3.75rem}
+#tablero-rio .abajo{--y:1.95rem;--ny:3.75rem}
+.marca-mapa span small{display:block;font-size:.68rem;font-weight:500;line-height:1}
 #tablero-rio .marca-mapa span{top:var(--y,0)}
 #tablero-rio .marca-mapa b{top:var(--ny,1.7rem);z-index:2}
 #tablero-rio .sin b{top:var(--y)}
@@ -480,6 +502,7 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
   .ver-capas button{padding-inline:.8rem;font-size:.95rem}
   #tablero-rio .lienzo{height:27rem}
   .globo img{display:none}
+  .comparar tbody:not(.grupo) th:first-child{white-space:normal;max-width:6.2rem;line-height:1.25}
   .marca-vida span{width:1.7rem;height:1.7rem;border-width:2px}
 }
 @media (max-width:640px){.marca-mapa.foto:not(.elegida) span{width:2.2rem;height:2.2rem;border-width:3px} .marca-mapa.foto.registro:not(.elegida) span{width:1.35rem;height:1.35rem;min-width:0;border-width:2px} .marca-mapa.foto.elegida span{width:3rem;height:3rem}}

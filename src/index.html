@@ -66,10 +66,17 @@
           <button type="button" class="recorrer" hidden>Recorrer el río</button>
         </div>
         <div class="capas" role="group" aria-labelledby="elige">{{TOXICOS}}<button type="button" data-capa="ph" aria-pressed="false"><i></i>pH en vivo <b></b></button></div>
+        <div class="fechas" id="fechas" role="group" aria-label="Elige la fecha de la muestra" hidden></div>
         <ol class="estaciones">{{ESTACIONES}}</ol>
         <div class="vista">
           <figure class="mapa"><div class="lienzo">{{MAPA}}</div><figcaption class="leyenda chico"></figcaption></figure>
           <div class="paneles">{{PANELES}}</div>
+        </div>
+        <div class="comparar" id="comparar" hidden>
+          <h3>Compara por fecha</h3>
+          <p id="comparar-texto"></p>
+          <div class="deslizar" tabindex="0" role="region" aria-label="Mediciones por lugar y fecha"><table id="comparar-tabla"></table></div>
+          <p class="chico">Dos números juntos son dos muestras del mismo día. El laboratorio y el lugar exacto pueden cambiar de una fecha a otra: toca un número para ver quién lo midió.</p>
         </div>
       </div>
       <div class="lectura">

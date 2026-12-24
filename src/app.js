@@ -237,12 +237,17 @@ function todas(e) {
   const dga = d ? (d.historia ?? [d]).map((m) => ({ ...m, quien: 'DGA', tipo: 'estado' })) : [];
   return [...e.muestras, ...dga].sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
 }
+// El día elegido para mirar. Vacío: la última muestra de cada punto.
+let dia = '';
+const delDia = (e, metal, d) => todas(e).filter((m) => m[metal] && m.fecha.startsWith(d));
+// Lo que se ve en el mapa. Si hubo dos muestras el mismo día, la más alta.
+const vista = (e, metal) => (dia ? delDia(e, metal, dia).sort((a, b) => b[metal].valor - a[metal].valor)[0] : ultima(e, metal));
 const ultima = (e, metal) => todas(e).find((m) => m[metal]);
 // Una muestra de hace más de dos semanas no se anima: el río puede haber cambiado.
-const reciente = (m) => Date.now() - ms(m.fecha) < 15 * 864e5;
+const reciente = (m) => dia !== '' || Date.now() - ms(m.fecha) < 15 * 864e5;
 const DERRAME = '2026-11-25';
 const pasado = (e, metal) => {
-  const m = ultima(e, metal);
+  const m = vista(e, metal);
   return m && m.fecha >= DERRAME && reciente(m) && !m[metal].bajo ? m[metal].valor / geo.toxicos[metal].max : 0;
 };
 // Verde bajo el máximo; amarillo, naranjo y rojo mientras más se pasa.
@@ -268,7 +273,7 @@ function tenir() {
   tramos.clearLayers();
   if (capa === 'ph') return;
   const medidos = geo.estaciones
-    .map((e, i) => ({ i, m: ultima(e, capa) }))
+    .map((e, i) => ({ i, m: vista(e, capa) }))
     .filter(({ m }) => m && m.fecha >= DERRAME);
   medidos.slice(1).forEach((b, n) => {
     const a = medidos[n];
@@ -288,7 +293,7 @@ function pintarCapas() {
     const id = b.dataset.capa;
     if (id === 'ph') { b.querySelector('b').textContent = phVisto === null ? '' : fmt(phVisto, 2); return; }
     const peor = Math.max(...geo.estaciones.map((e) => pasado(e, id)));
-    const medido = geo.estaciones.some((e) => { const m = ultima(e, id); return m && m.fecha >= DERRAME && reciente(m); });
+    const medido = geo.estaciones.some((e) => { const m = vista(e, id); return m && m.fecha >= DERRAME && reciente(m); });
     b.querySelector('b').textContent = peor > 1 ? `${cifra(peor)}×` : medido ? 'bajo' : 'sin datos';
     b.className = medido || peor > 1 ? nivel(peor) : '';
   });
@@ -306,11 +311,11 @@ function marcaRio(e) {
     if (e.nombre !== 'Los Almendros' || phVisto === null) return { html: `<span></span>${nombre}`, clase: 'sin' };
     return { html: `<span>${fmt(phVisto, 2)}</span><b>${e.nombre}, ${fecha(tVisto)}</b>`, clase: `${tVisto === ultimoDato ? 'vivo-ya ' : ''}${phVisto < 6.5 || phVisto > 8.5 ? 'n3' : 'n0'}` };
   }
-  const m = ultima(e, capa);
+  const m = vista(e, capa);
   if (!m) return { html: `<span></span>${nombre}`, clase: 'sin' };
   const v = veces(m, capa);
   const clase = m.fecha < DERRAME ? 'viejo' : `${pasa(m, capa) ? `tox ${nivel(v)}` : 'n0'}${reciente(m) ? '' : ' antigua'}`;
-  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×</span><b>${e.nombre}, ${fecha(m.fecha, false)}</b>`, clase };
+  return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×<small>${fecha(m.fecha, false)}</small></span><b>${e.nombre}</b>`, clase };
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
   icono: iconoRio,
@@ -375,10 +380,11 @@ function globoVida(l, i) {
 }
 const NOMBRE_GRUPO = { aves: 'Aves', peces: 'peces', anfibios: 'ranas y sapos', mamiferos: 'mamíferos', fondo: 'vida del fondo', plantas: 'plantas' };
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
+const puntosCanal = {};
 function pintarRed() {
   if (!capaCanales) return;
   const id = capa === 'ph' ? null : capa;
-  const medidas = id ? Object.fromEntries(canalesDe(id).map((m) => [m.nombre.toLowerCase(), m])) : {};
+  const medidas = id ? Object.fromEntries(canalesDe(id, dia).map((m) => [m.nombre.toLowerCase(), m])) : {};
   capaCanales.clearLayers();
   for (const c of [...red].sort((a, b) => Boolean(medidas[a.mide]) - Boolean(medidas[b.mide]))) {
     const m = medidas[c.mide];
@@ -388,7 +394,7 @@ function pintarRed() {
       const v = veces(m, id), p = crear('p', `${fecha(m.fecha, false)}, `);
       p.append(enlace(`${m.quien}, ${m.documento}`, m.url));
       globo.append(crear('p', `${geo.toxicos[id].nombre}: ${pasa(m, id) ? `${cifra(v)} veces el máximo para riego` : 'bajo el máximo para riego'}`), p);
-    } else globo.append(crear('p', id ? `Sin mediciones de ${geo.toxicos[id].nombre.toLowerCase()}. Riega con agua del Mapocho.` : 'Riega con agua del Mapocho.'));
+    } else globo.append(crear('p', id ? `Sin mediciones de ${geo.toxicos[id].nombre.toLowerCase()}${dia ? ` el ${fecha(dia)}` : ''}. Riega con agua del Mapocho.` : 'Riega con agua del Mapocho.'));
     L.polyline(c.trazo, { pane: 'canales', className: `canal${m ? '' : ' sin-medir'}`, color: '#6b5b9a', weight: c.mide ? 4.5 : 2.5 }).bindPopup(globo).addTo(capaCanales);
     // Una línea invisible más gruesa, para poder tocar el canal con el dedo.
     L.polyline(c.trazo, { pane: 'canales', opacity: 0, weight: 14 }).bindPopup(globo).addTo(capaCanales);
@@ -396,7 +402,7 @@ function pintarRed() {
     if (m && !red.some((o) => o.mide === c.mide && largoDe(o) > largoDe(c))) {
       const tramo = c.trazo.reduce((a, b) => (b.length > a.length ? b : a));
       const v = veces(m, id);
-      L.marker(tramo[Math.floor(tramo.length / 2)], { title: `Canal ${m.nombre}`, icon: L.divIcon({ className: `punto-canal ${pasa(m, id) ? nivel(v) : 'n0'}`, iconSize: null }), zIndexOffset: -300 }).bindPopup(globo).addTo(capaCanales);
+      puntosCanal[c.mide] = L.marker(tramo[Math.floor(tramo.length / 2)], { title: `Canal ${m.nombre}`, icon: L.divIcon({ className: `punto-canal ${pasa(m, id) ? nivel(v) : 'n0'}`, iconSize: null }), zIndexOffset: -300 }).bindPopup(globo).addTo(capaCanales);
     }
   }
 }
@@ -416,13 +422,104 @@ function verCapa(id) {
   document.querySelectorAll('#tablero-rio [data-capa]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.capa === id));
   leyenda($('#tablero-rio'), id === 'ph' ? 'ph' : 'metal');
   if (id !== 'ph') $('#tablero-rio .leyenda').append(crear('strong', `Máximo de ${geo.toxicos[id].nombre.toLowerCase()} para riego: ${fmt(geo.toxicos[id].max, 3)} mg/L. No es el límite para beber.`));
-  tenir();
+  if (!fechasDe(id).includes(dia)) dia = '';
+  pintarTodo();
+}
+function pintarTodo() {
+  pintarCapas();
+  pintarFechas();
   pintarFichas();
   pintarCanales();
   pintarRed();
   mapaRio.pintar();
 }
+// Días con muestras de un metal desde el derrame, en el río o en los canales.
+function fechasDe(id) {
+  if (id === 'ph') return [];
+  const dias = [...geo.estaciones.flatMap((e) => todas(e)), ...muestrasCanales()].filter((m) => m[id] && m.fecha >= DERRAME).map((m) => m.fecha.slice(0, 10));
+  return [...new Set(dias)].sort();
+}
+let canalesSolos = false;
+function elegirDia(d) {
+  dia = d;
+  // Si ese día solo se midieron canales, se muestran; al cambiar de día se vuelven a apagar.
+  const canal = $('#ver-capas [data-ver=canales]'), visto = canal.getAttribute('aria-pressed') === 'true';
+  const soloCanales = d !== '' && !geo.estaciones.some((e) => delDia(e, capa, d).length);
+  if (soloCanales && !visto) { canal.click(); canalesSolos = true; }
+  else if (!soloCanales && canalesSolos) { if (visto) canal.click(); canalesSolos = false; }
+  pintarTodo();
+}
+function pintarFechas() {
+  const dias = fechasDe(capa);
+  const fila = $('#fechas');
+  fila.hidden = $('#comparar').hidden = !dias.length;
+  if (!dias.length) return;
+  const corre = fila.scrollLeft;
+  fila.replaceChildren(...['', ...dias].map((d) => {
+    const b = crear('button', d ? fecha(d) : 'Lo último de cada punto');
+    b.type = 'button'; b.dataset.dia = d;
+    b.setAttribute('aria-pressed', d === dia);
+    return b;
+  }));
+  fila.scrollLeft = corre;
+  // Tabla: lugares hacia abajo, en el orden del río, y fechas hacia el lado.
+  $('#comparar-texto').textContent = `Cuántas veces se pasó el ${geo.toxicos[capa].nombre.toLowerCase()} del máximo para riego. Toca una fecha para verla en el mapa.`;
+  const cabeza = crear('tr');
+  cabeza.append(crear('th', 'Lugar'), ...dias.map((d) => {
+    const th = crear('th', '', d === dia ? 'elegido' : ''), b = crear('button', fecha(d));
+    b.type = 'button'; b.dataset.dia = d === dia ? '' : d;
+    b.setAttribute('aria-pressed', d === dia);
+    th.scope = 'col'; th.append(b);
+    return th;
+  }));
+  const filaDe = (nombre, muestras, i) => {
+    const tr = crear('tr'), th = crear('th', nombre);
+    th.scope = 'row';
+    tr.append(th, ...dias.map((d) => {
+      const hay = muestras.filter((m) => m[capa] && m.fecha.startsWith(d)).sort((a, b) => a[capa].valor - b[capa].valor);
+      const td = crear('td', '', d === dia ? 'elegido' : '');
+      if (!hay.length) { td.append(crear('span', 'Sin muestra', 'oculto')); return td; }
+      const alta = hay.at(-1), cuanto = (m) => (pasa(m, capa) ? cifra(veces(m, capa)) : 'bajo');
+      const textos = [...new Set(hay.map(cuanto))];
+      const b = crear('button', textos.join(' y ') + (textos.at(-1) === 'bajo' ? '' : '×'), pasa(alta, capa) ? nivel(veces(alta, capa)) : 'n0');
+      b.type = 'button'; b.dataset.dia = d;
+      if (i !== undefined) b.dataset.punto = i; else b.dataset.canal = nombre.toLowerCase();
+      b.title = hay.map((m) => `${m.quien}: ${m[capa].bajo ? 'menos de ' : ''}${fmt(m[capa].valor, 4)} mg/L`).join('. ');
+      td.append(b);
+      return td;
+    }));
+    return tr;
+  };
+  const grupo = (nombre, filas) => {
+    const cuerpo = crear('tbody');
+    if (nombre) { const tr = crear('tr', '', 'grupo'), th = crear('th', nombre); th.colSpan = dias.length + 1; th.scope = 'rowgroup'; tr.append(th); cuerpo.append(tr); }
+    cuerpo.append(...filas);
+    return cuerpo;
+  };
+  const rio = geo.estaciones.map((e, i) => [e, i]).filter(([e]) => todas(e).some((m) => m[capa] && m.fecha >= DERRAME)).map(([e, i]) => filaDe(e.nombre, todas(e), i));
+  // De los canales, los medidos más de un día: son los que se pueden comparar.
+  const porCanal = {};
+  for (const m of muestrasCanales()) if (m[capa]) (porCanal[m.nombre.toLowerCase()] ??= []).push(m);
+  const comparables = Object.values(porCanal).filter((l) => new Set(l.map((m) => m.fecha.slice(0, 10))).size > 1).map((l) => filaDe(l[0].nombre, l));
+  const thead = crear('thead');
+  thead.append(cabeza);
+  $('#comparar-tabla').replaceChildren(thead, grupo('En el río', rio), ...(comparables.length ? [grupo('En canales medidos más de un día', comparables)] : []));
+}
 $('#tablero-rio').addEventListener('click', (e) => {
+  const marcado = e.target.closest('button[data-dia]');
+  if (marcado) {
+    const { dia: d, punto, canal } = marcado.dataset, lejos = marcado.closest('#comparar');
+    elegirDia(d);
+    if (punto) mapaRio.elegir(Number(punto));
+    if (canal) {
+      const boton = $('#ver-capas [data-ver=canales]');
+      if (boton.getAttribute('aria-pressed') !== 'true') { boton.click(); canalesSolos = true; }
+      puntosCanal[canal]?.openPopup();
+    }
+    // Desde la tabla se vuelve al mapa, que está más arriba.
+    if (lejos) $('#fechas').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+    return;
+  }
   const id = e.target.closest('button[data-capa]')?.dataset.capa;
   if (!id) return;
   verCapa(id);
@@ -508,11 +605,20 @@ function pintarFichas() {
       caja.replaceChildren(p);
       return;
     }
-    const m = lista[0];
+    const m = vista(e, capa);
+    if (!m) {
+      const u = lista[0], p = crear('p', `El ${fecha(dia)} no se midió ${nombre} aquí. La última muestra es del ${fecha(u.fecha, false)}. `), b = crear('button', 'Ver lo último');
+      b.type = 'button'; b.dataset.dia = '';
+      p.className = 'tambien'; p.append(b);
+      caja.replaceChildren(p);
+      return;
+    }
     const v = veces(m, capa);
     const dato = crear('p', '', `veredicto ${pasa(m, capa) ? 'alto' : ''}`);
     dato.append(crear('strong', pasa(m, capa) ? cifra(v) : 'Bajo'), pasa(m, capa) ? ' veces el máximo para riego' : ' el máximo para riego');
-    const partes = [dato, crear('p', `${m.fecha < DERRAME ? 'Antes del derrame: ' : ''}${m[capa].bajo ? 'menos de ' : ''}${fmt(m[capa].valor, 4)} mg/L de ${nombre}, ${hace(m.fecha)}.`)];
+    const partes = [dato, crear('p', `${m.fecha < DERRAME ? 'Antes del derrame: ' : ''}${m[capa].bajo ? 'menos de ' : ''}${fmt(m[capa].valor, 4)} mg/L de ${nombre}, el ${fecha(m.fecha, false)}${dia ? '' : ` (${hace(m.fecha)})`}.`)];
+    const previa = lista.find((x) => x.fecha.slice(0, 10) < m.fecha.slice(0, 10) && x.fecha >= DERRAME);
+    if (previa) partes.push(crear('p', `La muestra anterior, del ${fecha(previa.fecha, false)}, dio ${pasa(previa, capa) ? `${cifra(veces(previa, capa))} veces` : 'bajo el máximo'}.`));
     if (m.nota && m.quien === 'SISS' && capa === 'manganeso') partes.push(crear('p', m.nota));
     if (lista.length > 1) {
       const tope = Math.max(1, ...lista.map((x) => veces(x, capa)));
@@ -520,7 +626,9 @@ function pintarFichas() {
       ol.append(...lista.map((x) => {
         const pie = crear('small');
         pie.append(enlace(x.quien, x.url), x.lugar ? `, ${x.lugar}` : '');
-        return barra(x, capa, tope, fecha(x.fecha, false), pie);
+        const li = barra(x, capa, tope, fecha(x.fecha, false), pie);
+        if (dia && x.fecha.startsWith(dia)) li.classList.add('elegida');
+        return li;
       }));
       const clave = crear('p', '', 'clave');
       clave.append(...[...new Set(lista.map((x) => x.tipo))].map((t) => { const s = crear('span', QUIEN[t], `de-${t}`); s.prepend(crear('i')); return s; }));
@@ -545,10 +653,11 @@ function pintarFichas() {
 }
 // Canales de riego, para el mismo metal que se eligió en el mapa.
 let canales = [];
-function canalesDe(id) {
+const muestrasCanales = () => [...geo.canales, ...canales.map((c) => ({ quien: 'DGA', documento: `informe ${c.informe}`, ...c }))];
+function canalesDe(id, d = '') {
   // De cada canal, la muestra más nueva, sea de la DGA o de ACHIPIA, y la del día anterior en que se midió.
   const porCanal = {};
-  for (const m of [...geo.canales, ...canales.map((c) => ({ quien: 'DGA', documento: `informe ${c.informe}`, ...c }))]) if (m[id]) (porCanal[m.nombre.toLowerCase()] ??= []).push(m);
+  for (const m of muestrasCanales()) if (m[id] && m.fecha.startsWith(d)) (porCanal[m.nombre.toLowerCase()] ??= []).push(m);
   return Object.values(porCanal).map((todas) => {
     const [m, ...antes] = todas.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     return { ...m, antes: antes.find((x) => x.fecha.slice(0, 10) !== m.fecha.slice(0, 10)) };
@@ -572,11 +681,7 @@ function pintarCanales() {
 }
 function pintarMetales(nuevos) {
   metales = nuevos ?? metales;
-  mapaRio.pintar();
-  pintarCapas();
-  pintarFichas();
-  pintarCanales();
-  pintarRed();
+  pintarTodo();
 }
 
 // Línea de tiempo. La interacción sigue el patrón "Time Slider" de open-ui (ref. 1490070453).
