@@ -67,16 +67,6 @@ const lugares = tramos.map((t) => {
   return { tipo: 'registro', texto: 'No encontramos reportes oficiales de animales afectados en este tramo desde el derrame.', especies: [], fuentes: [], foto: l ? undefined : caracteristica(vistos), ...l, lugar: l?.lugar ?? t.lugar, lat: l?.lat ?? t.lat, lon: l?.lon ?? t.lon, nombre: t.nombre, comunas: t.comunas, vistos, grupos };
 });
 const muertes = lugares.flatMap((l) => Object.entries(l.grupos).filter(([, x]) => ['investigacion', 'reporte'].includes(x.tipo)).map(([k, x]) => ({ l, k, x })));
-function resumen(k) {
-  if (k === 'todos') return `${lugares.length} tramos`;
-  const m = muertes.filter((x) => x.k === k);
-  if (m.length) return m.some((x) => x.x.tipo === 'investigacion') ? 'En investigación' : 'Sin confirmar';
-  return vida.lugares.some((l) => l.grupos[k]?.tipo === 'monitoreo') ? 'En monitoreo' : 'Sin reportes';
-}
-const ICONOS = {
-  todos: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 18c5-5 9-5 14 0s9 5 14 0M10 30c5-5 9-5 14 0s9 5 14 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
-  fondo: '<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><circle cx="17" cy="19" r="6"/><circle cx="32" cy="16" r="3.5"/><circle cx="29" cy="31" r="7.5"/><circle cx="15" cy="33" r="3"/></svg>',
-};
 const fotos = (nombres) => (nombres.length ? `<ul class="vistas">${nombres.map((n) => vida.especies.find((e) => e.nombre === n)).map((e) => `<li><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="">${esc(e.nombre)}</li>`).join('')}</ul>` : '');
 for (const l of vida.lugares) {
   if (!TIPOS[l.tipo]) throw new Error(`${l.nombre}: tipo desconocido "${l.tipo}"`);
@@ -132,7 +122,7 @@ const geo = {
   sanFrancisco: puntos(mapa.sanFrancisco),
   maipo: trazados.maipo,
   estaciones: rio.map((e) => ({ nombre: e.nombre, en: aGeo(e.xy), dga: e.dga, muestras: muestras(e) })),
-  lugares: lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo ?? x.foto }])) })),
+  lugares: lugares.map((l) => ({ nombre: l.nombre, en: [l.lat, l.lon], tipo: l.tipo, comunas: l.comunas, grupos: Object.fromEntries(Object.entries({ todos: l, ...l.grupos }).map(([k, x]) => [k, { tipo: x.tipo, foto: vida.especies.find((e) => e.nombre === x.especies[0])?.foto.archivo ?? x.foto }])) })),
 };
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function viven(vistos) {
@@ -149,10 +139,7 @@ const valores = {
   GEO: JSON.stringify(geo).replace(/</g, '\\u003c'),
   TOXICOS: Object.entries(TOXICOS).map(([k, t]) => `<button type="button" data-capa="${k}" aria-pressed="false"><i></i>${t.nombre} <b></b></button>`).join(''),
   LUGARES: lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
-  GRUPOS: Object.entries({ todos: 'Todo', ...GRUPOS }).map(([k, nombre]) => {
-    const foto = [...vida.especies, ...fauna].find((e) => e.grupo === k && e.foto)?.foto.archivo;
-    return `<button type="button" data-grupo="${k}" aria-pressed="${k === 'todos'}">${foto ? `<img src="/fotos/especies/${foto}.webp" width="72" height="48" alt="">` : ICONOS[k]}<span>${nombre}</span><b>${resumen(k)}</b></button>`;
-  }).join(''),
+  GRUPOS: Object.entries({ todos: 'Todos', ...GRUPOS }).map(([k, nombre]) => `<option value="${k}">${nombre}</option>`).join(''),
   FICHAS: lugares.map((l) => {
     const bloque = (k, x) => `<div data-grupo="${k}"><p class="estado ${x.tipo}">${TIPOS[x.tipo]}</p><p>${esc(x.texto)}</p>${fotos(x.especies)}</div>`;
     const faltan = Object.keys(GRUPOS).filter((k) => !l.grupos[k]);
@@ -160,7 +147,6 @@ const valores = {
   }).join(''),
   MORTALIDAD: muertes.map(({ l, k, x }) => `<li data-grupo="${k}"><button type="button" data-lugar="${lugares.indexOf(l)}"><b>${esc(l.nombre)}</b><span>${GRUPOS[k]}</span><span class="estado ${x.tipo}">${TIPOS[x.tipo]}</span><span>${x.cantidad ?? 'Cantidad no publicada'}</span></button></li>`).join('')
     + Object.keys(GRUPOS).filter((k) => !muertes.some((m) => m.k === k)).map((k) => `<li data-grupo="${k}" class="nada">${GRUPOS[k]}: no encontramos reportes oficiales de muertes.</li>`).join(''),
-  COMUNAS: lugares.flatMap((l, n) => l.comunas.map((c) => [c, n])).sort(([a], [b]) => a.localeCompare(b, 'es')).map(([c, n]) => `<option value="${n}">${esc(c)}</option>`).join(''),
   TOTAL_REGISTROS: suma(Object.values(totales).map((veces) => ({ veces }))).toLocaleString('es-CL'),
   TOTAL_ESPECIES: String(Object.keys(totales).length),
   ORIGEN: registros.origen.map((o) => `${link(o.nombre, o.url)} (${o.registros.toLocaleString('es-CL')})`).join(', '),

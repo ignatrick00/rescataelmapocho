@@ -58,19 +58,6 @@
         <h2 id="titulo-vivo">El Mapocho en vivo</h2>
         <p class="pulso" id="pulso">Cargando la última medición…</p>
       </div>
-      <div class="modos" id="modos" role="group" aria-label="Qué quieres elegir">
-        <button type="button" data-modo="agua" aria-pressed="true">El agua</button>
-        <button type="button" data-modo="frutas" aria-pressed="false">Frutas y verduras</button>
-        <button type="button" data-modo="vida" aria-pressed="false">Flora y fauna</button>
-      </div>
-      <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa" hidden>
-        <span>En el mapa:</span>
-        <button type="button" data-ver="frutas" aria-pressed="true">Frutas y verduras</button>
-        <button type="button" data-ver="vida" aria-pressed="true">Flora y fauna</button>
-        <button type="button" data-ver="canales" aria-pressed="false">Canales de riego</button>
-        <select id="limite" aria-label="Marcar una comuna en el mapa"><option value="">Elige una comuna</option>{{LIMITES}}</select>
-        <button type="button" id="hasta-mar">Ver hasta el mar</button>
-      </div>
       <div class="tablero" id="tablero-rio">
         <div class="mandos">
           <h3 id="elige">Elige el tóxico</h3>
@@ -79,11 +66,24 @@
         <div class="capas" role="group" aria-labelledby="elige">{{TOXICOS}}<button type="button" data-capa="ph" aria-pressed="false"><i></i>pH en vivo <b></b></button></div>
         <div class="fechas" id="fechas" role="group" aria-label="Elige la fecha de la muestra" hidden></div>
         <ol class="estaciones">{{ESTACIONES}}</ol>
+        <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa" hidden>
+          <label>Camino de<select id="camino"><option value="">Cargando…</option></select></label>
+          <label>Animales y plantas<select id="grupo">{{GRUPOS}}<option value="">No mostrar</option></select></label>
+          <label>Comuna<select id="limite"><option value="">Todas</option>{{LIMITES}}</select></label>
+          <button type="button" data-ver="cosechas" aria-pressed="true">Verduras por zona</button>
+          <button type="button" data-ver="canales" aria-pressed="false">Canales de riego</button>
+          <button type="button" id="hasta-mar">Ver hasta el mar</button>
+        </div>
         <div class="vista">
           <figure class="mapa"><div class="lienzo">{{MAPA}}</div><div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div></figure>
           <p class="leyenda chico"></p>
           <div class="paneles" id="resumen">{{PANELES}}</div>
-          <button type="button" class="achicar" id="achicar" aria-controls="resumen" hidden></button>
+          <div class="tablero" id="tablero-vida" hidden>
+            <ol class="estaciones" hidden>{{LUGARES}}</ol>
+            <div class="paneles" id="resumen-vida">{{FICHAS}}<p class="leyenda chico"></p></div>
+          </div>
+          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
+          <button type="button" class="achicar" id="achicar" aria-controls="resumen resumen-vida ficha-fruta" hidden></button>
         </div>
         <div class="comparar" id="comparar" hidden>
           <h3>Compara por fecha</h3>
@@ -92,32 +92,8 @@
           <p class="chico">Dos números juntos son dos muestras del mismo día. El laboratorio y el lugar exacto pueden cambiar de una fecha a otra: toca un número para ver quién lo midió.</p>
         </div>
       </div>
-      <div class="tablero" id="mapa-frutas" hidden>
-        <div class="vista">
-          <div class="elegir">
-            <div class="buscar">
-              <label>Fruta o verdura<input type="search" id="fruta" placeholder="Por ejemplo, palta" autocomplete="off"></label>
-              <label>Mercados de<select id="mercado"></select></label>
-            </div>
-            <div class="filtros" id="origenes" role="group" aria-label="Filtra por origen"></div>
-            <p class="chico" id="frutas-cuenta" aria-live="polite">Cargando los datos de ODEPA…</p>
-            <ul class="canasta" id="canasta"></ul>
-          </div>
-          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
-          <p class="leyenda chico"><span><i class="rm"></i>Viene de la Región Metropolitana</span><span><i class="chile"></i>Viene de otra región</span><span><i class="via"></i>Camino hasta el mercado</span></p>
-        </div>
-      </div>
-      <div class="tablero" id="tablero-vida" hidden>
-        <div class="mandos"><h3>Elige qué animales o plantas ver</h3><label class="comuna" hidden>Elige tu comuna <select id="comuna"><option value="">Selecciona</option>{{COMUNAS}}</select></label></div>
-        <div class="capas grupos" role="group" aria-label="Elige qué ver">{{GRUPOS}}</div>
-        <ol class="estaciones">{{LUGARES}}</ol>
-        <div class="vista">
-          <p class="leyenda chico"></p>
-          <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
-        </div>
-      </div>
       <p class="chico frutas-pie" id="frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto, y el camino muestra desde qué lado llega, no la ruta real. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
-      <p class="chico solo-vida" hidden>Más abajo están <a href="#vida">las especies y qué ha dicho cada organismo</a>.</p>
+      <p class="chico solo-vida">Más abajo están <a href="#vida">las especies y qué ha dicho cada organismo</a>.</p>
       <div id="estacion">
       <div class="lectura">
         <div>
