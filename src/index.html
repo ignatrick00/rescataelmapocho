@@ -30,71 +30,156 @@
     <a class="marca" href="/"><img src="/logo.svg" width="41" height="40" alt="">Rescata el Mapocho</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menú</button>
     <nav id="nav" aria-label="Principal">
-      <a href="#tablero-rio">El río</a>
-      <a href="#mapa-frutas">Frutas y verduras</a>
-      <a href="#tablero-vida">Flora y fauna</a>
-      <a href="#que-paso">Qué pasó</a>
-      <a href="#ideas">Soluciones</a>
+      <a href="#tablero-rio">Mapa</a>
+      <a href="#ideas">Ideas</a>
+      <a href="#saber-mas">Saber más</a>
       <a href="#sumate">Súmate</a>
-      <a href="{{REPO}}">GitHub</a>
     </nav>
   </div>
 </header>
-<div class="inicio">
-<img class="fondo" src="/fotos/mapocho-2400.webp" srcset="/fotos/mapocho-1200.webp 1200w, /fotos/mapocho-2400.webp 2400w" sizes="(max-width: 40rem) 135vw, 100vw" width="2400" height="1799" alt="El río Mapocho al atardecer, entre la ciudad y el cerro San Cristóbal" fetchpriority="high">
-<div class="ancho titular" id="contenido" tabindex="-1">
-  <img class="bandera" src="/bandera.svg" width="900" height="600" alt="Bandera de Chile">
-    <h1>Rescatemos el Mapocho</h1>
-  <p class="bajada">El río recibió descargas con metales desde la mina Los Bronces. Aquí juntamos ideas e información para recuperarlo, y esta página la mejora la gente.</p>
-  <p class="acciones"><a class="boton" href="#proponer">Proponer una idea</a> <a class="enlace" href="#sumate">Sumarme</a></p>
-</div>
-<p class="ancho credito">El Mapocho en Providencia, enero de 2018. Foto: <a href="https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg">Deensel</a>, <a href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>, recortada.</p>
-</div>
-<div class="cinta" id="cinta" hidden></div>
 <main>
+  <!-- El mapa es la página: todo parte de tocar algo en él. -->
   <section class="portada">
-    <div class="ancho vivo" id="vivo">
-      <div class="cabeza">
-        <h2 id="titulo-vivo">El Mapocho en vivo</h2>
-        <p class="pulso" id="pulso">Cargando la última medición…</p>
-      </div>
-      <div class="tablero" id="tablero-rio">
-        <div class="mandos">
-          <h3 id="elige">Elige el tóxico</h3>
-          <button type="button" class="recorrer" hidden>Recorrer el río</button>
-        </div>
-        <div class="capas" role="group" aria-labelledby="elige">{{TOXICOS}}<button type="button" data-capa="ph" aria-pressed="false"><i></i>pH en vivo <b></b></button></div>
-        <div class="fechas" id="fechas" role="group" aria-label="Elige la fecha de la muestra" hidden></div>
-        <ol class="estaciones">{{ESTACIONES}}</ol>
-        <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa" hidden>
-          <label>Camino de<select id="camino"><option value="">Cargando…</option></select></label>
-          <label>Animales y plantas<select id="grupo">{{GRUPOS}}<option value="">No mostrar</option></select></label>
-          <label>Comuna<select id="limite"><option value="">Todas</option>{{LIMITES}}</select></label>
-          <button type="button" data-ver="cosechas" aria-pressed="true">Verduras por zona</button>
-          <button type="button" data-ver="canales" aria-pressed="false">Canales de riego</button>
-          <button type="button" id="hasta-mar">Ver hasta el mar</button>
-        </div>
-        <div class="vista">
-          <figure class="mapa"><div class="lienzo">{{MAPA}}</div><div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div></figure>
-          <p class="leyenda chico"></p>
-          <div class="paneles" id="resumen">{{PANELES}}</div>
-          <div class="tablero" id="tablero-vida" hidden>
-            <ol class="estaciones" hidden>{{LUGARES}}</ol>
-            <div class="paneles" id="resumen-vida">{{FICHAS}}<p class="leyenda chico"></p></div>
+    <div class="tablero" id="tablero-rio">
+      <div class="vista">
+        <figure class="mapa"><div class="lienzo">{{MAPA}}</div></figure>
+        <div class="columna">
+          <div class="lema" id="contenido" tabindex="-1">
+            <h1>Así está el Mapocho</h1>
+            <p class="lectura-rio"><label class="oculto" for="toxico">Qué mirar en el agua</label><select id="toxico">{{TOXICOS}}<option value="ph">pH en vivo</option></select> <span id="frase">Cargando la última medición…</span></p>
+            <ul class="escala" aria-label="Veces sobre el máximo para riego"><li class="n0">Bajo</li><li class="n1">1 a 5×</li><li class="n2">5 a 20×</li><li class="n3">Más de 20×</li></ul>
           </div>
-          <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
-          <button type="button" class="achicar" id="achicar" aria-controls="resumen resumen-vida ficha-fruta" hidden></button>
+          <div class="carta" id="carta" hidden>
+            <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
+            <div class="paneles" id="resumen" hidden>{{PANELES}}</div>
+            <div class="tablero" id="tablero-vida" hidden>
+              <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
+            </div>
+            <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
+            <div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div>
+          </div>
         </div>
-        <div class="comparar" id="comparar" hidden>
-          <h3>Compara por fecha</h3>
+        <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa" hidden>
+          <button type="button" data-ver="verduras" aria-pressed="true">Verduras</button>
+          <button type="button" data-ver="animales" aria-pressed="true">Animales</button>
+          <button type="button" data-ver="canales" aria-pressed="false">Canales</button>
+          <button type="button" id="mas" aria-expanded="false" aria-controls="opciones">Más</button>
+        </div>
+        <div class="opciones" id="opciones" hidden>
+          <label>Ir a un punto del río<select id="ir-a"><option value="">Elige uno</option>{{ESTACIONES}}</select></label>
+          <label>Comuna<select id="limite"><option value="">Todas</option>{{LIMITES}}</select></label>
+          <label id="fechas" hidden>Fecha de la muestra<select id="fecha"></select></label>
+          <label>Camino de<select id="camino"><option value="">Cargando…</option></select></label>
+          <label>Animales y plantas<select id="grupo">{{GRUPOS}}</select></label>
+          <div class="botones">
+            <button type="button" class="recorrer" hidden>Recorrer el río</button>
+            <button type="button" id="hasta-mar">Ver hasta el mar</button>
+            <button type="button" id="pausa">Pausar el movimiento</button>
+          </div>
+          <details><summary>Qué significa cada color</summary><p class="leyenda chico"></p><p class="leyenda chico" id="leyenda-vida"></p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hoy" id="hoy">
+    <div class="ancho">
+      <h2 class="oculto">Qué hacer hoy</h2>
+      <ul>
+        <li><b>No toques el agua del río</b>Ni la del San Francisco, el Mapocho o los canales que salen de ellos. Tampoco la uses para cocinar o lavar alimentos.</li>
+        <li><b>El agua de la llave es segura</b>En toda la región, según el Gobierno. No hace falta juntar agua.</li>
+        <li><b>Cuidado con las lechugas</b>Compra hidropónicas o regadas con agua de pozo o de origen conocido. <a href="#frutas">Por qué</a></li>
+      </ul>
+      <p class="chico">Información oficial del 23 y 24 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>. ¿Dudas de salud? Salud Responde, <a href="tel:6003607777">600 360 7777</a>.</p>
+    </div>
+  </section>
+
+  <section class="ideas" id="ideas">
+    <div class="ancho">
+      <h2>Ideas para salvarlo</h2>
+      <div class="cinta" id="cinta" hidden></div>
+      <details class="tema" id="todas">
+        <summary>Ver todas y votar</summary>
+        <div class="cuerpo"><div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las ideas…</p></div></div>
+      </details>
+      <details class="tema" id="proponer">
+        <summary>Proponer una idea</summary>
+        <div class="cuerpo">
+    <div class="dos">
+      <div>
+        <p>No tienes que ser experto. Sirve una técnica de limpieza, una forma de fiscalizar mejor, un contacto o una pregunta bien hecha.</p>
+        <p>No necesitas cuenta. La revisamos y, si la publicamos, aparece en la lista de arriba sin tu nombre para que la gente la vote. Una inteligencia artificial externa nos ayuda a ordenarlas: no pongas datos personales.</p>
+        <p>¿Prefieres poner manos a la obra? <a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a>.</p>
+      </div>
+      <form id="form-idea">
+        <input type="hidden" name="tipo" value="idea">
+        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <label for="titulo">Tu idea en una frase</label>
+        <input id="titulo" name="title" required maxlength="120" autocomplete="off">
+        <label for="que">Cómo funcionaría</label>
+        <textarea id="que" name="que" rows="6" required maxlength="3000"></textarea>
+        <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
+        <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
+        <button class="boton" type="submit">Enviar idea</button>
+        <p class="chico" role="status"></p>
+      </form>
+    </div>
+        </div>
+      </details>
+      <details class="tema" id="aportar">
+        <summary>Mandar un dato o corregir un error</summary>
+        <div class="cuerpo">
+    <div class="dos">
+      <div>
+        <p>Algo que viste, una medición, un informe o un error en la página. No necesitas cuenta.</p>
+        <p>Lo revisamos antes de publicar nada. No escribas nombres, teléfonos ni otros datos personales.</p>
+        <p>No tomes muestras del río por tu cuenta.</p>
+      </div>
+      <form id="form-dato">
+        <label for="dato">Qué viste o qué dato tienes</label>
+        <textarea id="dato" name="dato" rows="4" required minlength="10" maxlength="3000"></textarea>
+        <label for="fuente">Link a la fuente <span>(opcional)</span></label>
+        <input id="fuente" name="fuente" maxlength="500" autocomplete="off">
+        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <button class="boton" type="submit">Enviar</button>
+        <p class="chico" role="status"></p>
+      </form>
+    </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="llamado">
+    <img src="/fotos/mapocho-2400.webp" srcset="/fotos/mapocho-1200.webp 1200w, /fotos/mapocho-2400.webp 2400w" sizes="(max-width: 40rem) 135vw, 100vw" width="2400" height="1799" alt="El río Mapocho al atardecer, entre la ciudad y el cerro San Cristóbal" loading="lazy">
+    <div class="ancho">
+      <h2>El Mapocho nos necesita ahora</h2>
+      <p><a class="boton" href="#proponer">Proponer una idea</a></p>
+      <p class="credito">El Mapocho en Providencia, enero de 2018. Foto: <a href="https://commons.wikimedia.org/wiki/File:Mapocho_river,_Santiago_(24917523477).jpg">Deensel</a>, <a href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>, recortada.</p>
+    </div>
+  </section>
+
+  <section class="saber-mas" id="saber-mas">
+    <div class="ancho">
+      <h2>Saber más</h2>
+      <details class="tema" id="que-paso">
+        <summary>Qué pasó</summary>
+        <div class="cuerpo">
+        <ol class="hitos">{{HITOS}}</ol>
+        </div>
+      </details>
+      <details class="tema" id="comparar">
+        <summary>Comparar mediciones por fecha</summary>
+        <div class="cuerpo comparar">
           <p id="comparar-texto"></p>
           <div class="deslizar" tabindex="0" role="region" aria-label="Mediciones por lugar y fecha"><table id="comparar-tabla"></table></div>
           <p class="chico">Dos números juntos son dos muestras del mismo día. El laboratorio y el lugar exacto pueden cambiar de una fecha a otra: toca un número para ver quién lo midió.</p>
         </div>
-      </div>
-      <p class="chico frutas-pie" id="frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto, y el camino muestra desde qué lado llega, no la ruta real. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
-      <p class="chico solo-vida">Más abajo están <a href="#vida">las especies y qué ha dicho cada organismo</a>.</p>
-      <div id="estacion">
+      </details>
+      <details class="tema" id="estacion">
+        <summary>pH y caudal en vivo</summary>
+        <div class="cuerpo">
+<div class="vivo"><p class="pulso" id="pulso">Cargando la última medición…</p>
       <div class="lectura">
         <div>
           <h3>Estación Los Almendros</h3>
@@ -117,16 +202,22 @@
         <button type="button" id="ahora" disabled>Lo último</button>
       </div>
       <p class="ojo"><strong>Un pH normal no significa que el agua esté limpia.</strong> Esta estación no mide metales. Esos se analizan en laboratorio, y en el mapa ves la última muestra de cada punto con su fecha.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="frutas" id="frutas">
-    <div class="ancho">
-      <h2>Frutas y verduras</h2>
-      <p class="intro">En el mapa puedes ver de qué zona llegó cada una a los mercados mayoristas, que abastecen a ferias y negocios.</p>
+</div>
+        </div>
+      </details>
+      <details class="tema" id="puntos">
+        <summary>Canales de riego</summary>
+        <div class="cuerpo">
+      <p class="intro" id="canales-texto">Cargando las mediciones de la DGA…</p>
+      <ol class="barras canales" id="canales"></ol>
+      <p class="chico canales-pie">Muestras de la DGA y de ACHIPIA del 7 de diciembre en adelante. Según ACHIPIA, el 20 de diciembre el cadmio superó el máximo en Las Mercedes y el 21 volvió a estar bajo. El canal Mallarauco cumplía el 21 en todos los metales, pero no en sulfatos. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego. Se autorizó abrir la de Mallarauco, que llevaba cuatro días con los metales bajo la norma, según el <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a>.</p>
+        </div>
+      </details>
+      <details class="tema" id="frutas">
+        <summary>Frutas, verduras y lechugas</summary>
+        <div class="cuerpo">
       <div class="lechugas">
-        <h3>Cuidado con las lechugas</h3>
+        <h3>Las lechugas</h3>
         <p>El 24 de diciembre el Ministerio de Salud pidió no vender las lechugas regadas por surcos con agua del Mapocho. Una de 12 muestras tomadas el 11 de diciembre tuvo más cobre de lo esperado, y no hay certeza de que sea por el riego. Es una medida preventiva, solo para esas lechugas. <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a></p>
         <ul>
           <li><b>Qué lechugas comprar</b>Hidropónicas, regadas con agua de pozo o de origen conocido.</li>
@@ -134,41 +225,14 @@
           <li><b>En tu casa</b>Lávalas bien con agua de la llave, nunca con agua del río o de un canal.</li>
         </ul>
       </div>
-      <p><a class="boton" href="#mapa-frutas">Ver en el mapa de dónde vienen</a></p>
-    </div>
-  </section>
-
-  <section class="puntos" id="puntos">
-    <div class="ancho">
-      <h2>Los canales que riegan los cultivos</h2>
-      <p class="intro" id="canales-texto">Cargando las mediciones de la DGA…</p>
-      <ol class="barras canales" id="canales"></ol>
-      <p class="chico canales-pie">Muestras de la DGA y de ACHIPIA del 7 de diciembre en adelante. Según ACHIPIA, el 20 de diciembre el cadmio superó el máximo en Las Mercedes y el 21 volvió a estar bajo. El canal Mallarauco cumplía el 21 en todos los metales, pero no en sulfatos. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego. Se autorizó abrir la de Mallarauco, que llevaba cuatro días con los metales bajo la norma, según el <a href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/">Ministerio de Salud</a>.</p>
-      <div class="fuentes">
-        <h2>De dónde salen los datos</h2>
-        <p>Usamos documentos oficiales, no notas de prensa. Cada número tiene el enlace a su informe.</p>
-        <ul>
-          <li><strong>Laboratorio de la DGA:</strong> <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">informes de ensayo firmados</a> de la Dirección General de Aguas. Se actualiza solo.</li>
-          <li><strong>Reportes de la empresa:</strong> los que Anglo American debe entregar a la SMA, en el <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">expediente MP-016-2026</a>. Los análisis los hace un laboratorio acreditado que contrata la empresa. Los actualizamos a mano.</li>
-          <li><strong>Municipalidad de Lo Barnechea:</strong> dos campañas del laboratorio AirTestLab, del <a href="https://lobarnechea.cl/Noticias/estudio-encargado-por-la-municipalidad-detecta-siete-metales-por-sobre-los-limites-para-aguas-de-riego-en-la-cuenca-del-rio-mapocho/">26 de noviembre</a> y del <a href="https://lobarnechea.cl/Noticias/nuevo-informe-municipal-revela-que-concentracion-de-manganeso-en-la-cuenca-del-rio-mapocho-aumento-hasta-un-434-cinco-dias-despues-de-la-emergencia-ambiental/">1 de diciembre</a>.</li>
-          <li><strong>Gobierno de Santiago:</strong> manganeso en El Arrayán y Quinta Normal, <a href="https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/">4 de diciembre</a>.</li>
-          <li><strong>Canales de riego:</strong> además de la DGA, la <a href="https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf">minuta 12 de ACHIPIA</a>, la agencia del Estado para la inocuidad de los alimentos, con muestras del 21 de diciembre. La actualizamos a mano.</li>
-          <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
-          <li><strong>Frutas y verduras:</strong> <a href="https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas">boletín diario de ODEPA</a>, del Ministerio de Agricultura, con lo que llegó en los últimos 30 días. Se actualiza solo cada día hábil.</li>
-          <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
-        </ul>
-        <p>Los máximos son los de agua para riego de la <a href="https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf">norma NCh 1333</a> y se comparan con el metal total. Los límites para agua potable son otros, y en metales como el plomo son mucho más estrictos. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea del Estado, del municipio, del Gobierno de Santiago o de la empresa. Los puntos vecinos no siempre son el mismo lugar exacto. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Entre un punto medido y el siguiente, el color del río es una estimación. Los canales son los que la <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Recursos_hidricos_glaciares/MapServer/3">red de la Comisión Nacional de Riego (2020)</a> registra con agua del Mapocho, y el punto de color de cada uno es su última muestra, no el lugar exacto donde se tomó. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
-        <p>Descarga los datos: <a class="enlace" href="/datos/agua.csv" download>mediciones cargadas a mano (CSV)</a>, <a class="enlace" href="/api/rio">las de la DGA, que se actualizan solas (JSON)</a> o <a class="enlace" href="/datos/fauna.csv" download>flora y fauna (CSV)</a>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="vida" id="vida">
-    <div class="ancho">
-      <h2>La vida del río</h2>
+<p class="chico frutas-pie" id="frutas-pie"><strong>Que algo venga de la Región Metropolitana no significa que se riegue con el Mapocho.</strong> ODEPA informa el lugar de origen, no el agua de riego. También se riega con el Maipo, con pozos y con otros ríos. Si tienes dudas, pregunta en tu feria de dónde viene. El mapa pinta la zona que informa ODEPA, no el campo exacto, y el camino muestra desde qué lado llega, no la ruta real. Fuente: <span id="frutas-fuente">ODEPA, Ministerio de Agricultura</span>. Límites: <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Limites/MapServer">División Política Administrativa 2023</a>.</p>
+        </div>
+      </details>
+      <details class="tema" id="vida">
+        <summary>Flora y fauna</summary>
+        <div class="cuerpo vida">
       <p class="intro"><strong>Todavía no hay un daño confirmado oficialmente en la fauna silvestre.</strong> Eso no significa que no exista: recién se está midiendo.</p>
       <p class="pulso">Última novedad oficial: {{NOVEDAD}}</p>
-      <p><a class="boton" href="#tablero-vida">Ver la flora y fauna en el mapa</a></p>
       <details class="mas origen">
         <summary>De dónde salen los {{TOTAL_REGISTROS}} registros de flora y fauna</summary>
         <p>Son avistamientos de {{TOTAL_ESPECIES}} especies del río y sus orillas, a menos de 1 km del río, entre enero de 2015 y el 24 de noviembre de 2026, un día antes del derrame. Los juntan científicos y observadores en <a href="https://www.gbif.org/es/">GBIF</a>, la red mundial de datos abiertos de biodiversidad. No son un conteo del Estado ni un censo: donde va más gente a mirar, hay más registros.</p>
@@ -201,39 +265,43 @@
           <p>¿Tienes un estudio o un resultado oficial? <a href="#aportar">Súbelo aquí</a> y lo sumamos.</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="que-paso" id="que-paso">
-    <div class="ancho dos">
-      <div>
-        <h2>Qué pasó</h2>
-        <ol class="hitos">{{HITOS}}</ol>
-      </div>
-      <aside class="cuidado">
-        <h3>Si vives cerca del río</h3>
-        <p><strong>No te metas ni toques el agua</strong> del río San Francisco, del Mapocho ni de los canales que salen de ellos. Tampoco la uses para cocinar o lavar alimentos.</p>
-        <p><strong>El agua de la llave es segura</strong> en Lo Barnechea, Vitacura, Las Condes y el resto de la región, según el Gobierno. No hace falta juntar agua.</p>
-        <p><strong>¿Dudas de salud?</strong> Llama a Salud Responde: <a href="tel:6003607777">600 360 7777</a>.</p>
-        <p class="chico">Información oficial del 23 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>.</p>
-        <p>No tomes muestras del río por tu cuenta. Si tienes un informe o una medición de laboratorio, <a href="#aportar">súbelo aquí</a>.</p>
-      </aside>
-    </div>
-    <div class="ancho avisar" id="avisar">
-      <h3>A quién avisar</h3>
+        </div>
+      </details>
+      <details class="tema" id="avisar">
+        <summary>A quién avisar</summary>
+        <div class="cuerpo avisar">
       <p>Elige según lo que viste. Son los canales oficiales de cada servicio.</p>
       <ul>{{AVISOS}}</ul>
-    </div>
-  </section>
-
-  <section class="llamado" id="llamado">
-    <div class="ancho">
-      <h2>El Mapocho nos necesita ahora</h2>
-      <div class="discurso">
+        </div>
+      </details>
+      <details class="tema" id="datos">
+        <summary>De dónde salen los datos</summary>
+        <div class="cuerpo">
+<div class="fuentes">
+        <p>Usamos documentos oficiales, no notas de prensa. Cada número tiene el enlace a su informe.</p>
+        <ul>
+          <li><strong>Laboratorio de la DGA:</strong> <a href="https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/">informes de ensayo firmados</a> de la Dirección General de Aguas. Se actualiza solo.</li>
+          <li><strong>Reportes de la empresa:</strong> los que Anglo American debe entregar a la SMA, en el <a href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">expediente MP-016-2026</a>. Los análisis los hace un laboratorio acreditado que contrata la empresa. Los actualizamos a mano.</li>
+          <li><strong>Municipalidad de Lo Barnechea:</strong> dos campañas del laboratorio AirTestLab, del <a href="https://lobarnechea.cl/Noticias/estudio-encargado-por-la-municipalidad-detecta-siete-metales-por-sobre-los-limites-para-aguas-de-riego-en-la-cuenca-del-rio-mapocho/">26 de noviembre</a> y del <a href="https://lobarnechea.cl/Noticias/nuevo-informe-municipal-revela-que-concentracion-de-manganeso-en-la-cuenca-del-rio-mapocho-aumento-hasta-un-434-cinco-dias-despues-de-la-emergencia-ambiental/">1 de diciembre</a>.</li>
+          <li><strong>Gobierno de Santiago:</strong> manganeso en El Arrayán y Quinta Normal, <a href="https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/">4 de diciembre</a>.</li>
+          <li><strong>Canales de riego:</strong> además de la DGA, la <a href="https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf">minuta 12 de ACHIPIA</a>, la agencia del Estado para la inocuidad de los alimentos, con muestras del 21 de diciembre. La actualizamos a mano.</li>
+          <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
+          <li><strong>Frutas y verduras:</strong> <a href="https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas">boletín diario de ODEPA</a>, del Ministerio de Agricultura, con lo que llegó en los últimos 30 días. Se actualiza solo cada día hábil.</li>
+          <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
+        </ul>
+        <p>Los máximos son los de agua para riego de la <a href="https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf">norma NCh 1333</a> y se comparan con el metal total. Los límites para agua potable son otros, y en metales como el plomo son mucho más estrictos. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea del Estado, del municipio, del Gobierno de Santiago o de la empresa. Los puntos vecinos no siempre son el mismo lugar exacto. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Entre un punto medido y el siguiente, el color del río es una estimación. Los canales son los que la <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Recursos_hidricos_glaciares/MapServer/3">red de la Comisión Nacional de Riego (2020)</a> registra con agua del Mapocho, y el punto de color de cada uno es su última muestra, no el lugar exacto donde se tomó. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
+        <p>Descarga los datos: <a class="enlace" href="/datos/agua.csv" download>mediciones cargadas a mano (CSV)</a>, <a class="enlace" href="/api/rio">las de la DGA, que se actualizan solas (JSON)</a> o <a class="enlace" href="/datos/fauna.csv" download>flora y fauna (CSV)</a>.</p>
+      </div>
+        </div>
+      </details>
+      <details class="tema" id="llamado">
+        <summary>Ayudar usando IA</summary>
+        <div class="cuerpo">
+<div class="discurso">
         <p>Este río ya bajaba de la cordillera cuando Santiago no existía. Le construimos una ciudad encima, lo encerramos entre muros y nos acostumbramos a cruzarlo sin mirarlo.</p>
         <p>Hoy toca mirarlo. Recuperarlo va a tomar tiempo, y nadie puede hacerlo solo. Pero alguien puede leer un informe, otro encontrar una técnica que sirvió en otro río y otro hacer la pregunta que faltaba.</p>
         <p>No esperes a saberlo todo. Trae lo que sabes, y que un día podamos contar que estuvimos cuando hacía falta.</p>
-      </div>
+</div>
       <div class="dos ia">
         <div>
           <h3>¿Eres de los mejores usando IA? Te buscamos.</h3>
@@ -253,64 +321,13 @@
           </ul>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="ideas" id="ideas">
-    <div class="ancho">
-      <h2>Soluciones para salvarlo</h2>
-      <p class="intro">Propuestas de la gente y en qué va cada una. Las que tienen más 👍 suben en la lista.</p>
-      <div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las soluciones…</p></div>
-      <p><a class="enlace" href="#proponer">Propón la tuya</a></p>
-    </div>
-  </section>
-
-  <section class="proponer" id="aportar">
-    <div class="ancho dos">
+        </div>
+      </details>
+      <details class="tema" id="movimiento">
+        <summary>Visitas y cambios de esta página</summary>
+        <div class="cuerpo">
+    <div class="dos">
       <div>
-        <h2>Manda un dato</h2>
-        <p>Algo que viste, una medición, un informe o un error en la página. No necesitas cuenta.</p>
-        <p>Lo revisamos antes de publicar nada. No escribas nombres, teléfonos ni otros datos personales.</p>
-      </div>
-      <form id="form-dato">
-        <label for="dato">Qué viste o qué dato tienes</label>
-        <textarea id="dato" name="dato" rows="4" required minlength="10" maxlength="3000"></textarea>
-        <label for="fuente">Link a la fuente <span>(opcional)</span></label>
-        <input id="fuente" name="fuente" maxlength="500" autocomplete="off">
-        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-        <button class="boton" type="submit">Enviar</button>
-        <p class="chico" role="status"></p>
-      </form>
-    </div>
-  </section>
-
-  <section class="proponer" id="proponer">
-    <div class="ancho dos">
-      <div>
-        <h2>Propón la tuya</h2>
-        <p>No tienes que ser experto. Sirve una técnica de limpieza, una forma de fiscalizar mejor, un contacto o una pregunta bien hecha.</p>
-        <p>No necesitas cuenta. La revisamos y, si la publicamos, aparece en la lista de arriba sin tu nombre para que la gente la vote. Una inteligencia artificial externa nos ayuda a ordenarlas: no pongas datos personales.</p>
-        <p>¿Prefieres poner manos a la obra? <a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a>.</p>
-      </div>
-      <form id="form-idea">
-        <input type="hidden" name="tipo" value="idea">
-        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-        <label for="titulo">Tu idea en una frase</label>
-        <input id="titulo" name="title" required maxlength="120" autocomplete="off">
-        <label for="que">Cómo funcionaría</label>
-        <textarea id="que" name="que" rows="6" required maxlength="3000"></textarea>
-        <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
-        <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
-        <button class="boton" type="submit">Enviar idea</button>
-        <p class="chico" role="status"></p>
-      </form>
-    </div>
-  </section>
-
-  <section class="movimiento" id="movimiento">
-    <div class="ancho dos">
-      <div>
-        <h2>Cómo se mueve</h2>
         <dl class="cuentas">
           <div><dt>Visitas</dt><dd id="n-visitas">–</dd></div>
           <div><dt>Soluciones propuestas</dt><dd id="n-ideas">–</dd></div>
@@ -324,6 +341,9 @@
         <p><a class="enlace" href="{{REPO}}/commits/main">Ver el historial completo</a></p>
       </div>
     </div>
+        </div>
+      </details>
+    </div>
   </section>
 
   <section class="sumate" id="sumate">
@@ -334,21 +354,11 @@
         <h2>Súmate y mejora esta página</h2>
         <p class="intro">Cualquiera puede aportar información o cambiar la página. Todo se revisa antes de publicarse.</p>
       </div>
-      <div class="dos">
-        <ul class="formas">
+      <ul class="formas">
           <li><h3><a href="#aportar">Sube información</a></h3><p>Una medición, un informe oficial, un estudio o una corrección, siempre con el documento original.</p></li>
           <li><h3><a href="{{REPO}}/blob/main/CONTRIBUTING.md">Mejora la página</a></h3><p>Cambia un texto, el diseño o el código. Para los textos y los datos no necesitas programar.</p></li>
           <li><h3><a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a></h3><p>Tu tiempo, lo que sabes o un contacto que sirva.</p></li>
-        </ul>
-        <div>
-          <h3>Cómo se publica un aporte</h3>
-          <ol class="pasos">
-            <li>Lo envías desde esta página, sin cuenta. Si prefieres, por GitHub o por correo.</li>
-            <li>Quien administra el proyecto lo revisa.</li>
-            <li>Si lo aprueba, aparece en la página.</li>
-          </ol>
-        </div>
-      </div>
+      </ul>
     </div>
   </section>
 </main>

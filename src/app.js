@@ -30,10 +30,9 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tablero(raiz, lugares, { tipo, alTocar, alCrear, alListo, alElegir, icono, encuadre, masAgua }) {
   // El tablero de animales va dentro del mapa del río: cada uno toma solo lo suyo.
   const propios = (q) => [...raiz.querySelectorAll(q)].filter((x) => x.closest('.tablero') === raiz);
-  const botones = propios('.estaciones button');
   const paneles = propios('.panel');
   const caja = raiz.querySelector('.lienzo');
-  let mapa, moverAgua, marcas = [], grupoMarcas, actual = 0;
+  let mapa, moverAgua, marcas = [], grupoMarcas, actual = 0, movido = false;
   const propio = tipo === 'vida' ? 'vida' : 'agua';
   raiz.querySelector('.paneles').setAttribute('aria-live', 'polite');
   function pintar() {
@@ -46,31 +45,32 @@ function tablero(raiz, lugares, { tipo, alTocar, alCrear, alListo, alElegir, ico
   }
   function elegir(i, mover = true) {
     actual = i;
-    botones.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
     paneles.forEach((p, n) => { p.hidden = n !== i; });
     alElegir?.(i);
     pintar();
-    // En el celular, la fila de nombres se desliza hasta el elegido.
-    const fila = raiz.querySelector('.estaciones'), b = botones[i];
-    fila.scrollTo({ left: b.offsetLeft - fila.offsetLeft - 20 });
-    // Al elegir, el mapa no se mueve. Solo si alguien lo acercó y el punto quedó fuera, vuelve al río entero.
-    if (mapa && mover && !mapa.getBounds().pad(-.05).contains(lugares[i].en)) verTodo(!quieto);
+    // El punto elegido tiene que quedar a la vista, fuera de la ficha. Si nadie acercó el mapa, ya lo está.
+    if (mapa && mover && movido) mapa.panInside(lugares[i].en, { ...margenes(), animate: !quieto });
   }
   function verTodo(animate) {
-    const [puntos, opciones] = encuadre?.() ?? [[...trazado, geo.mina], { padding: [30, 44] }];
+    movido = false;
+    const [puntos, opciones] = encuadre();
     mapa.fitBounds(L.latLngBounds(puntos), { ...opciones, animate });
   }
   function crearMapa() {
     if (!window.L) return;
     caja.replaceChildren();
-    mapa = L.map(caja, { minZoom: 8, maxZoom: 14, zoomSnap: .25, scrollWheelZoom: false, zoomControl: false, maxBounds: L.latLngBounds([...trazado, ...geo.maipo]).pad(.6) });
-    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
+    mapa = L.map(caja, { minZoom: 8, maxZoom: 14, zoomSnap: .25, scrollWheelZoom: false, zoomControl: false, maxBounds: L.latLngBounds([...trazado, ...geo.maipo]).pad(1.3) });
+    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
     verTodo(false);
     mapa.on('resize', () => encuadrar());
     // La rueda acerca el mapa solo después de tocarlo, para no trabar la página.
     mapa.on('click dragstart', () => mapa.scrollWheelZoom.enable());
+    mapa.on('dragstart', () => { movido = true; });
+    caja.addEventListener('touchstart', (e) => { if (e.touches.length > 1) movido = true; }, { passive: true });
+    caja.addEventListener('wheel', () => { if (mapa.scrollWheelZoom.enabled()) movido = true; }, { passive: true });
+    caja.addEventListener('click', (e) => { if (e.target.closest('.leaflet-control-zoom')) movido = true; });
     caja.addEventListener('mouseleave', () => mapa.scrollWheelZoom.disable());
     const trazo = (p, className, weight) => L.polyline(p, { className, weight, interactive: false, smoothFactor: 1.6 }).addTo(mapa);
     const aguas = [...trazado, ...geo.maipo];
@@ -116,17 +116,16 @@ function tablero(raiz, lugares, { tipo, alTocar, alCrear, alListo, alElegir, ico
     avanzar(0);
   });
   caja?.addEventListener('pointerdown', () => { if (reloj) parar(); });
-  botones.forEach((b, i) => b.addEventListener('click', () => { parar(); alTocar(); elegir(i); }));
   // El mapa se crea al acercarse, para no pedir imágenes que nadie va a ver.
   if (caja) new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting) return;
     o.disconnect(); crearMapa();
     if (mapa && recorrer) recorrer.hidden = false;
   }, { rootMargin: '1200px' }).observe(caja);
-  return { elegir, pintar, parar, mostrar, verTodo: (animate = !quieto) => mapa && verTodo(animate), moverAgua: () => moverAgua?.() };
+  return { elegir, pintar, parar, mostrar, movido: () => movido, actual: () => actual, verTodo: (animate = !quieto) => mapa && verTodo(animate), moverAgua: () => moverAgua?.() };
 }
 // El agua corre por el río: hilos de luz que bajan en el sentido de la corriente, sobre los colores.
-// Parte sola. El botón de pausa del mapa la detiene, y se recuerda en este navegador.
+// Parte sola. El botón de pausa, en "Más", la detiene, y se recuerda en este navegador.
 // masAgua entrega otros trazos por donde también corre, como los canales.
 function corriente(mapa, caja, aguas, masAgua) {
   let corre = true;
@@ -200,16 +199,9 @@ function corriente(mapa, caja, aguas, masAgua) {
   }
   medir();
   mapa.on('moveend resize viewreset', medir);
-  const Pausa = L.Control.extend({ options: { position: innerWidth < 992 ? 'topleft' : 'bottomleft' }, onAdd() {
-    const barra = L.DomUtil.create('div', 'leaflet-bar'), b = L.DomUtil.create('button', 'pausa', barra);
-    b.type = 'button';
-    const pintar = () => { b.textContent = corre ? '❚❚' : '►'; b.title = corre ? 'Pausar el movimiento' : 'Reanudar el movimiento'; b.setAttribute('aria-label', b.title); };
-    L.DomEvent.disableClickPropagation(barra);
-    b.addEventListener('click', () => { corre = !corre; pintar(); try { localStorage.setItem('pausa', corre ? 'no' : 'si'); } catch { /* sin almacenamiento */ } });
-    pintar();
-    return barra;
-  } });
-  new Pausa().addTo(mapa);
+  const pausa = $('#pausa'), pintarPausa = () => { pausa.textContent = corre ? 'Pausar el movimiento' : 'Reanudar el movimiento'; };
+  pausa.addEventListener('click', () => { corre = !corre; pintarPausa(); try { localStorage.setItem('pausa', corre ? 'no' : 'si'); } catch { /* sin almacenamiento */ } });
+  pintarPausa();
   // Mientras se baja por la página o se mueve el mapa, las animaciones esperan: así responde más rápido.
   let ocupado = 0, moviendo = false, fin = 0;
   const frenar = () => {
@@ -236,49 +228,83 @@ function corriente(mapa, caja, aguas, masAgua) {
   return medir;
 }
 
-// Un solo mapa con todo. Lo que se toca o se elige cambia solo la ficha: del agua, de los animales o de las verduras.
-let modo = 'agua';
-const ENLACES = { '#tablero-rio': 'agua', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
-const figura = $('#tablero-rio .mapa');
+// Un solo mapa con todo. Al tocar algo se abre su ficha: una a la vez, y ninguna mientras no se toque nada.
+let modo = '';
+const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna' };
+const ENLACES = { '#tablero-rio': '', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
+const figura = $('#tablero-rio .mapa'), carta = $('#carta');
 function verModo(m) {
   if (m !== 'frutas') frutas.volver();
   if (m === modo) return;
   modo = m;
   mapaRio.parar();
-  $('#resumen').hidden = m !== 'agua';
-  $('#tablero-vida').hidden = m !== 'vida';
-  $('#ficha-fruta').hidden = m !== 'frutas';
+  carta.hidden = !m;
+  carta.scrollTop = 0;
+  carta.parentElement.classList.toggle('con-carta', Boolean(m));
+  for (const [k, q] of Object.entries(FICHAS)) $(q).hidden = k !== m;
+  verOpciones(false);
   mapaRio.pintar();
   mapaVida.pintar();
   frutas.acomodar();
   mapaL?.closePopup();
+  // En el celular la ficha ocupa la parte de abajo: el río se acomoda para seguir completo a la vista.
+  if (angosto() && !marcada && !mapaRio.movido() && !frutas.alejado()) mapaRio.verTodo();
+}
+function cerrarFicha() {
+  if (modo === 'comuna') elegirComuna('');
+  else verModo(marcada ? 'comuna' : '');
+}
+$('#cerrar').addEventListener('click', cerrarFicha);
+function verOpciones(ver) {
+  $('#opciones').hidden = !ver;
+  $('#mas').setAttribute('aria-expanded', ver);
+}
+$('#mas').addEventListener('click', () => { const ver = $('#opciones').hidden; if (ver && angosto()) verModo(''); verOpciones(ver); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('#opciones').hidden) { verOpciones(false); $('#mas').focus(); } else if (modo) cerrarFicha();
+});
+figura.addEventListener('pointerdown', () => verOpciones(false));
+// Lo que tapan el título, los botones y la ficha: el río se encuadra en lo que queda libre.
+function margenes() {
+  if (!angosto()) return { paddingTopLeft: [400, 70], paddingBottomRight: [80, 50] };
+  return modo
+    ? { paddingTopLeft: [24, 34], paddingBottomRight: [34, carta.offsetHeight + 46] }
+    : { paddingTopLeft: [24, $('.lema').offsetHeight + 44], paddingBottomRight: [34, 84] };
 }
 function encuadrar() {
   if (!frutas.alejado()) mapaRio.verTodo(false);
 }
-// Los enlaces al mapa abren la ficha que corresponde.
+const alMapa = () => $('#tablero-rio').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+// Los enlaces al mapa abren la ficha que corresponde. Los demás despliegan el tema donde está lo que buscan.
 function abrirDesdeEnlace() {
   const m = ENLACES[location.hash];
-  if (!m) return;
-  verModo(m);
-  $('#ver-capas').scrollIntoView({ behavior: 'auto' });
+  if (m !== undefined) {
+    verModo(m);
+    $('#tablero-rio').scrollIntoView({ behavior: 'auto' });
+    return;
+  }
+  const destino = document.getElementById(location.hash.slice(1));
+  if (!destino?.closest('details')) return;
+  for (let d = destino.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  destino.scrollIntoView({ behavior: 'auto' });
 }
 addEventListener('hashchange', abrirDesdeEnlace);
-document.addEventListener('click', (e) => { if (e.target.closest('a')?.getAttribute('href') === location.hash) setTimeout(abrirDesdeEnlace); });
+document.addEventListener('click', (e) => { if (location.hash && e.target.closest('a')?.getAttribute('href') === location.hash) setTimeout(abrirDesdeEnlace); });
 
 // Mapa del río: un color según cuántas veces se supera el máximo para riego.
 const cifra = (v) => fmt(v, v < 1.1 ? 2 : v < 10 ? 1 : 0);
 const trazado = [...geo.sanFrancisco, ...geo.rio];
 let tramos, mapaL;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
-const EN_MAPA = [['cesto', 'Frutas y verduras que salen de esa zona'], ['via', 'Camino de la que elijas hasta los mercados']];
+const EN_MAPA = [['cesto', 'Frutas y verduras que salen de esa zona. Toca una para ver cuáles'], ['via', 'Camino de la que elijas hasta los mercados']];
 const LEYENDA = {
   metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego'], ...EN_MAPA],
   ph: [['n0', 'pH dentro de la norma'], ['n3', 'pH fuera de la norma'], ['gris', 'No se mide en vivo'], ...EN_MAPA],
   vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
-function leyenda(raiz, id) {
-  raiz.querySelector('.leyenda').replaceChildren(...LEYENDA[id].map(([clase, texto]) => {
+function leyenda(caja, id) {
+  caja.replaceChildren(...LEYENDA[id].map(([clase, texto]) => {
     const s = crear('span', texto);
     s.prepend(crear('i', '', clase));
     return s;
@@ -340,17 +366,19 @@ function tenir() {
     }
   });
 }
-// En cada botón, lo peor que se midió de ese metal.
-function pintarCapas() {
-  capas.forEach((b) => {
-    const id = b.dataset.capa;
-    if (id === 'ph') { b.querySelector('b').textContent = phVisto === null ? '' : fmt(phVisto, 2); return; }
-    const peor = Math.max(...geo.estaciones.map((e) => pasado(e, id)));
-    const medido = geo.estaciones.some((e) => { const m = vista(e, id); return m && m.fecha >= DERRAME && reciente(m); });
-    b.querySelector('b').textContent = peor > 1 ? `${cifra(peor)}×` : medido ? 'bajo' : 'sin datos';
-    b.className = medido || peor > 1 ? nivel(peor) : '';
-  });
-  tenir();
+// Una frase dice lo peor que se midió de lo elegido, dónde y cuándo.
+function pintarFrase() {
+  const frase = $('#frase');
+  $('.escala').hidden = capa === 'ph';
+  if (capa === 'ph') {
+    frase.textContent = phVisto === null ? 'Cargando la última medición…' : `${fmt(phVisto, 2)} en Los Almendros, el ${fecha(tVisto)}. ${juicio(phVisto)}.`;
+    return;
+  }
+  const medidos = geo.estaciones.map((e) => ({ e, v: pasado(e, capa), m: vista(e, capa) })).filter(({ m }) => m && m.fecha >= DERRAME && reciente(m));
+  const peor = medidos.sort((a, b) => b.v - a.v)[0];
+  if (!peor) frase.textContent = dia ? `no se midió en el río el ${fecha(dia)}.` : 'no tiene mediciones recientes en el río.';
+  else if (peor.v <= 1) frase.textContent = `bajo el máximo para riego en ${dia ? `lo medido el ${fecha(dia)}` : 'las últimas muestras del río'}.`;
+  else frase.replaceChildren('hasta ', crear('strong', `${cifra(peor.v)} veces`), ` el máximo para riego. Lo más alto: ${peor.e.nombre}, ${fecha(peor.m.fecha, false)}.`);
 }
 // Los números van a un lado y otro del río, para que quepan con el río entero a la vista.
 const LADOS = { 'Río San Francisco': 'derecha', 'San Enrique': 'arriba', Providencia: 'arriba', 'Quinta Normal': 'arriba', Pudahuel: 'izquierda', Maipú: 'derecha', Vitacura: 'abajo corrido' };
@@ -369,22 +397,6 @@ function marcaRio(e) {
   const v = veces(m, capa);
   const clase = m.fecha < DERRAME ? 'viejo' : `${pasa(m, capa) ? `tox ${nivel(v)}` : 'n0'}${reciente(m) ? '' : ' antigua'}`;
   return { html: `<span>${m[capa].bajo ? '&lt;' : ''}${cifra(v)}×<small>${fecha(m.fecha, false)}</small></span><b>${e.nombre}</b>`, clase };
-}
-// La ficha sobre el mapa se puede achicar, para ver el río completo. Se recuerda en la próxima visita.
-{
-  const b = $('#achicar'), vistaRio = b.parentElement;
-  let chica = false;
-  try { chica = localStorage.getItem('ficha') === 'chica'; } catch { /* sin almacenamiento */ }
-  const pintar = () => {
-    vistaRio.classList.toggle('chica', chica);
-    $('#resumen').scrollTop = 0;
-    b.setAttribute('aria-expanded', !chica);
-    b.title = chica ? 'Agrandar el resumen' : 'Achicar el resumen';
-    b.setAttribute('aria-label', b.title);
-  };
-  b.addEventListener('click', () => { chica = !chica; pintar(); try { localStorage.setItem('ficha', chica ? 'chica' : 'grande'); } catch { /* sin almacenamiento */ } });
-  b.hidden = false;
-  pintar();
 }
 const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
   tipo: 'rio',
@@ -415,18 +427,16 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
     $('#ver-capas').hidden = false;
   },
 });
-// En el celular el mapa parte en el Mapocho; el botón lo aleja hasta el mar.
+// El mapa parte en el Mapocho; un botón lo aleja hasta el mar.
 let hastaElMar = false;
 function angosto() { return innerWidth < 992; }
-function encuadreRio() {
-  return angosto() && !hastaElMar
-    ? [[...trazado, geo.mina], { padding: [30, 44] }]
-    : [[...trazado, ...geo.maipo, geo.mina], { padding: angosto() ? [18, 24] : [40, 46] }];
-}
+const encuadreRio = () => [[...trazado, geo.mina, ...(hastaElMar ? geo.maipo : [])], margenes()];
 $('#hasta-mar').addEventListener('click', (e) => {
   hastaElMar = !hastaElMar;
-  frutas.volver();
+  figura.classList.toggle('con-mar', hastaElMar);
   elegirComuna('', false);
+  verModo('');
+  verOpciones(false);
   mapaL.closePopup();
   e.currentTarget.textContent = hastaElMar ? 'Ver solo el Mapocho' : 'Ver hasta el mar';
   mapaRio.verTodo();
@@ -465,25 +475,19 @@ function elegirComuna(nombre, mover = true) {
     const fuera = [[-36, -74], [-36, -67], [-31, -67], [-31, -74]];
     L.polygon([fuera, ...c.borde], { pane: 'comunas', className: 'velo', stroke: false, interactive: false, smoothFactor: .6 }).addTo(limites);
     L.polygon(c.borde, { pane: 'comunas', className: 'limite-elegido', weight: 3.5, fill: false, interactive: false, smoothFactor: .6 }).addTo(limites);
-    // En pantallas grandes, la comuna queda en el espacio libre entre la ficha del punto y la de la comuna.
-    const orilla = angosto() ? { padding: [24, 24] } : { paddingTopLeft: [350, 40], paddingBottomRight: [330, 40] };
-    // La ficha del punto acompaña a la comuna: muestra su primer punto, si no estaba ya en uno de ella.
-    const elegido = [...document.querySelectorAll('#tablero-rio .estaciones button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true');
-    if (mover && modo === 'agua' && c.puntos.length && !c.puntos.includes(elegido)) { mapaRio.parar(); mapaRio.elegir(c.puntos[0], false); }
-    const vive = geo.lugares.findIndex((l) => l.comunas.includes(nombre));
-    if (mover && modo === 'vida' && vive >= 0) mapaVida.elegir(vive, false);
-    if (mover) mapaL.fitBounds(c.forma.getBounds(), { ...orilla, maxZoom: 13, animate: !quieto });
-  } else if (habia && mover) encuadrar();
+    verModo('comuna');
+    carta.scrollTop = 0;
+    if (mover) mapaL.fitBounds(c.forma.getBounds(), { ...margenes(), maxZoom: 13, animate: !quieto });
+  } else {
+    if (modo === 'comuna') verModo('');
+    if (habia && mover) encuadrar();
+  }
 }
 function pintarComuna() {
   const c = comunas.find((x) => x.nombre === marcada), ficha = $('#ficha-comuna');
-  ficha.hidden = !c;
   if (!c) return;
-  const quitar = crear('button', '×', 'quitar');
-  quitar.type = 'button'; quitar.title = 'Ver todas las comunas'; quitar.setAttribute('aria-label', quitar.title);
-  quitar.addEventListener('click', () => { elegirComuna(''); $('#limite').focus({ preventScroll: true }); });
   const rio = { dentro: 'El Mapocho pasa por esta comuna.', limite: 'El Mapocho pasa por el límite de esta comuna.' }[c.rio] ?? 'El Mapocho no pasa por esta comuna.';
-  ficha.replaceChildren(quitar, crear('h4', c.nombre), crear('p', rio));
+  ficha.replaceChildren(crear('h3', c.nombre), crear('p', rio));
   if (c.puntos.length) {
     const lista = crear('ul');
     lista.append(...c.puntos.map((i) => {
@@ -542,27 +546,37 @@ function pintarRed() {
     }
   }
 }
-document.querySelectorAll('#ver-capas button[data-ver]').forEach((b) => b.addEventListener('click', () => {
-  const ver = b.getAttribute('aria-pressed') !== 'true';
-  b.setAttribute('aria-pressed', ver);
-  const cual = b.dataset.ver;
-  if (cual === 'cosechas') frutas.verCosechas(ver);
-  else { if (ver) capaCanales.addTo(mapaL); else capaCanales.remove(); mapaRio.moverAgua(); }
-  $('#tablero-rio').classList.toggle(`con-${b.dataset.ver}`, ver);
-}));
-const capas = [...document.querySelectorAll('#tablero-rio .capas button')];
+// Encienden y apagan lo que va sobre el río. El río no se apaga nunca.
+const CAPAS = {
+  verduras: (ver) => { frutas.mostrar(ver); frutas.verCosechas(ver); if (!ver && modo === 'frutas') verModo(''); },
+  animales: (ver) => { mapaVida.mostrar(ver); if (!ver && modo === 'vida') verModo(''); frutas.acomodar(); },
+  canales: (ver) => { if (ver) capaCanales.addTo(mapaL); else capaCanales.remove(); mapaRio.moverAgua(); },
+};
+const botonCapa = (cual) => $(`#ver-capas [data-ver=${cual}]`);
+const seVe = (cual) => botonCapa(cual).getAttribute('aria-pressed') === 'true';
+function ponerCapa(cual, ver) {
+  if (!mapaL || ver === seVe(cual)) return;
+  botonCapa(cual).setAttribute('aria-pressed', ver);
+  CAPAS[cual](ver);
+  $('#tablero-rio').classList.toggle(`con-${cual}`, ver);
+}
+document.querySelectorAll('#ver-capas [data-ver]').forEach((b) => b.addEventListener('click', () => ponerCapa(b.dataset.ver, !seVe(b.dataset.ver))));
+$('#toxico').addEventListener('change', (e) => { verCapa(e.target.value); if (capa === 'ph' && modo) mapaRio.elegir(1); });
+$('#ir-a').addEventListener('change', (e) => { const i = e.target.value; if (i === '') return; e.target.value = ''; verModo('agua'); mapaRio.elegir(Number(i)); });
+$('#fecha').addEventListener('change', (e) => elegirDia(e.target.value));
 function verCapa(id) {
   if (capa === id && $('#tablero-rio').dataset.capa) return;
   capa = id;
   $('#tablero-rio').dataset.capa = figura.dataset.capa = id;
-  capas.forEach((b) => b.setAttribute('aria-pressed', b.dataset.capa === id));
-  leyenda($('#tablero-rio'), id === 'ph' ? 'ph' : 'metal');
-  if (id !== 'ph') $('#tablero-rio .leyenda').append(crear('strong', `Máximo de ${geo.toxicos[id].nombre.toLowerCase()} para riego: ${fmt(geo.toxicos[id].max, 3)} mg/L. No es el límite para beber.`));
+  $('#toxico').value = id;
+  leyenda($('.leyenda'), id === 'ph' ? 'ph' : 'metal');
+  if (id !== 'ph') $('.leyenda').append(crear('strong', `Máximo de ${geo.toxicos[id].nombre.toLowerCase()} para riego: ${fmt(geo.toxicos[id].max, 3)} mg/L. No es el límite para beber.`));
   if (!fechasDe(id).includes(dia)) dia = '';
   pintarTodo();
 }
 function pintarTodo() {
-  pintarCapas();
+  pintarFrase();
+  tenir();
   pintarFechas();
   pintarFichas();
   pintarCanales();
@@ -581,25 +595,17 @@ let canalesSolos = false;
 function elegirDia(d) {
   dia = d;
   // Si ese día solo se midieron canales, se muestran; al cambiar de día se vuelven a apagar.
-  const canal = $('#ver-capas [data-ver=canales]'), visto = canal.getAttribute('aria-pressed') === 'true';
   const soloCanales = d !== '' && !geo.estaciones.some((e) => delDia(e, capa, d).length);
-  if (soloCanales && !visto) { canal.click(); canalesSolos = true; }
-  else if (!soloCanales && canalesSolos) { if (visto) canal.click(); canalesSolos = false; }
+  if (soloCanales && !seVe('canales')) { ponerCapa('canales', true); canalesSolos = true; }
+  else if (!soloCanales && canalesSolos) { ponerCapa('canales', false); canalesSolos = false; }
   pintarTodo();
 }
 function pintarFechas() {
   const dias = fechasDe(capa);
-  const fila = $('#fechas');
-  fila.hidden = $('#comparar').hidden = !dias.length;
+  $('#fechas').hidden = $('#comparar').hidden = !dias.length;
   if (!dias.length) return;
-  const corre = fila.scrollLeft;
-  fila.replaceChildren(...['', ...dias].map((d) => {
-    const b = crear('button', d ? fecha(d) : 'Lo último de cada punto');
-    b.type = 'button'; b.dataset.dia = d;
-    b.setAttribute('aria-pressed', d === dia);
-    return b;
-  }));
-  fila.scrollLeft = corre;
+  $('#fecha').replaceChildren(...['', ...dias].map((d) => { const o = crear('option', d ? fecha(d) : 'Lo último de cada punto'); o.value = d; return o; }));
+  $('#fecha').value = dia;
   // Tabla: lugares hacia abajo, en el orden del río, y fechas hacia el lado.
   $('#comparar-texto').textContent = `Cuántas veces se pasó el ${geo.toxicos[capa].nombre.toLowerCase()} del máximo para riego. Toca una fecha para verla en el mapa.`;
   const cabeza = crear('tr');
@@ -643,25 +649,23 @@ function pintarFechas() {
   thead.append(cabeza);
   $('#comparar-tabla').replaceChildren(thead, grupo('En el río', rio), ...(comparables.length ? [grupo('En canales medidos más de un día', comparables)] : []));
 }
-$('#tablero-rio').addEventListener('click', (e) => {
+document.addEventListener('click', (e) => {
   const marcado = e.target.closest('button[data-dia]');
   if (marcado) {
     const { dia: d, punto, canal } = marcado.dataset, lejos = marcado.closest('#comparar');
     elegirDia(d);
-    if (punto) mapaRio.elegir(Number(punto));
+    if (punto) { verModo('agua'); mapaRio.elegir(Number(punto)); }
     if (canal) {
-      const boton = $('#ver-capas [data-ver=canales]');
-      if (boton.getAttribute('aria-pressed') !== 'true') { boton.click(); canalesSolos = true; }
+      verModo('');
+      if (!seVe('canales')) { ponerCapa('canales', true); canalesSolos = true; }
       puntosCanal[canal]?.openPopup();
     }
     // Desde la tabla se vuelve al mapa, que está más arriba.
-    if (lejos) $('#fechas').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+    if (lejos) alMapa();
     return;
   }
   const id = e.target.closest('button[data-capa]')?.dataset.capa;
-  if (!id) return;
-  verCapa(id);
-  if (id === 'ph') mapaRio.elegir(1);
+  if (id) verCapa(id);
 });
 
 // Mapa de flora y fauna.
@@ -675,10 +679,9 @@ const mapaVida = tablero($('#tablero-vida'), geo.lugares, {
   icono: (l) => {
     const x = l.grupos[grupo], lado = CORRIDO[l.nombre] ?? '';
     if (!x) return { html: `<span></span><b>${l.nombre}</b>`, clase: `sin ${lado}` };
-    return { html: `<span>${x.foto ? `<img src="/fotos/especies/${x.foto}.webp" alt="">` : ''}</span><b>${l.nombre}</b>`, clase: `foto ${x.tipo} ${lado}` };
+    return { html: `<span>${x.foto ? `<img src="/fotos/especies/${x.foto}.webp" alt="">` : '🐾'}</span><b>${l.nombre}</b>`, clase: `foto ${x.tipo} ${lado}` };
   },
 });
-const vidaBotones = [...document.querySelectorAll('#tablero-vida .estaciones button')];
 function verGrupo(g) {
   grupo = g;
   $('#grupo').value = g;
@@ -693,17 +696,14 @@ function verGrupo(g) {
     v.classList.toggle('filtrada', g !== 'todos');
     v.hidden = especies.every((x) => x.hidden);
   });
-  vidaBotones.forEach((b, n) => b.classList.toggle('medido', Boolean(geo.lugares[n].grupos[g])));
-  const elegido = vidaBotones.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   const primero = geo.lugares.findIndex((l) => l.grupos[g]);
-  if (elegido >= 0 && !geo.lugares[elegido].grupos[g] && primero >= 0) mapaVida.elegir(primero);
+  if (!geo.lugares[mapaVida.actual()].grupos[g] && primero >= 0) mapaVida.elegir(primero);
   else mapaVida.pintar();
 }
 $('#grupo').addEventListener('change', (e) => {
-  const g = e.target.value;
-  mapaVida.mostrar(g !== '');
-  verModo(g ? 'vida' : 'agua');
-  if (g) verGrupo(g);
+  ponerCapa('animales', true);
+  verModo('vida');
+  verGrupo(e.target.value);
   frutas.acomodar();
 });
 document.querySelectorAll('.ver-mas').forEach((b) => b.addEventListener('click', () => {
@@ -714,10 +714,10 @@ document.querySelectorAll('.ver-mas').forEach((b) => b.addEventListener('click',
 }));
 document.querySelectorAll('.mortalidad button').forEach((b) => b.addEventListener('click', () => {
   if (grupo === 'todos') verGrupo(b.parentElement.dataset.grupo);
-  mapaVida.mostrar(true);
+  ponerCapa('animales', true);
   verModo('vida');
   mapaVida.elegir(Number(b.dataset.lugar));
-  $('#ver-capas').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+  alMapa();
 }));
 
 // Ficha de un punto: qué tan pasado está hoy el metal elegido y quién lo ha medido.
@@ -739,9 +739,9 @@ function pintarFichas() {
   geo.estaciones.forEach((e, n) => {
     const caja = document.querySelectorAll('#tablero-rio .ficha')[n];
     if (capa === 'ph') {
-      caja.replaceChildren(crear('p', e.nombre === 'Los Almendros'
-        ? 'Aquí está la única estación en vivo. Mueve la línea de tiempo de abajo para ver cómo cambió el pH.'
-        : 'Aquí el pH no se mide en vivo. Elige un metal para ver sus análisis.'));
+      const p = crear('p', e.nombre === 'Los Almendros' ? 'Aquí está la única estación en vivo. ' : 'Aquí el pH no se mide en vivo. Elige un metal para ver sus análisis.');
+      if (e.nombre === 'Los Almendros') p.append(enlace('Ver cómo cambió el pH', '#estacion'));
+      caja.replaceChildren(p);
       return;
     }
     const nombre = geo.toxicos[capa].nombre.toLowerCase();
@@ -893,7 +893,7 @@ function iniciarTiempo(datos) {
     $('#sales').textContent = ce === null ? 'Sin dato' : `${fmt(ce, 0)} µS/cm`;
     $('#turbiedad').textContent = tu === null ? 'Sin dato' : `${fmt(tu, 0)} NTU`;
     rio.style.setProperty('--agua', color(ph));
-    if (tVisto !== t) { phVisto = ph; tVisto = t; $('.capas [data-capa=ph] b').textContent = fmt(ph, 2); if (capa === 'ph') mapaRio.pintar(); }
+    if (tVisto !== t) { phVisto = ph; tVisto = t; if (capa === 'ph') { mapaRio.pintar(); pintarFrase(); } }
     $('.ph').classList.toggle('fuera', ph < 6.5 || ph > 8.5);
     cursor.setAttribute('x1', x); cursor.setAttribute('x2', x);
     pista.setAttribute('aria-valuetext', `${fecha(t)}, pH ${fmt(ph, 2)}, ${juicio(ph).toLowerCase()}`);
@@ -1275,7 +1275,7 @@ const frutas = (() => {
     camiones = [];
     hechos = {};
     if (!puesto) return mapaRio.moverAgua();
-    const t = mapa.getSize(), orilla = angosto() ? 8 : 350;
+    const t = mapa.getSize(), orilla = angosto() ? 8 : 390;
     const seVe = (p) => p.x > orilla && p.x < t.x - 8 && p.y > 6 && p.y < t.y - 6;
     rutas.forEach(({ trazo, nombre }, k) => {
       const enCaja = trazo.map((p) => mapa.latLngToContainerPoint(p));
@@ -1330,9 +1330,9 @@ const frutas = (() => {
   let turno = 0, letreros = [];
   const acomodar = () => { if (!mapa) return; cancelAnimationFrame(turno); turno = requestAnimationFrame(ordenar); };
   const ordenar = () => {
-    const base = caja.getBoundingClientRect(), t = mapa.getSize();
+    const base = caja.getBoundingClientRect(), t = mapa.getSize(), libre = margenes();
     const enBase = (e) => { const x = e.getBoundingClientRect(); return { x: x.left - base.left, y: x.top - base.top, w: x.width, h: x.height }; };
-    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...(angosto() ? [] : document.querySelectorAll('#resumen,#resumen-vida,#ficha-fruta,#ficha-comuna'))].map(enBase).filter((x) => x.w > 0);
+    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...document.querySelectorAll('.lema,.carta,.ver-capas')].map(enBase).filter((x) => x.w > 0);
     for (const e of geo.estaciones) { const p = mapa.latLngToContainerPoint(e.en); ocupado.push({ x: p.x - 9, y: p.y - 9, w: 18, h: 18 }); }
     const cruce = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const poner = (marca, sitios, obligado) => {
@@ -1360,7 +1360,7 @@ const frutas = (() => {
       const p = g.en && mapa.latLngToContainerPoint(g.en);
       const seVe = !p || (p.x > 0 && p.y > 0 && p.x < t.x && p.y < t.y);
       if (!seVe || viaje) { const e = g.marca.getElement(); if (e) e.style.visibility = 'hidden'; continue; }
-      poner(g.marca, p ? cerca(p, angosto() ? 60 : 90) : fila(g.clave === 'norte' ? 24 : t.y - 44, g.clave === 'norte' ? 22 : -22), true);
+      poner(g.marca, p ? cerca(p, angosto() ? 60 : 90) : fila(g.clave === 'norte' ? libre.paddingTopLeft[1] - 18 : t.y - libre.paddingBottomRight[1] + 14, g.clave === 'norte' ? 22 : -22), true);
     }
     for (const l of letreros) poner(l.marca, l.sitios, false);
   };
@@ -1425,7 +1425,7 @@ const frutas = (() => {
     viaje = true;
     mapa.setMaxBounds(null);
     mapa.setMinZoom(3);
-    mapa.fitBounds(cabe.pad(.02).extend(L.latLngBounds(trazado)), { paddingTopLeft: [angosto() ? 24 : 370, 34], paddingBottomRight: [angosto() ? 40 : 330, 34], animate: false });
+    mapa.fitBounds(cabe.pad(.02).extend(L.latLngBounds(trazado)), { ...margenes(), animate: false });
   };
   const volver = () => {
     if (!viaje) return;
@@ -1433,7 +1433,7 @@ const frutas = (() => {
     if (mercado !== 'Santiago') { mercado = 'Santiago'; pintar(); }
     mapaRio.verTodo(false);
     mapa.setMinZoom(8);
-    mapa.setMaxBounds(L.latLngBounds([...trazado, ...geo.maipo]).pad(.6));
+    mapa.setMaxBounds(L.latLngBounds([...trazado, ...geo.maipo]).pad(1.3));
     if (datos) ficha();
   };
   const boton = (texto, alTocar, clase) => { const b = crear('button', texto, clase); b.type = 'button'; b.addEventListener('click', alTocar); return b; };
@@ -1462,6 +1462,7 @@ const frutas = (() => {
     // Si todo viene de la misma región del mercado, no hay camino que dibujar.
     const cerca = !rutas.length && x.de.every((o) => o.tipo !== 'importado') ? [crear('p', `Llega desde la misma región donde están los mercados de ${mercado}.`)] : [];
     cartel.replaceChildren(titulo, ul, ...cerca, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
+    if (x.de.some((o) => o.tipo === 'rm')) cartel.append(crear('p', 'Que venga de la Región Metropolitana no significa que se riegue con el Mapocho.', 'chico'));
     // Lo que parte fuera del mapa se puede ver completo.
     if (viaje || rutas.length) cartel.append(boton(viaje ? 'Volver al Mapocho' : 'Ver el recorrido completo', () => {
       if (viaje) volver(); else { alejar(); ficha(); }
@@ -1480,7 +1481,7 @@ const frutas = (() => {
     const nota = g.clave === 'rm' ? 'ODEPA solo dice que vienen de la región, sin la comuna. Toca una para ver su camino.' : 'Esto llegó desde aquí a los mercados en los últimos 30 días. Toca una para ver su camino.';
     cartel.replaceChildren(crear('h3', g.nombre), crear('p', nota, 'chico'), ul);
   };
-  const verFruta = (p) => { elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
+  const verFruta = (p) => { ponerCapa('verduras', true); elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
   const verZona = (k) => { zonaVista = k; verModo('frutas'); tejer(); ficha(); cartel.scrollTop = 0; };
   const verCosechas = (ver) => { conCosechas = ver; if (!mapa) return; if (ver) cestas.addTo(mapa); else cestas.remove(); if (ver) tejer(); else acomodar(); };
   const pintar = () => {
@@ -1512,7 +1513,7 @@ const frutas = (() => {
 cargarIdeas();
 cargarCambios();
 contarVisita();
-leyenda($('#tablero-vida'), 'vida');
+leyenda($('#leyenda-vida'), 'vida');
 verCapa('cobre');
 mapaRio.elegir(1, false);
 mapaVida.elegir(2, false);

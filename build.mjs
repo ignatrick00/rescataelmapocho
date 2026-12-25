@@ -137,8 +137,7 @@ const cuando = (f) => `<time datetime="${fechaISO(f)}">${esc(f)}</time>`;
 
 const valores = {
   GEO: JSON.stringify(geo).replace(/</g, '\\u003c'),
-  TOXICOS: Object.entries(TOXICOS).map(([k, t]) => `<button type="button" data-capa="${k}" aria-pressed="false"><i></i>${t.nombre} <b></b></button>`).join(''),
-  LUGARES: lugares.map((l) => `<li><button type="button" class="medido" aria-pressed="false">${esc(l.nombre)}</button></li>`).join(''),
+  TOXICOS: Object.entries(TOXICOS).map(([k, t]) => `<option value="${k}">${t.nombre}</option>`).join(''),
   GRUPOS: Object.entries({ todos: 'Todos', ...GRUPOS }).map(([k, nombre]) => `<option value="${k}">${nombre}</option>`).join(''),
   FICHAS: lugares.map((l) => {
     const bloque = (k, x) => `<div data-grupo="${k}"><p class="estado ${x.tipo}">${TIPOS[x.tipo]}</p><p>${esc(x.texto)}</p>${fotos(x.especies)}</div>`;
@@ -157,7 +156,7 @@ const valores = {
   REPO_API,
   INSTRUCCION: esc((await readFile('contenido/instruccion-ia.txt', 'utf8')).trim()),
   MAPA: svg,
-  ESTACIONES: rio.map((e) => `<li><button type="button" class="${e.medido ? 'medido' : ''}" aria-pressed="false">${esc(e.nombre)}</button></li>`).join(''),
+  ESTACIONES: rio.map((e, i) => `<option value="${i}">${esc(e.nombre)}</option>`).join(''),
   PANELES: rio.map((e) => `<article class="panel"><h3>${esc(e.nombre)}</h3><p class="chico">${esc(e.lugar)}. ${esc(e.texto)}</p><div class="ficha"></div></article>`).join(''),
   REPORTES: vida.reportes.map((x) => `<li><b>${cuando(x.fecha)}</b><p>${esc(x.texto)} <span class="chico">${link(x.fuente.nombre, x.fuente.url)}</span></p></li>`).join(''),
   ESPECIES: vida.especies.map((e) => `<li data-grupo="${e.grupo}"><img src="/fotos/especies/${esc(e.foto.archivo)}.webp" width="720" height="480" loading="lazy" alt="${esc(e.nombre)}"><p class="credito-foto">Foto: ${link(e.foto.autor, e.foto.url)}, ${link(e.foto.licencia, e.foto.licenciaUrl)}, recortada</p><div><p class="estado ${esc(e.estado)}">${ESTADOS[e.estado]}</p><h4>${esc(e.nombre)}</h4><p class="chico"><i>${esc(e.cientifico)}</i>${e.conservacion ? `. Conservación: ${esc(e.conservacion.toLowerCase())}` : ''}</p><p>${esc(e.texto)}</p><p class="chico">${e.fuentes.map((f) => link(f.nombre, f.url)).join(', ')}</p></div></li>`).join(''),
