@@ -561,7 +561,11 @@ function ponerCapa(cual, ver) {
   CAPAS[cual](ver);
   $('#tablero-rio').classList.toggle(`con-${cual}`, ver);
 }
-document.querySelectorAll('#ver-capas [data-ver]').forEach((b) => b.addEventListener('click', () => ponerCapa(b.dataset.ver, !seVe(b.dataset.ver))));
+document.querySelectorAll('#ver-capas [data-ver]').forEach((b) => b.addEventListener('click', () => {
+  // "Verduras" abre la lista para elegir una. Desde ahí mismo se pueden ocultar.
+  if (b.dataset.ver === 'verduras') frutas.verLista();
+  else ponerCapa(b.dataset.ver, !seVe(b.dataset.ver));
+}));
 $('#toxico').addEventListener('change', (e) => { verCapa(e.target.value); if (capa === 'ph' && modo) mapaRio.elegir(1); });
 $('#ir-a').addEventListener('change', (e) => { const i = e.target.value; if (i === '') return; e.target.value = ''; verModo('agua'); mapaRio.elegir(Number(i)); });
 $('#fecha').addEventListener('change', (e) => elegirDia(e.target.value));
@@ -1224,7 +1228,7 @@ const PLAZAS = { Santiago: [-33.478, -70.69], Arica: [-18.48, -70.31], 'La Seren
 const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], Brasil: [-15, -50], Colombia: [4, -74], Argentina: [-34.6, -66] };
 const frutas = (() => {
   const caja = figura.querySelector('.lienzo'), cartel = $('#ficha-fruta'), camino = $('#camino');
-  let datos, zonas, mercado = 'Santiago', elegida = 'Lechuga', zonaVista = '', mapa, capas, cargando, rutas = [], camiones = [], cabe, vias, cestas, grupos = [], conCosechas = true, puesto = false, viaje = false;
+  let datos, zonas, mercado = 'Santiago', elegida = 'Lechuga', zonaVista = '', mapa, capas, cargando, rutas = [], camiones = [], cabe, vias, cestas, grupos = [], conCosechas = true, puesto = false, viaje = false, enLista = false;
   const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
   // El centro del pedazo más grande de cada zona.
   const centro = (zona) => {
@@ -1451,6 +1455,7 @@ const frutas = (() => {
     if (!datos) return;
     const g = grupos.find((x) => x.clave === zonaVista);
     if (g) return fichaZona(g);
+    if (enLista) return fichaLista();
     if (!elegida) return cartel.replaceChildren(crear('h3', 'Frutas y verduras'), crear('p', 'Elige una en "Camino de" o toca una zona del mapa para ver qué sale de ahí.'), elegirMercado());
     const x = datos.mercados[mercado][elegida], titulo = crear('h3', `${DIBUJO[elegida] ?? '🌿'} ${elegida}`);
     if (!x) return cartel.replaceChildren(titulo, crear('p', `No llegó en el último mes a los mercados de ${mercado}.`), elegirMercado());
@@ -1469,7 +1474,7 @@ const frutas = (() => {
       if (viaje) volver(); else { alejar(); ficha(); }
       cartel.querySelector('.recorrido')?.focus({ preventScroll: true });
     }, 'recorrido'));
-    cartel.append(elegirMercado());
+    cartel.append(elegirMercado(), boton('Ver todas las verduras y frutas', () => abrirLista(), 'recorrido'));
   };
   const fichaZona = (g) => {
     const ul = crear('ul', '', 'productos');
@@ -1482,8 +1487,22 @@ const frutas = (() => {
     const nota = g.clave === 'rm' ? 'ODEPA solo dice que vienen de la región, sin la comuna. Toca una para ver su camino.' : 'Esto llegó desde aquí a los mercados en los últimos 30 días. Toca una para ver su camino.';
     cartel.replaceChildren(crear('h3', g.nombre), crear('p', nota, 'chico'), ul);
   };
-  const verFruta = (p) => { ponerCapa('verduras', true); elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
-  const verZona = (k) => { zonaVista = k; verModo('frutas'); tejer(); ficha(); cartel.scrollTop = 0; };
+  // Todo lo que llegó a los mercados, para elegir con un toque.
+  const fichaLista = () => {
+    const ul = crear('ul', '', 'productos todas');
+    ul.append(...Object.keys(datos.mercados[mercado]).sort((a, b) => a.localeCompare(b, 'es')).map((p) => {
+      const li = crear('li'), b = boton(`${DIBUJO[p] ?? '🌿'} ${p}`, () => { verFruta(p); carta.scrollTop = 0; });
+      b.setAttribute('aria-pressed', p === elegida);
+      li.append(b);
+      return li;
+    }));
+    cartel.replaceChildren(crear('h3', 'Verduras y frutas'), crear('p', 'Toca una para ver de dónde viene.', 'chico'), ul, elegirMercado(), boton('Ocultar del mapa', () => ponerCapa('verduras', false), 'recorrido'));
+  };
+  const abrirLista = () => { enLista = true; zonaVista = ''; ponerCapa('verduras', true); verModo('frutas'); if (mapa && datos && zonas) tejer(); ficha(); carta.scrollTop = 0; };
+  // El botón abre la lista y, si ya está abierta, la cierra.
+  const verLista = () => { if (modo === 'frutas' && enLista && !zonaVista) verModo(''); else abrirLista(); };
+  const verFruta = (p) => { ponerCapa('verduras', true); enLista = false; elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
+  const verZona = (k) => { enLista = false; zonaVista = k; verModo('frutas'); tejer(); ficha(); cartel.scrollTop = 0; };
   const verCosechas = (ver) => { conCosechas = ver; if (!mapa) return; if (ver) cestas.addTo(mapa); else cestas.remove(); if (ver) tejer(); else acomodar(); };
   const pintar = () => {
     if (!datos) return;
@@ -1509,7 +1528,7 @@ const frutas = (() => {
     pintar();
   };
   camino.addEventListener('change', () => verFruta(camino.value));
-  return { cargar, mostrar, acomodar, verCosechas, andar, pintarCamiones, camiones: () => camiones, volver, alejado: () => viaje };
+  return { cargar, mostrar, acomodar, verCosechas, verLista, andar, pintarCamiones, camiones: () => camiones, volver, alejado: () => viaje };
 })();
 cargarIdeas();
 cargarCambios();

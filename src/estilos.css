@@ -578,3 +578,6 @@ dialog form{border:0;padding:1.25rem 0 .5rem}
 dialog>.chico{color:var(--gris)}
 .comentarios summary{list-style:none}
 .comentarios summary::-webkit-details-marker{display:none}
+.ficha-fruta .todas{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .4rem;margin:.6rem -.4rem 0}
+.productos button[aria-pressed=true]{background:var(--azul);color:var(--blanco)}
+.recorrido{display:block}
