@@ -285,6 +285,7 @@ function abrirDesdeEnlace() {
     return;
   }
   const destino = document.getElementById(location.hash.slice(1));
+  if (destino?.tagName === 'DIALOG') { if (!destino.open) destino.showModal(); return; }
   if (!destino?.closest('details')) return;
   for (let d = destino.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   destino.scrollIntoView({ behavior: 'auto' });
@@ -986,6 +987,7 @@ function crear(tag, texto, clase) {
   return el;
 }
 const ESTADOS = [['lista', 'Lista'], ['en-marcha', 'En marcha'], ['en-estudio', 'En estudio']];
+const ETAPAS = ['propuesta', 'en-estudio', 'en-marcha', 'lista'];
 const tiene = (idea, etiqueta) => idea.labels.some((l) => l.name === etiqueta);
 function estado(idea) {
   if (idea.state === 'closed') return ESTADOS[0];
@@ -996,6 +998,11 @@ function resumen(texto) {
   const p = (texto ?? '').split(/\r?\n\s*\r?\n/).map((x) => x.trim()).find((x) => x && !/^(#|!|<|_No response_)/.test(x)) ?? '';
   const limpio = p.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`>]/g, '').replace(/\s+/g, ' ');
   return limpio.length > 260 ? `${limpio.slice(0, 260).replace(/\s\S*$/, '')}…` : limpio;
+}
+// Lo que la idea dice que necesita, si lo dice: "Buscamos", "Qué falta" o "Para discutir".
+function necesita(texto) {
+  const m = (texto ?? '').match(/\*\*(Buscamos|Qué falta|Para discutir):\*\*\s*([^\r\n]+)/);
+  return m && [m[1], m[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '')];
 }
 // Un voto por navegador en cada idea.
 const yaVotadas = () => { try { return JSON.parse(localStorage.getItem('votos')) ?? []; } catch { return []; } };
@@ -1017,7 +1024,6 @@ function botonVoto(idea) {
       idea.votos = idea.base + (await r.json()).total;
       try { localStorage.setItem('votos', JSON.stringify([...yaVotadas(), idea.id])); } catch { /* sin almacenamiento */ }
       pintar(true);
-      pintarCinta();
     } catch { /* se puede volver a intentar */ }
     b.disabled = false;
   });
@@ -1055,13 +1061,39 @@ function tarjeta(idea) {
   const h = crear('h3', idea.url ? '' : idea.titulo);
   if (idea.url) h.append(enlace(idea.titulo, idea.url));
   art.id = `idea-${idea.id}`;
+  // En qué va: una parte de la barra por cada etapa cumplida.
+  const etapa = crear('p', nombre, 'etapa'), barra = crear('span', '', 'avance');
+  barra.setAttribute('aria-hidden', 'true');
+  barra.append(...ETAPAS.map((_, n) => crear('i', '', n <= ETAPAS.indexOf(id) ? 'hecha' : '')));
+  etapa.prepend(barra);
+  if (idea.ayudan) etapa.append(crear('b', idea.ayudan === 1 ? '1 persona ayuda' : `${fmt(idea.ayudan)} personas ayudan`));
+  const falta = necesita(idea.texto), pide = crear('p', '', 'pide');
+  if (falta) pide.append(crear('strong', `${falta[0]}: `), falta[1]);
+  const ayudar = crear('button', 'Puedo ayudar', 'boton');
+  ayudar.type = 'button';
+  ayudar.setAttribute('aria-label', `Puedo ayudar: ${idea.titulo}`);
+  ayudar.addEventListener('click', () => ofrecer(idea));
   const acciones = crear('div', '', 'acciones-idea');
-  acciones.append(botonVoto(idea));
-  // Las ideas de GitHub además se pueden comentar allá.
-  acciones.append(comentar(idea));
-  if (idea.url) acciones.append(enlace(`Ver en GitHub${idea.enGitHub ? ` (${idea.enGitHub} comentarios)` : ''}`, idea.url));
-  art.append(crear('p', nombre, `estado ${id}`), h, crear('p', resumen(idea.texto)), acciones);
+  acciones.append(ayudar, botonVoto(idea), comentar(idea));
+  // Lo que necesita dice más que el resumen. La idea completa está en su título.
+  art.append(h, falta ? pide : crear('p', resumen(idea.texto), 'resumen'), etapa, acciones);
   return art;
+}
+// "Puedo ayudar" abre un solo formulario, que sabe de qué idea se trata.
+const ventana = $('#ayudar'), formAyuda = $('#form-ayuda');
+function ofrecer(idea) {
+  // Si se cambia de idea, el aviso de la anterior ya no corresponde.
+  if (formAyuda.elements.sobre.value !== idea.id) formAyuda.querySelector('[role="status"]').textContent = '';
+  formAyuda.elements.sobre.value = idea.id;
+  $('#ayudar-idea').textContent = idea.titulo;
+  ventana.showModal();
+  $('#ayuda').focus();
+}
+for (const v of document.querySelectorAll('dialog')) {
+  v.querySelector('.cerrar').addEventListener('click', () => v.close());
+  v.addEventListener('click', (e) => { if (e.target === v) v.close(); });
+  // Al cerrar se limpia la dirección, para que recargar no la abra de nuevo.
+  v.addEventListener('close', () => { if (location.hash === `#${v.id}`) history.replaceState(null, '', location.pathname); });
 }
 async function deGitHub(ruta) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/${ruta}`);
@@ -1074,53 +1106,17 @@ async function deAqui(ruta) {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-// La franja en movimiento: las propuestas ordenadas por 👍.
-let enCinta = [], antes = '';
-function pintarCinta() {
-  const cinta = $('#cinta');
-  const orden = [...enCinta].sort((a, b) => b.votos - a.votos);
-  const ahora = JSON.stringify(orden.map((i) => [i.id, i.votos]));
-  if (ahora === antes) return; // no reiniciar el movimiento si nada cambió
-  antes = ahora;
-  const items = orden.length
-    ? orden.map((i) => [`#idea-${i.id}`, i.estado[1], i.titulo, `👍 ${i.votos}   💬 ${i.comentarios.length || 'Comentar'}`])
-    : [['#proponer', 'Propuesta', 'Todavía no hay propuestas publicadas. Propón la primera', '→']];
-  const ul = crear('ul');
-  ul.append(...items.map(([destino, etiqueta, titulo, marca]) => {
-    const li = crear('li'), a = enlace('', destino);
-    a.append(crear('small', etiqueta), crear('strong', titulo), crear('b', marca));
-    // Al tocar la tarjeta se abren sus comentarios.
-    a.addEventListener('click', () => { const d = document.querySelector(`${destino} details`); if (d) d.open = true; });
-    li.append(a);
-    return li;
-  }));
-  const pausa = crear('button', '', 'cinta-pausa');
-  pausa.type = 'button';
-  const pintar = () => { pausa.textContent = cintaParada ? '►' : '❚❚'; pausa.setAttribute('aria-label', cintaParada ? 'Seguir rotando' : 'Pausar'); };
-  pausa.addEventListener('click', () => { cintaParada = !cintaParada; pintar(); });
-  pintar();
-  const caja = crear('div', '', 'ancho');
-  caja.append(ul, pausa);
-  cinta.replaceChildren(caja);
-  cinta.hidden = false;
-  pausa.hidden = ul.scrollWidth <= ul.clientWidth + 1;
-}
-// Ruedan de a una. Se detienen con el botón, o con el mouse o el teclado encima.
-let cintaParada = false;
-setInterval(() => {
-  const cinta = $('#cinta'), ul = cinta.querySelector('ul');
-  if (!ul || cintaParada || document.hidden || cinta.matches(':hover, :focus-within') || ul.scrollWidth <= ul.clientWidth + 1) return;
-  const paso = ul.children[1].offsetLeft - ul.children[0].offsetLeft;
-  const rodar = [...ul.children].map((li) => li.animate([{ transform: 'none' }, { transform: `translateX(${-paso}px)` }], { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)' }));
-  rodar[0].onfinish = () => ul.append(ul.firstElementChild);
-}, 3500);
+let publicadas = [];
 // Los 👍 de otras personas se ven sin recargar la página.
 setInterval(async () => {
-  if (document.hidden || !enCinta.length) return;
-  const { votos } = await deAqui(`/api/voto?ids=${enCinta.map((i) => i.id).join(',')}`).catch(() => ({}));
+  if (document.hidden || !publicadas.length) return;
+  const { votos } = await deAqui(`/api/voto?ids=${publicadas.map((i) => i.id).join(',')}`).catch(() => ({}));
   if (!votos) return;
-  for (const i of enCinta) i.votos = Math.max(i.votos, i.base + (votos[i.id] ?? 0));
-  pintarCinta();
+  for (const i of publicadas) {
+    i.votos = Math.max(i.votos, i.base + (votos[i.id] ?? 0));
+    const b = document.querySelector(`#idea-${i.id} .voto`);
+    if (b) b.textContent = `👍 ${i.votos}`;
+  }
 }, 60000);
 async function cargarIdeas() {
   const [github, propias] = await Promise.allSettled([deGitHub('issues?labels=idea&state=all&per_page=100'), deAqui('/api/ideas')]);
@@ -1138,14 +1134,19 @@ async function cargarIdeas() {
   for (const i of ideas) {
     i.votos = i.base + (votos[i.id] ?? 0);
     i.comentarios = propias.value?.comentarios?.[i.id] ?? [];
+    i.ayudan = propias.value?.ayudas?.[i.id] ?? 0;
   }
   ideas.sort((a, b) => b.votos - a.votos);
-  enCinta = ideas.slice(0, 12);
-  pintarCinta();
+  publicadas = ideas;
   $('#n-ideas').textContent = cuantos(ideas);
-  lista.replaceChildren(...(ideas.length
-    ? ideas.slice(0, 12).map(tarjeta)
-    : [crear('p', 'Todavía no hay soluciones publicadas. Propón la primera más abajo.')]));
+  if (!ideas.length) return lista.replaceChildren(crear('p', 'Todavía no hay ideas publicadas. Escribe la primera.'));
+  lista.replaceChildren(...ideas.map(tarjeta));
+  // Primero dos filas; el resto se abre con un botón.
+  const resto = [...lista.children].slice(8), todas = $('#ver-todas');
+  resto.forEach((x) => { x.hidden = true; });
+  todas.hidden = !resto.length;
+  todas.textContent = `Ver las ${ideas.length} ideas`;
+  todas.onclick = () => { resto.forEach((x) => { x.hidden = false; }); todas.hidden = true; resto[0].querySelector('a, button').focus(); };
 }
 async function cargarCambios() {
   try {
@@ -1176,7 +1177,7 @@ async function contarVisita() {
   } catch { /* queda el guion */ }
 }
 // Envío de datos e ideas sin cuenta. Si falla, el texto se queda en el formulario.
-for (const form of document.querySelectorAll('#form-dato, #form-idea')) {
+for (const form of document.querySelectorAll('#form-dato, #form-idea, #form-ayuda')) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const boton = form.querySelector('button'), aviso = form.querySelector('[role="status"]');
@@ -1186,12 +1187,12 @@ for (const form of document.querySelectorAll('#form-dato, #form-idea')) {
       const r = await fetch('/api/aporte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
       if (!r.ok) throw new Error(r.status);
       form.reset();
-      aviso.textContent = '¡Gracias! Lo vamos a revisar.';
+      aviso.textContent = form === formAyuda ? '¡Gracias! Recibimos tu ofrecimiento.' : '¡Gracias! Lo vamos a revisar.';
     } catch {
       const d = new FormData(form), esIdea = d.get('tipo') === 'idea';
-      const texto = [d.get('title'), d.get('que') ?? d.get('dato'), d.get('fuentes') || d.get('fuente')].filter(Boolean).join('\n\n');
+      const texto = [d.get('title'), d.get('que') ?? d.get('dato'), d.get('fuentes') || d.get('fuente') || d.get('contacto')].filter(Boolean).join('\n\n');
       const correo = crear('a', 'Mándalo por correo');
-      correo.href = `mailto:contacto@rescataelmapocho.cl?subject=${esIdea ? 'Idea' : 'Dato'}%20para%20el%20Mapocho&body=${encodeURIComponent(texto)}`;
+      correo.href = `mailto:contacto@rescataelmapocho.cl?subject=${esIdea ? 'Idea' : d.get('tipo') === 'ayuda' ? `Ayuda%20en%20${d.get('sobre')}` : 'Dato'}%20para%20el%20Mapocho&body=${encodeURIComponent(texto)}`;
       aviso.replaceChildren('No se pudo enviar desde aquí. ', correo, ': tu texto ya va escrito.');
     }
     boton.disabled = false;

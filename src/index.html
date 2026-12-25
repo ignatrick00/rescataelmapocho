@@ -82,50 +82,18 @@
     </div>
   </section>
 
-  <section class="hoy" id="hoy">
-    <div class="ancho">
-      <h2 class="oculto">Qué hacer hoy</h2>
-      <ul>
-        <li><b>No toques el agua del río</b>Ni la del San Francisco, el Mapocho o los canales que salen de ellos. Tampoco la uses para cocinar o lavar alimentos.</li>
-        <li><b>El agua de la llave es segura</b>En toda la región, según el Gobierno. No hace falta juntar agua.</li>
-        <li><b>Cuidado con las lechugas</b>Compra hidropónicas o regadas con agua de pozo o de origen conocido. <a href="#frutas">Por qué</a></li>
-      </ul>
-      <p class="chico">Información oficial del 23 y 24 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>. ¿Dudas de salud? Salud Responde, <a href="tel:6003607777">600 360 7777</a>.</p>
-    </div>
-  </section>
-
+  <!-- El mural: las ideas de la gente, justo bajo el mapa. Aquí no se junta plata, se junta gente. -->
   <section class="ideas" id="ideas">
     <div class="ancho">
-      <h2>Ideas para salvarlo</h2>
-      <div class="cinta" id="cinta" hidden></div>
-      <details class="tema" id="todas">
-        <summary>Ver todas y votar</summary>
-        <div class="cuerpo"><div id="lista-ideas" class="lista" aria-live="polite"><p>Cargando las ideas…</p></div></div>
-      </details>
-      <details class="tema" id="proponer">
-        <summary>Proponer una idea</summary>
-        <div class="cuerpo">
-    <div class="dos">
-      <div>
-        <p>No tienes que ser experto. Sirve una técnica de limpieza, una forma de fiscalizar mejor, un contacto o una pregunta bien hecha.</p>
-        <p>No necesitas cuenta. La revisamos y, si la publicamos, aparece en la lista de arriba sin tu nombre para que la gente la vote. Una inteligencia artificial externa nos ayuda a ordenarlas: no pongas datos personales.</p>
-        <p>¿Prefieres poner manos a la obra? <a href="{{REPO}}/issues/new?template=ayuda.yml">Ofrece tu ayuda</a>.</p>
-      </div>
-      <form id="form-idea">
-        <input type="hidden" name="tipo" value="idea">
-        <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-        <label for="titulo">Tu idea en una frase</label>
-        <input id="titulo" name="title" required maxlength="120" autocomplete="off">
-        <label for="que">Cómo funcionaría</label>
-        <textarea id="que" name="que" rows="6" required maxlength="3000"></textarea>
-        <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
-        <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
-        <button class="boton" type="submit">Enviar idea</button>
-        <p class="chico" role="status"></p>
-      </form>
-    </div>
+      <div class="titulo-mural">
+        <div>
+          <h2>Ideas para salvarlo</h2>
+          <p>Elige una y súmate con lo que sabes, tu tiempo o un contacto.</p>
         </div>
-      </details>
+        <a class="boton" href="#proponer">Escribir mi idea</a>
+      </div>
+      <div id="lista-ideas" class="mural" aria-live="polite"><p>Cargando las ideas…</p></div>
+      <p><button type="button" class="ver-todas" id="ver-todas" hidden></button></p>
       <details class="tema" id="aportar">
         <summary>Mandar un dato o corregir un error</summary>
         <div class="cuerpo">
@@ -147,6 +115,18 @@
     </div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="hoy" id="hoy">
+    <div class="ancho">
+      <h2 class="oculto">Qué hacer hoy</h2>
+      <ul>
+        <li><b>No toques el agua del río</b>Ni la del San Francisco, el Mapocho o los canales que salen de ellos. Tampoco la uses para cocinar o lavar alimentos.</li>
+        <li><b>El agua de la llave es segura</b>En toda la región, según el Gobierno. No hace falta juntar agua.</li>
+        <li><b>Cuidado con las lechugas</b>Compra hidropónicas o regadas con agua de pozo o de origen conocido. <a href="#frutas">Por qué</a></li>
+      </ul>
+      <p class="chico">Información oficial del 23 y 24 de diciembre de 2026. Puede cambiar: revisa el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a>. ¿Dudas de salud? Salud Responde, <a href="tel:6003607777">600 360 7777</a>.</p>
     </div>
   </section>
 
@@ -362,6 +342,41 @@
     </div>
   </section>
 </main>
+<dialog id="proponer" aria-labelledby="proponer-titulo">
+  <button type="button" class="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
+  <h2 id="proponer-titulo">Escribir mi idea</h2>
+  <p>No tienes que ser experto.</p>
+  <form id="form-idea">
+    <input type="hidden" name="tipo" value="idea">
+    <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+    <label for="titulo">Tu idea en una frase</label>
+    <input id="titulo" name="title" required maxlength="120" autocomplete="off">
+    <label for="que">Cómo funcionaría</label>
+    <textarea id="que" name="que" rows="3" required minlength="10" maxlength="3000"></textarea>
+    <label for="fuentes">Links o ejemplos <span>(opcional)</span></label>
+    <input id="fuentes" name="fuentes" maxlength="500" autocomplete="off">
+    <button class="boton" type="submit">Enviar idea</button>
+    <p class="chico" role="status"></p>
+  </form>
+  <p class="chico">La revisamos y, si la publicamos, aparece en el mural sin tu nombre. Una inteligencia artificial externa nos ayuda a ordenarlas: no pongas datos personales.</p>
+</dialog>
+<dialog id="ayudar" aria-labelledby="ayudar-titulo">
+  <button type="button" class="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
+  <h2 id="ayudar-titulo">Puedo ayudar</h2>
+  <p id="ayudar-idea"></p>
+  <form id="form-ayuda">
+    <input type="hidden" name="tipo" value="ayuda">
+    <input type="hidden" name="sobre">
+    <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+    <label for="ayuda">Con qué puedes ayudar</label>
+    <textarea id="ayuda" name="dato" rows="4" required minlength="4" maxlength="3000" placeholder="Sé de química, tengo tiempo los sábados, conozco a alguien…"></textarea>
+    <label for="contacto">Correo o teléfono para escribirte <span>(opcional)</span></label>
+    <input id="contacto" name="contacto" maxlength="120" autocomplete="email">
+    <button class="boton" type="submit">Ofrecer mi ayuda</button>
+    <p class="chico" role="status"></p>
+  </form>
+  <p class="chico">Tu mensaje y tu contacto no se publican. Los ve solo quien administra la página, para coordinar esta idea. Si quieres que los borremos, escribe a <a href="mailto:contacto@rescataelmapocho.cl">contacto@rescataelmapocho.cl</a>. No pedimos plata.</p>
+</dialog>
 <footer>
   <div class="ancho">
     <img class="logo-pie" src="/logo-completo.svg" width="160" height="157" alt="Mapocho, Santiago, Chile" loading="lazy">

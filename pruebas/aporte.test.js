@@ -41,7 +41,7 @@ test('un comentario queda pendiente y solo se muestra aprobado', async (t) => {
   assert.equal(guardado.title, 'Comentario en p2: Muy buena');
   const res = { setHeader() {}, status() { return this; }, json(j) { this.cuerpo = j; } };
   await ideas({ method: 'GET' }, res);
-  assert.deepEqual(res.cuerpo, { ideas: [], comentarios: { p2: ['Muy buena'] } });
+  assert.deepEqual(res.cuerpo, { ideas: [], comentarios: { p2: ['Muy buena'] }, ayudas: {} });
 });
 
 test('avisa si falta la configuración', async () => {
@@ -63,4 +63,23 @@ test('una idea entra como "Idea:" y solo se muestra con la etiqueta publicada', 
   const res = { setHeader() {}, status() { return this; }, json(j) { this.cuerpo = j; } };
   await ideas({ method: 'GET' }, res);
   assert.deepEqual(res.cuerpo.ideas, [{ id: 'p2', titulo: 'Humedales', texto: 'Probar humedales\nen la cuenca', estado: 'propuesta' }]);
+});
+
+test('de quien ofrece ayuda se publica solo el número, y solo si se aprobó', async (t) => {
+  process.env.APORTES_REPO = 'dueño/privado';
+  process.env.APORTES_TOKEN = 'de-prueba';
+  let guardada;
+  const fila = (number, labels) => ({ number, title: guardada.title, body: guardada.body, state: 'open', labels: labels.map((name) => ({ name })) });
+  t.mock.method(globalThis, 'fetch', async (url, op) => {
+    if (op.method === 'POST') { guardada = JSON.parse(op.body); return { ok: true }; }
+    return { ok: true, json: async () => [fila(7, []), fila(8, ['publicada'])] };
+  });
+  assert.equal((await enviar({ tipo: 'ayuda', dato: 'Sé de química' })).codigo, 400);
+  assert.equal((await enviar({ tipo: 'ayuda', sobre: 'g4', dato: 'Sé de química', contacto: 'ana@ejemplo.cl' })).codigo, 200);
+  assert.equal(guardada.title, 'Ayuda en g4: Sé de química');
+  assert.match(guardada.body, /\n    ana@ejemplo\.cl/);
+  const res = { setHeader() {}, status() { return this; }, json(j) { this.cuerpo = j; } };
+  await ideas({ method: 'GET' }, res);
+  assert.deepEqual(res.cuerpo, { ideas: [], comentarios: {}, ayudas: { g4: 1 } });
+  assert.doesNotMatch(JSON.stringify(res.cuerpo), /química|ejemplo/);
 });

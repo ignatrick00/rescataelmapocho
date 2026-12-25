@@ -10,14 +10,17 @@ export default async function handler(req, res) {
   if (!req.headers['content-type']?.startsWith('application/json')) return res.status(415).json({ error: 'Envía JSON' });
   const esIdea = req.body?.tipo === 'idea';
   const esComentario = req.body?.tipo === 'comentario';
+  const esAyuda = req.body?.tipo === 'ayuda';
   const sobre = limpiar(req.body?.sobre, 8);
-  if (esComentario && !/^[gp]\d{1,6}$/.test(sobre)) return res.status(400).json({ error: 'Idea desconocida' });
+  if ((esComentario || esAyuda) && !/^[gp]\d{1,6}$/.test(sobre)) return res.status(400).json({ error: 'Idea desconocida' });
   // "web" es un campo invisible: si viene lleno, lo llenó un robot.
   if (req.body?.web) return res.status(200).json({ ok: true });
   const texto = limpiar(esIdea ? req.body?.que : req.body?.dato, 3000);
   const fuente = limpiar(esIdea ? req.body?.fuentes : req.body?.fuente, 500);
+  // El contacto de quien ofrece ayuda queda solo en el repositorio privado. Nunca se publica.
+  const contacto = limpiar(req.body?.contacto, 120);
   const titulo = limpiar(esIdea ? req.body?.title : texto, 120).replace(/\s+/g, ' ');
-  if (texto.length < (esComentario ? 4 : 10) || !titulo) return res.status(400).json({ error: 'Cuéntanos un poco más' });
+  if (texto.length < (esComentario || esAyuda ? 4 : 10) || !titulo) return res.status(400).json({ error: 'Cuéntanos un poco más' });
   const { APORTES_REPO: repo, APORTES_TOKEN: token } = process.env;
   if (!repo || !token) return res.status(503).json({ error: 'El envío no está disponible' });
   try {
@@ -25,8 +28,10 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'rescataelmapocho' },
       body: JSON.stringify({
-        title: esComentario ? `Comentario en ${sobre}: ${titulo.slice(0, 60)}` : esIdea ? `Idea: ${titulo}` : `Dato: ${titulo.slice(0, 70)}`,
-        body: esComentario
+        title: esAyuda ? `Ayuda en ${sobre}: ${titulo.slice(0, 60)}` : esComentario ? `Comentario en ${sobre}: ${titulo.slice(0, 60)}` : esIdea ? `Idea: ${titulo}` : `Dato: ${titulo.slice(0, 70)}`,
+        body: esAyuda
+          ? `**Ayuda**\n\n${literal(texto)}\n\n**Contacto**\n\n${literal(contacto || 'No dejó')}`
+          : esComentario
           ? `**Comentario**\n\n${literal(texto)}`
           : `**${esIdea ? 'Idea' : 'Dato'}**\n\n${literal(texto)}\n\n**Fuente**\n\n${literal(fuente || 'Sin fuente')}`,
       }),

@@ -23,6 +23,12 @@ export default async function handler(req, res) {
       const sobre = i.title.match(/^Comentario en ([gp]\d+): /)?.[1];
       if (sobre) (comentarios[sobre] ??= []).push(texto(i.body?.replace(/\r\n/g, '\n')));
     }
+    // De quienes ofrecen ayuda sale solo cuántos aprobaste en cada idea: ni su mensaje ni su contacto.
+    const ayudas = {};
+    for (const i of publicadas) {
+      const sobre = i.title.match(/^Ayuda en ([gp]\d+): /)?.[1];
+      if (sobre) ayudas[sobre] = (ayudas[sobre] ?? 0) + 1;
+    }
     const ideas = publicadas
       .filter((i) => i.title.startsWith('Idea: '))
       .map((i) => ({
@@ -32,7 +38,7 @@ export default async function handler(req, res) {
         estado: i.state === 'closed' ? 'lista' : ESTADOS.find((e) => i.labels.some((l) => l.name === e)) ?? 'propuesta',
       }));
     res.setHeader('Cache-Control', 'public, s-maxage=60');
-    res.status(200).json({ ideas, comentarios });
+    res.status(200).json({ ideas, comentarios, ayudas });
   } catch {
     res.setHeader('Cache-Control', 'no-store');
     res.status(502).json({ error: 'No pudimos cargar las ideas' });
