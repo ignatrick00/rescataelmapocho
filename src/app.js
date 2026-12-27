@@ -230,14 +230,13 @@ function corriente(mapa, caja, aguas, masAgua) {
 
 // Un solo mapa con todo. Al tocar algo se abre su ficha: una a la vez, y ninguna mientras no se toque nada.
 let modo = '';
-const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna', verdura: '#ficha-verdura' };
+const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna' };
 const ENLACES = { '#tablero-rio': '', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
 const figura = $('#tablero-rio .mapa'), carta = $('#carta');
 function verModo(m) {
   if (m !== 'frutas') frutas.volver();
   if (m === modo) return;
   modo = m;
-  apagarCamara();
   mapaRio.parar();
   carta.hidden = !m;
   carta.scrollTop = 0;
@@ -489,7 +488,7 @@ function pintarComuna() {
   const c = comunas.find((x) => x.nombre === marcada), ficha = $('#ficha-comuna');
   if (!c) return;
   const rio = { dentro: 'El Mapocho pasa por esta comuna.', limite: 'El Mapocho pasa por el límite de esta comuna.' }[c.rio] ?? 'El Mapocho no pasa por esta comuna.';
-  ficha.replaceChildren(crear('h3', c.nombre), respuestaZona(c), crear('p', rio));
+  ficha.replaceChildren(crear('h3', c.nombre), crear('p', rio));
   if (c.puntos.length) {
     const lista = crear('ul');
     lista.append(...c.puntos.map((i) => {
@@ -548,14 +547,26 @@ function respuestaZona(c) {
   }
   return caja;
 }
-$('#mi-verdura').addEventListener('click', () => { if (marcada) elegirComuna(''); verModo('verdura'); });
+$('#mi-verdura').addEventListener('click', () => {
+  const ficha = $('#ficha-verdura'), abrir = ficha.hidden;
+  ficha.hidden = !abrir;
+  $('#mi-verdura').setAttribute('aria-expanded', abrir);
+  if (!abrir) apagarCamara();
+});
 $('#cosecha').addEventListener('change', (e) => verCosecha(e.target.value));
 function verCosecha(v) {
   const otra = $('#zona-otra');
   otra.replaceChildren();
   if (v === 'otra') otra.append(crear('p', 'Aquí solo revisamos los canales del Mapocho, que riegan en la Región Metropolitana. No tenemos datos de otras zonas.'));
   else if (v === 'nose') otra.append(crear('p', 'Búscala en la etiqueta o pregunta en el puesto. Sin la comuna no podemos decirte nada de la zona.'));
-  else if (v) { $('#cosecha').value = ''; ponerCapa('canales', true); elegirComuna(v); }
+  else if (v) {
+    const c = comunas.find((x) => x.nombre === v);
+    if (!c) return otra.append(crear('p', 'Todavía estamos cargando las zonas. Prueba de nuevo en unos segundos.'));
+    const ver = crear('button', `Ver ${v} en el mapa`);
+    ver.type = 'button';
+    ver.addEventListener('click', () => { ponerCapa('canales', true); elegirComuna(v); $('#tablero-rio').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); });
+    otra.append(crear('h3', v), respuestaZona(c), ver);
+  }
 }
 const aviso = (...t) => $('#producto').replaceChildren(...t.map((x) => (typeof x === 'string' ? crear('p', x) : x)));
 const formProducto = $('#form-producto');
@@ -573,7 +584,7 @@ async function buscarCodigo(codigo) {
     const botones = nuestro.origenes.map((o) => {
       const b = crear('button', `${o.comuna}, etiqueta del ${fecha(o.fecha)}`);
       b.type = 'button';
-      b.addEventListener('click', () => { if (o.comuna === 'Otra región') { $('#cosecha').value = 'otra'; verCosecha('otra'); } else verCosecha(o.comuna); });
+      b.addEventListener('click', () => { const v = o.comuna === 'Otra región' ? 'otra' : o.comuna; $('#cosecha').value = v; verCosecha(v); $('#cosecha').scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); });
       return b;
     });
     return aviso(crear('b', nuestro.nombre), 'Origen que decía la etiqueta. Compáralo con la tuya, puede cambiar:', ...botones);
@@ -614,7 +625,7 @@ $('#escanear').addEventListener('click', async () => {
   const video = $('#camara');
   try {
     const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    if (modo !== 'verdura') return flujo.getTracks().forEach((t) => t.stop());
+    if ($('#ficha-verdura').hidden) return flujo.getTracks().forEach((t) => t.stop());
     camara = video.srcObject = flujo;
     video.hidden = false;
     $('#escanear').textContent = 'Apagar la cámara';

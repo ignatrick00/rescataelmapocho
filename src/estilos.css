@@ -583,8 +583,16 @@ dialog>.chico{color:var(--gris)}
 .recorrido{display:block}
 
 /* ¿De dónde es tu verdura? */
-.mi-verdura{font:inherit;font-weight:600;margin-top:.8rem;width:100%;min-height:2.75rem;border:0;border-radius:12px;background:var(--rojo);color:var(--blanco);cursor:pointer}
+.verdura{padding-block:clamp(.75rem,1.5vw,1.25rem)}
+.mi-verdura{font:inherit;display:block;width:100%;padding:clamp(1.6rem,4.5vw,2.75rem) 1.25rem;border:0;border-radius:var(--radio);background:var(--rojo);color:var(--blanco);text-align:center;cursor:pointer}
 .mi-verdura:hover{background:#b32015}
+.mi-verdura b{display:block;font-family:var(--titulo);font-weight:500;font-size:clamp(2.3rem,7vw,4rem);line-height:1.02;letter-spacing:-.02em}
+.mi-verdura span{display:block;margin-top:.6rem;font-size:1.1rem;line-height:1.35}
+.ficha-verdura{max-width:36rem;margin:0 auto;padding:.75rem 0 1.5rem}
+#zona-otra h3{margin-top:1.25rem}
+.ficha-verdura>.chico{margin-top:.9rem}
+.ficha-verdura h3{font-family:var(--titulo);font-weight:500;font-size:1.8rem;color:var(--azul);margin-bottom:.3rem}
+#zona-otra>button{font:inherit;font-weight:600;min-height:2.75rem;width:100%;border:0;border-radius:10px;background:var(--azul);color:var(--blanco);cursor:pointer}
 .ficha-verdura label{display:block;font-weight:600;margin-top:1rem}
 .ficha-verdura select,.ficha-verdura form input{margin-bottom:0;font:inherit;display:block;width:100%;min-width:0;min-height:2.75rem;margin-top:.3rem;padding:.4rem .7rem;border:1px solid #8b96ad;border-radius:10px;background:var(--blanco);color:var(--tinta)}
 .ficha-verdura .fila{display:flex;align-items:end;gap:.4rem}

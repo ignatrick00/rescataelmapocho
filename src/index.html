@@ -38,6 +38,37 @@
   </div>
 </header>
 <main>
+  <!-- Va primero, aparte del mapa: es lo que la gente viene a preguntar. -->
+  <section class="verdura" id="verdura">
+    <div class="ancho">
+      <button type="button" class="mi-verdura" id="mi-verdura" aria-expanded="false" aria-controls="ficha-verdura"><b>Analiza tu verdura</b><span>Mira si viene de una zona regada con el Mapocho</span></button>
+      <div class="ficha-verdura" id="ficha-verdura" hidden>
+        <label>Comuna donde se cosechó<select id="cosecha"><option value="">Elige una</option>{{COMUNAS}}<option value="otra">Otra región</option><option value="nose">No sé</option></select></label>
+        <div id="zona-otra" aria-live="polite" tabindex="-1"></div>
+        <form id="form-codigo">
+          <label for="codigo">Código de barras, si viene envasada</label>
+          <div class="fila"><input id="codigo" inputmode="numeric" autocomplete="off" pattern="[0-9]{8,14}" title="De 8 a 14 números" placeholder="Los números bajo las barras" required><button type="submit">Buscar</button></div>
+          <button type="button" id="escanear" hidden>Escanear con la cámara</button>
+          <video id="camara" playsinline muted hidden></video>
+          <div role="status" id="producto"></div>
+        </form>
+        <form id="form-producto" hidden>
+          <p><b>Súmalo a nuestra base</b></p>
+          <label for="p-nombre">Producto y marca</label>
+          <input id="p-nombre" name="nombre" required minlength="3" maxlength="120" autocomplete="off">
+          <label for="p-comuna">Comuna de origen, según la etiqueta</label>
+          <select id="p-comuna" name="comuna" required><option value="">Elige una</option>{{COMUNAS}}<option>Otra región</option><option>No lo dice</option></select>
+          <p class="chico">Ojo: donde se cultivó, no donde se envasó. Lo revisamos antes de publicarlo.</p>
+          <input type="hidden" name="dato">
+          <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+          <button type="submit">Enviar</button>
+          <p class="chico" role="status"></p>
+        </form>
+        <p class="chico">El código dice qué producto es, no con qué agua se regó. Si no está en nuestra base, se consulta en <a href="https://cl.openfoodfacts.org/">Open Food Facts</a>. La imagen de la cámara no sale de tu teléfono.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- El mapa es la página: todo parte de tocar algo en él. -->
   <section class="portada">
     <div class="tablero" id="tablero-rio">
@@ -47,7 +78,6 @@
           <div class="lema" id="contenido" tabindex="-1">
             <h1>Así está el Mapocho</h1>
             <p class="lectura-rio"><label class="oculto" for="toxico">Qué mirar en el agua</label><select id="toxico">{{TOXICOS}}<option value="ph">pH en vivo</option></select> <span id="frase">Cargando la última medición…</span></p>
-            <button type="button" class="mi-verdura" id="mi-verdura">¿De dónde es tu verdura?</button>
             <ul class="escala" aria-label="Veces sobre el máximo para riego"><li class="n0">Bajo</li><li class="n1">1 a 5×</li><li class="n2">5 a 20×</li><li class="n3">Más de 20×</li></ul>
           </div>
           <div class="carta" id="carta" hidden>
@@ -57,32 +87,6 @@
               <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
             </div>
             <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
-            <div class="ficha-comuna ficha-verdura" id="ficha-verdura" hidden>
-              <h3>¿De dónde es tu verdura?</h3>
-              <p>Te decimos si esa zona se riega con agua del Mapocho.</p>
-              <label>Comuna donde se cosechó<select id="cosecha"><option value="">Elige una</option>{{COMUNAS}}<option value="otra">Otra región</option><option value="nose">No sé</option></select></label>
-              <div id="zona-otra" aria-live="polite"></div>
-              <form id="form-codigo">
-                <label for="codigo">¿Viene envasada? Código de barras</label>
-                <div class="fila"><input id="codigo" inputmode="numeric" autocomplete="off" pattern="[0-9]{8,14}" title="De 8 a 14 números" placeholder="Los números bajo las barras" required><button type="submit">Buscar</button></div>
-                <button type="button" id="escanear" hidden>Escanear con la cámara</button>
-                <video id="camara" playsinline muted hidden></video>
-                <div role="status" id="producto"></div>
-              </form>
-              <form id="form-producto" hidden>
-                <p><b>Súmalo a nuestra base</b></p>
-                <label for="p-nombre">Producto y marca</label>
-                <input id="p-nombre" name="nombre" required minlength="3" maxlength="120" autocomplete="off">
-                <label for="p-comuna">Comuna de origen, según la etiqueta</label>
-                <select id="p-comuna" name="comuna" required><option value="">Elige una</option>{{COMUNAS}}<option>Otra región</option><option>No lo dice</option></select>
-                <p class="chico">Ojo: donde se cultivó, no donde se envasó. Lo revisamos antes de publicarlo.</p>
-                <input type="hidden" name="dato">
-                <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-                <button type="submit">Enviar</button>
-                <p class="chico" role="status"></p>
-              </form>
-              <p class="chico">El código dice qué producto es, no con qué agua se regó. Si no está en nuestra base, se consulta en <a href="https://cl.openfoodfacts.org/">Open Food Facts</a>. La imagen de la cámara no sale de tu teléfono.</p>
-            </div>
             <div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div>
           </div>
         </div>
