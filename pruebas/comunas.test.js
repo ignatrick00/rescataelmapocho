@@ -29,9 +29,11 @@ test('la zona solo es posiblemente contaminada con una muestra sobre el máximo,
   assert.equal(nivel(c, []), 'sin-medir');
   assert.equal(nivel({ canales: [] }, m(0.6)), 'sin-canales');
 });
-test('un producto necesita código, nombre, comuna conocida y fecha de la etiqueta', () => {
+test('un producto necesita código y nombre, y cada origen una comuna conocida y la fecha de la etiqueta', () => {
   const con = (o, codigo = '7804610850320') => () => revisarProductos({ [codigo]: { nombre: 'Lechuga', origenes: [o] } }, ['Paine']);
   assert.doesNotThrow(con({ comuna: 'Paine', fecha: '2026-12-27' }));
+  assert.doesNotThrow(() => revisarProductos({ 7804610850320: { nombre: 'Lechuga' } }, []));
+  assert.throws(() => revisarProductos({ 7804610850320: { origenes: [] } }, []));
   assert.throws(con({ comuna: 'Pine', fecha: '2026-12-27' }));
   assert.throws(con({ comuna: 'Paine' }));
   assert.throws(con({ comuna: 'Paine', fecha: '2026-12-27' }, '12'));

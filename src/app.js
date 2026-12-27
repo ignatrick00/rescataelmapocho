@@ -565,38 +565,52 @@ function verCosecha(v) {
     const ver = crear('button', `Ver ${v} en el mapa`);
     ver.type = 'button';
     ver.addEventListener('click', () => { ponerCapa('canales', true); elegirComuna(v); $('#tablero-rio').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); });
-    otra.append(crear('h3', v), respuestaZona(c), ver);
+    // Si la respuesta es de un producto buscado, lleva su nombre.
+    const suyo = codigoVisto && $('#codigo').value.trim() === codigoVisto ? nombreVisto : '';
+    otra.append(crear('h3', suyo || v), ...(suyo ? [crear('p', `Cosechado en ${v}`)] : []), respuestaZona(c), ver);
   }
 }
 const aviso = (...t) => $('#producto').replaceChildren(...t.map((x) => (typeof x === 'string' ? crear('p', x) : x)));
 const formProducto = $('#form-producto');
 let codigoVisto = '';
 $('#form-codigo').addEventListener('submit', (e) => { e.preventDefault(); buscarCodigo($('#codigo').value.trim()); });
-// Primero nuestra base, que trae la comuna de la etiqueta. Si no está, Open Food Facts ayuda con el nombre.
+// El nombre sale siempre arriba: de nuestra base, de lo que escribió la persona en este teléfono o de Open Food Facts.
+let nombreVisto = '';
+function misNombres() { try { return JSON.parse(localStorage.getItem('productos')) ?? {}; } catch { return {}; } }
+async function nombreAbierto(codigo) {
+  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}?product_type=all&fields=product_name,product_name_es,generic_name,generic_name_es,brands,quantity`, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok && r.status !== 404) throw new Error(r.status);
+  const p = (await r.json()).product ?? {};
+  const que = p.product_name_es || p.product_name || p.generic_name_es || p.generic_name || '', marca = (p.brands ?? '').split(',')[0].trim();
+  if (!que) return marca;
+  return [que, que.toLowerCase().includes(marca.toLowerCase()) ? '' : marca, p.quantity].filter(Boolean).join(', ');
+}
 async function buscarCodigo(codigo) {
   codigoVisto = codigo;
+  nombreVisto = '';
   formProducto.hidden = true;
   formProducto.querySelector('[role="status"]').textContent = '';
+  $('#zona-otra').replaceChildren();
+  $('#cosecha').value = '';
   aviso('Buscando…');
   const nuestro = (await pedir('/productos.json').catch(() => ({})))[codigo];
+  let nombre = nuestro?.nombre ?? misNombres()[codigo] ?? '', fallo = false;
+  if (!nombre) nombre = await nombreAbierto(codigo).catch(() => { fallo = true; return ''; });
   if (codigo !== codigoVisto) return;
-  if (nuestro) {
+  nombreVisto = nombre;
+  const titulo = crear('h3', nombre || `Producto ${codigo}`);
+  if (nuestro?.origenes?.length) {
     const botones = nuestro.origenes.map((o) => {
       const b = crear('button', `${o.comuna}, etiqueta del ${fecha(o.fecha)}`);
       b.type = 'button';
       b.addEventListener('click', () => { const v = o.comuna === 'Otra región' ? 'otra' : o.comuna; $('#cosecha').value = v; verCosecha(v); $('#cosecha').scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); });
       return b;
     });
-    return aviso(crear('b', nuestro.nombre), 'Origen que decía la etiqueta. Compáralo con la tuya, puede cambiar:', ...botones);
+    return aviso(titulo, 'Origen que decía la etiqueta. Compáralo con la tuya, puede cambiar:', ...botones);
   }
-  let nombre = '';
-  try {
-    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}?fields=product_name,product_name_es,brands`, { signal: AbortSignal.timeout(6000) });
-    const { product: p } = await r.json();
-    nombre = p ? [p.product_name_es || p.product_name, p.brands].filter(Boolean).join(', ') : '';
-  } catch { /* sin esa base se puede sumar igual */ }
-  if (codigo !== codigoVisto) return;
-  aviso(nombre ? `${nombre}. Aún no sabemos de dónde viene.` : 'Todavía no tenemos este producto.', 'Si la etiqueta dice la comuna, elígela arriba para ver la zona.');
+  aviso(titulo, nombre ? 'Aún no sabemos de dónde viene. Si la etiqueta dice la comuna, elígela arriba.'
+    : fallo ? 'No pudimos buscar el nombre. Revisa tu conexión y toca Buscar otra vez, o escríbelo abajo.'
+      : 'Nadie le ha puesto nombre todavía. Escríbelo abajo: tu teléfono lo recordará y, si lo aprobamos, lo verán todos.');
   formProducto.reset();
   $('#p-nombre').value = nombre;
   formProducto.hidden = false;
@@ -604,7 +618,10 @@ async function buscarCodigo(codigo) {
 // Va por el mismo camino que los datos: a revisión, en privado. Se arma antes de que lo tome el envío general.
 formProducto.addEventListener('submit', () => {
   const d = new FormData(formProducto), hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
-  formProducto.elements.dato.value = `Producto ${codigoVisto}: ${d.get('nombre')}\nComuna de origen según la etiqueta: ${d.get('comuna')}\nVisto el ${hoy}`;
+  nombreVisto = d.get('nombre').trim();
+  formProducto.elements.dato.value = `Producto ${codigoVisto}: ${nombreVisto}\nComuna de origen según la etiqueta: ${d.get('comuna')}\nVisto el ${hoy}`;
+  try { localStorage.setItem('productos', JSON.stringify({ ...misNombres(), [codigoVisto]: nombreVisto })); } catch { /* sin almacenamiento */ }
+  $('#producto h3').textContent = nombreVisto;
 });
 // La cámara usa el lector del propio navegador. Donde no existe, como en iPhone, se carga el nuestro al usarla.
 let camara;
