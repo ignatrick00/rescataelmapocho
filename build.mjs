@@ -1,5 +1,5 @@
 // Une contenido/*.json con src/ y deja el sitio listo en public/. Sin dependencias.
-import { cruzar } from './lib/comunas.js';
+import { cruzar, revisarProductos, zonaDe } from './lib/comunas.js';
 import { PUNTOS_DGA, TOXICOS, fechaISO } from './lib/rio.js';
 import { cp, readFile, writeFile, mkdir, copyFile, rm } from 'node:fs/promises';
 
@@ -175,6 +175,9 @@ const red = trazados.canales.map((c) => ({ nombre: nombreCanal(c.nombre), mide: 
 const comunas = cruzar(limites, { rio: geo.rio, estaciones: geo.estaciones, canales: red });
 const opciones = (rio) => comunas.filter((c) => Boolean(c.rio) === rio).map((c) => `<option>${c.nombre}</option>`).join('');
 valores.LIMITES = `<optgroup label="Por donde pasa el Mapocho">${opciones(true)}</optgroup><optgroup label="Otras de la región">${opciones(false)}</optgroup>`;
+// La misma regla que se prueba en pruebas/ corre en el navegador.
+valores.ZONA_DE = zonaDe.toString();
+valores.COMUNAS = comunas.map((c) => `<option>${c.nombre}</option>`).join('');
 const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (!(k in valores)) throw new Error(`Falta el valor ${k}`);
   return valores[k];
@@ -188,6 +191,7 @@ await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 await writeFile('public/canales.json', JSON.stringify(red));
 await writeFile('public/frutas.json', JSON.stringify(frutas));
+await writeFile('public/productos.json', JSON.stringify(revisarProductos(await json('productos'), comunas.map((c) => c.nombre))));
 await writeFile('public/comunas.json', JSON.stringify(comunas));
 await writeFile('public/zonas.json', JSON.stringify(zonas));
 for (const f of ['estilos.css', 'icono.svg', 'icono-180.png', 'favicon.ico', 'logo.svg', 'logo-completo.svg', 'bandera.svg']) await copyFile(`src/${f}`, `public/${f}`);

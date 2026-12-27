@@ -230,13 +230,14 @@ function corriente(mapa, caja, aguas, masAgua) {
 
 // Un solo mapa con todo. Al tocar algo se abre su ficha: una a la vez, y ninguna mientras no se toque nada.
 let modo = '';
-const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna' };
+const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna', verdura: '#ficha-verdura' };
 const ENLACES = { '#tablero-rio': '', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
 const figura = $('#tablero-rio .mapa'), carta = $('#carta');
 function verModo(m) {
   if (m !== 'frutas') frutas.volver();
   if (m === modo) return;
   modo = m;
+  apagarCamara();
   mapaRio.parar();
   carta.hidden = !m;
   carta.scrollTop = 0;
@@ -300,7 +301,7 @@ let tramos, mapaL;
 let capa = 'cobre', metales = {}, phVisto = null, tVisto = '', ultimoDato;
 const EN_MAPA = [['cesto', 'Frutas y verduras que salen de esa zona. Toca una para ver cuáles'], ['via', 'Camino de la que elijas hasta los mercados']];
 const LEYENDA = {
-  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Al 24 de diciembre seguían cerradas 18 de las 19 bocatomas de riego'], ...EN_MAPA],
+  metal: [['n0', 'Bajo el máximo para riego'], ['n1', 'Hasta 5 veces el máximo'], ['n2', 'De 5 a 20 veces'], ['n3', 'Más de 20 veces'], ['gris', 'Sin medir'], ['viejo', 'Muestra anterior al derrame'], ['raya', 'Estimado entre puntos lejanos o con muestras de hace más de dos semanas'], ['can', 'Canal de riego. El punto de color es su última medición y el movimiento muestra hacia dónde va el agua. Las bocatomas de riego se abrieron todas el 25 de diciembre'], ...EN_MAPA],
   ph: [['n0', 'pH dentro de la norma'], ['n3', 'pH fuera de la norma'], ['gris', 'No se mide en vivo'], ...EN_MAPA],
   vida: [['investigacion', 'Muertes en investigación'], ['reporte', 'Muertes sin confirmar'], ['monitoreo', 'Monitoreo en curso'], ['registro', 'Visto antes del derrame'], ['sin', 'Sin información']],
 };
@@ -488,7 +489,7 @@ function pintarComuna() {
   const c = comunas.find((x) => x.nombre === marcada), ficha = $('#ficha-comuna');
   if (!c) return;
   const rio = { dentro: 'El Mapocho pasa por esta comuna.', limite: 'El Mapocho pasa por el límite de esta comuna.' }[c.rio] ?? 'El Mapocho no pasa por esta comuna.';
-  ficha.replaceChildren(crear('h3', c.nombre), crear('p', rio));
+  ficha.replaceChildren(crear('h3', c.nombre), respuestaZona(c), crear('p', rio));
   if (c.puntos.length) {
     const lista = crear('ul');
     lista.append(...c.puntos.map((i) => {
@@ -520,6 +521,114 @@ function pintarComuna() {
   }
 }
 $('#limite').addEventListener('change', (e) => elegirComuna(e.target.value));
+
+// ¿De dónde es tu verdura? Responde por zona. No nombra productores ni dice si una verdura está contaminada o limpia.
+const zonaDe = {{ZONA_DE}};
+const VENTA = 'https://www.gob.cl/reportemapocho/';
+const MINSAL = 'https://www.minsal.cl/ministerio-de-salud-restringe-venta-de-lechugas-solo-del-predio-donde-se-detecto-muestra-contaminada/';
+function respuestaZona(c) {
+  const z = zonaDe(c, muestrasCanales(), geo.toxicos, DERRAME), caja = crear('div', '', `juicio-zona ${z.nivel}`);
+  const [titulo, texto] = {
+    posible: ['Zona posiblemente contaminada', `${z.sobre.length === 1 ? `El canal ${z.sobre[0]} superó` : `${z.sobre.length} canales que riegan aquí superaron`} el máximo de algún metal para riego después del derrame.`],
+    bajo: ['Se riega con agua del Mapocho', `Las muestras de sus canales estaban bajo el máximo de metales para riego. ${z.medidos === 1 ? 'Solo se midió un canal' : `Se midieron ${z.medidos} canales`} de ${c.canales.length}.`],
+    'sin-medir': ['Hay canales del Mapocho, sin medir', 'No encontramos muestras oficiales de sus canales después del derrame.'],
+    'sin-canales': ['Sin canales del Mapocho registrados', 'No aparecen en la red oficial de canales de 2020. Eso no prueba con qué agua se regó cada predio.'],
+  }[z.nivel];
+  caja.append(crear('b', titulo));
+  if (z.nivel !== 'sin-canales') caja.append(crear('p', 'Es la zona, no tu verdura: depende del agua de cada predio.'));
+  caja.append(crear('p', texto));
+  if (z.ultima) caja.append(crear('p', `Última muestra: ${fecha(z.ultima, false)}. Puede haber cambiado.`, 'chico'));
+  if (z.nivel !== 'sin-canales') {
+    const m = crear('p', 'El 26 de diciembre, Salud informó que ninguna bocatoma traía más cobre o manganeso que los niveles históricos del río. ', 'chico');
+    m.append(enlace('Ministerio de Salud', MINSAL), '.');
+    caja.append(m);
+    const p = crear('p', 'Pregunta en el puesto con qué agua se regó. El Gobierno informa que las hortalizas a la venta son seguras (', 'chico');
+    p.append(enlace('Reporte Mapocho', VENTA), ').');
+    caja.append(p);
+  }
+  return caja;
+}
+$('#mi-verdura').addEventListener('click', () => { if (marcada) elegirComuna(''); verModo('verdura'); });
+$('#cosecha').addEventListener('change', (e) => verCosecha(e.target.value));
+function verCosecha(v) {
+  const otra = $('#zona-otra');
+  otra.replaceChildren();
+  if (v === 'otra') otra.append(crear('p', 'Aquí solo revisamos los canales del Mapocho, que riegan en la Región Metropolitana. No tenemos datos de otras zonas.'));
+  else if (v === 'nose') otra.append(crear('p', 'Búscala en la etiqueta o pregunta en el puesto. Sin la comuna no podemos decirte nada de la zona.'));
+  else if (v) { $('#cosecha').value = ''; ponerCapa('canales', true); elegirComuna(v); }
+}
+const aviso = (...t) => $('#producto').replaceChildren(...t.map((x) => (typeof x === 'string' ? crear('p', x) : x)));
+const formProducto = $('#form-producto');
+let codigoVisto = '';
+$('#form-codigo').addEventListener('submit', (e) => { e.preventDefault(); buscarCodigo($('#codigo').value.trim()); });
+// Primero nuestra base, que trae la comuna de la etiqueta. Si no está, Open Food Facts ayuda con el nombre.
+async function buscarCodigo(codigo) {
+  codigoVisto = codigo;
+  formProducto.hidden = true;
+  formProducto.querySelector('[role="status"]').textContent = '';
+  aviso('Buscando…');
+  const nuestro = (await pedir('/productos.json').catch(() => ({})))[codigo];
+  if (codigo !== codigoVisto) return;
+  if (nuestro) {
+    const botones = nuestro.origenes.map((o) => {
+      const b = crear('button', `${o.comuna}, etiqueta del ${fecha(o.fecha)}`);
+      b.type = 'button';
+      b.addEventListener('click', () => { if (o.comuna === 'Otra región') { $('#cosecha').value = 'otra'; verCosecha('otra'); } else verCosecha(o.comuna); });
+      return b;
+    });
+    return aviso(crear('b', nuestro.nombre), 'Origen que decía la etiqueta. Compáralo con la tuya, puede cambiar:', ...botones);
+  }
+  let nombre = '';
+  try {
+    const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}?fields=product_name,product_name_es,brands`, { signal: AbortSignal.timeout(6000) });
+    const { product: p } = await r.json();
+    nombre = p ? [p.product_name_es || p.product_name, p.brands].filter(Boolean).join(', ') : '';
+  } catch { /* sin esa base se puede sumar igual */ }
+  if (codigo !== codigoVisto) return;
+  aviso(nombre ? `${nombre}. Aún no sabemos de dónde viene.` : 'Todavía no tenemos este producto.', 'Si la etiqueta dice la comuna, elígela arriba para ver la zona.');
+  formProducto.reset();
+  $('#p-nombre').value = nombre;
+  formProducto.hidden = false;
+}
+// Va por el mismo camino que los datos: a revisión, en privado. Se arma antes de que lo tome el envío general.
+formProducto.addEventListener('submit', () => {
+  const d = new FormData(formProducto), hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+  formProducto.elements.dato.value = `Producto ${codigoVisto}: ${d.get('nombre')}\nComuna de origen según la etiqueta: ${d.get('comuna')}\nVisto el ${hoy}`;
+});
+// La cámara usa el lector del propio navegador. Donde no existe, como en iPhone, se escriben los números.
+let camara;
+function apagarCamara() {
+  camara?.getTracks().forEach((t) => t.stop());
+  camara = undefined;
+  $('#camara').hidden = true;
+  $('#camara').srcObject = null;
+  $('#escanear').textContent = 'Escanear con la cámara';
+}
+const FORMATOS = ['ean_13', 'ean_8', 'upc_a'];
+let formatos = [];
+if ('BarcodeDetector' in window && navigator.mediaDevices) {
+  BarcodeDetector.getSupportedFormats().then((hay) => { formatos = FORMATOS.filter((f) => hay.includes(f)); $('#escanear').hidden = !formatos.includes('ean_13'); }).catch(() => {});
+}
+$('#escanear').addEventListener('click', async () => {
+  if (camara) return apagarCamara();
+  const video = $('#camara');
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    if (modo !== 'verdura') return flujo.getTracks().forEach((t) => t.stop());
+    camara = video.srcObject = flujo;
+    video.hidden = false;
+    $('#escanear').textContent = 'Apagar la cámara';
+    aviso('Apunta al código de barras.');
+    await video.play();
+    const lector = new BarcodeDetector({ formats: formatos });
+    while (camara === flujo) {
+      const [c] = await lector.detect(video).catch(() => []);
+      if (c && camara === flujo) { apagarCamara(); $('#codigo').value = c.rawValue; buscarCodigo(c.rawValue); }
+      else await new Promise((r) => setTimeout(r, 200));
+    }
+  } catch { apagarCamara(); aviso('No pudimos usar la cámara. Escribe los números del código.'); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) apagarCamara(); });
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
 const puntosCanal = {};
 function pintarRed() {
@@ -1181,7 +1290,7 @@ async function contarVisita() {
   } catch { /* queda el guion */ }
 }
 // Envío de datos e ideas sin cuenta. Si falla, el texto se queda en el formulario.
-for (const form of document.querySelectorAll('#form-dato, #form-idea, #form-ayuda')) {
+for (const form of document.querySelectorAll('#form-dato, #form-idea, #form-ayuda, #form-producto')) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const boton = form.querySelector('button'), aviso = form.querySelector('[role="status"]');

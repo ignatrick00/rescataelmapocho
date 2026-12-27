@@ -581,3 +581,24 @@ dialog>.chico{color:var(--gris)}
 .ficha-fruta .todas{display:grid;grid-template-columns:1fr 1fr;gap:.1rem .4rem;margin:.6rem -.4rem 0}
 .productos button[aria-pressed=true]{background:var(--azul);color:var(--blanco)}
 .recorrido{display:block}
+
+/* ¿De dónde es tu verdura? */
+.mi-verdura{font:inherit;font-weight:600;margin-top:.8rem;width:100%;min-height:2.75rem;border:0;border-radius:12px;background:var(--rojo);color:var(--blanco);cursor:pointer}
+.mi-verdura:hover{background:#b32015}
+.ficha-verdura label{display:block;font-weight:600;margin-top:1rem}
+.ficha-verdura select,.ficha-verdura form input{margin-bottom:0;font:inherit;display:block;width:100%;min-width:0;min-height:2.75rem;margin-top:.3rem;padding:.4rem .7rem;border:1px solid #8b96ad;border-radius:10px;background:var(--blanco);color:var(--tinta)}
+.ficha-verdura .fila{display:flex;align-items:end;gap:.4rem}
+.ficha-verdura form button{font:inherit;font-weight:600;min-height:2.75rem;border:0;border-radius:10px;padding:.3rem 1rem;background:var(--azul);color:var(--blanco);cursor:pointer}
+#form-codigo,#form-producto{border:0;padding:0;margin-top:1.1rem}
+#form-producto{border-top:1px solid var(--linea);border-radius:0;padding-top:1rem}
+#form-producto button,#producto button{margin-top:.6rem}
+#producto button{display:block;width:100%}
+#escanear{width:100%;margin-top:.6rem}
+#camara{width:100%;margin-top:.6rem;border-radius:12px;background:var(--noche)}
+#zona-otra p,#producto>*{margin-top:.6rem}
+.ficha-verdura input[type=hidden],.ficha-verdura input[hidden]{display:none}
+.juicio-zona{margin:.4rem 0 .9rem;padding:.9rem 1rem;border-radius:12px;background:var(--hielo)}
+.juicio-zona b{display:block;font-size:1.12rem;line-height:1.3;margin-bottom:.25rem}
+.juicio-zona p+p{margin-top:.5rem}
+.juicio-zona.posible{background:#fdecea}
+.juicio-zona.posible b{color:#a81d13}
