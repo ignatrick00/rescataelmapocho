@@ -79,6 +79,8 @@ Los datos en vivo se guardan 10 minutos y se pueden usar desde cualquier sitio: 
 
 Los metales del mapa y sus máximos para riego (NCh 1333) están en `TOXICOS`, en `lib/rio.js`; su color, en `src/estilos.css`.
 
+El lector de códigos usa [barcode-detector](https://github.com/Sec-ant/barcode-detector) (MIT, copia en `src/lector`) solo donde el navegador no trae uno propio, como en iPhone. La imagen se lee en el teléfono.
+
 Los mapas usan [Leaflet](https://leafletjs.com) (BSD-2, copia en `src/leaflet`) con imágenes de OpenStreetMap. Los lugares del mapa de flora y fauna están en `lugares`, dentro de `contenido/vida.json`, con el mismo nombre que en `contenido/tramos.json`: `tipo` puede ser `investigacion`, `reporte` o `monitoreo`.
 
 La línea de tiempo y el dibujo del río se inspiran en dos patrones de [open-ui](https://github.com/21ar/open-ui): `1732845544` y `1490070453`.

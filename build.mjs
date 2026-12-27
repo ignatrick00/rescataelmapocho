@@ -188,6 +188,7 @@ await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
 await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
+await cp('src/lector', 'public/lector', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
 await writeFile('public/canales.json', JSON.stringify(red));
 await writeFile('public/frutas.json', JSON.stringify(frutas));

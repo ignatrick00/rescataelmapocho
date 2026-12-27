@@ -606,7 +606,7 @@ formProducto.addEventListener('submit', () => {
   const d = new FormData(formProducto), hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
   formProducto.elements.dato.value = `Producto ${codigoVisto}: ${d.get('nombre')}\nComuna de origen según la etiqueta: ${d.get('comuna')}\nVisto el ${hoy}`;
 });
-// La cámara usa el lector del propio navegador. Donde no existe, como en iPhone, se escriben los números.
+// La cámara usa el lector del propio navegador. Donde no existe, como en iPhone, se carga el nuestro al usarla.
 let camara;
 function apagarCamara() {
   camara?.getTracks().forEach((t) => t.stop());
@@ -616,28 +616,48 @@ function apagarCamara() {
   $('#escanear').textContent = 'Escanear con la cámara';
 }
 const FORMATOS = ['ean_13', 'ean_8', 'upc_a'];
-let formatos = [];
-if ('BarcodeDetector' in window && navigator.mediaDevices) {
-  BarcodeDetector.getSupportedFormats().then((hay) => { formatos = FORMATOS.filter((f) => hay.includes(f)); $('#escanear').hidden = !formatos.includes('ean_13'); }).catch(() => {});
+$('#escanear').hidden = !navigator.mediaDevices?.getUserMedia;
+let lector;
+function pedirLector() {
+  lector ??= (async () => {
+    const hay = 'BarcodeDetector' in window ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
+    if (hay.includes('ean_13')) return new BarcodeDetector({ formats: FORMATOS.filter((f) => hay.includes(f)) });
+    await new Promise((bien, mal) => {
+      const s = crear('script');
+      s.src = '/lector/lector.js';
+      s.onload = bien;
+      s.onerror = mal;
+      document.head.append(s);
+    });
+    const { BarcodeDetector: Lector, prepareZXingModule } = BarcodeDetectionAPI;
+    await prepareZXingModule({ overrides: { locateFile: (f) => `/lector/${f}` }, fireImmediately: true });
+    return new Lector({ formats: FORMATOS });
+  })().catch((e) => { lector = undefined; throw e; });
+  return lector;
 }
 $('#escanear').addEventListener('click', async () => {
   if (camara) return apagarCamara();
   const video = $('#camara');
   try {
-    const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
     if ($('#ficha-verdura').hidden) return flujo.getTracks().forEach((t) => t.stop());
     camara = video.srcObject = flujo;
     video.hidden = false;
     $('#escanear').textContent = 'Apagar la cámara';
-    aviso('Apunta al código de barras.');
+    aviso('Preparando el lector…');
     await video.play();
-    const lector = new BarcodeDetector({ formats: formatos });
+    const lee = await pedirLector();
+    if (camara !== flujo) return;
+    aviso('Apunta al código de barras.');
     while (camara === flujo) {
-      const [c] = await lector.detect(video).catch(() => []);
+      const [c] = await lee.detect(video).catch(() => []);
       if (c && camara === flujo) { apagarCamara(); $('#codigo').value = c.rawValue; buscarCodigo(c.rawValue); }
       else await new Promise((r) => setTimeout(r, 200));
     }
-  } catch { apagarCamara(); aviso('No pudimos usar la cámara. Escribe los números del código.'); }
+  } catch (e) {
+    apagarCamara();
+    aviso(e?.name === 'NotAllowedError' ? 'Falta el permiso para usar la cámara. Actívalo en el navegador o escribe los números.' : 'No pudimos usar la cámara. Escribe los números del código.');
+  }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) apagarCamara(); });
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
