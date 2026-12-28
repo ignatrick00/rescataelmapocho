@@ -186,6 +186,9 @@ const llenar = (t) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => {
 await rm('public', { recursive: true, force: true });
 await mkdir('public');
 for (const f of ['index.html', 'app.js']) await writeFile(`public/${f}`, llenar(await readFile(`src/${f}`, 'utf8')));
+// Para que los buscadores encuentren la página.
+await writeFile('public/robots.txt', 'User-agent: *\nDisallow: /api/\nSitemap: https://rescataelmapocho.cl/sitemap.xml\n');
+await writeFile('public/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://rescataelmapocho.cl/</loc></url></urlset>\n');
 await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await cp('src/lector', 'public/lector', { recursive: true });

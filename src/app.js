@@ -261,6 +261,13 @@ function verOpciones(ver) {
   $('#opciones').hidden = !ver;
   $('#mas').setAttribute('aria-expanded', ver);
 }
+// En el teléfono el mapa va primero: los interruptores se abren con un botón.
+$('#elegir').addEventListener('click', () => {
+  const ver = $('.lema').classList.toggle('abierto');
+  $('#elegir').setAttribute('aria-expanded', ver);
+  $('#elegir').textContent = ver ? 'Listo' : 'Qué ver';
+  if (!ver) verOpciones(false);
+});
 $('#mas').addEventListener('click', () => { const ver = $('#opciones').hidden; if (ver && angosto()) verModo(''); verOpciones(ver); });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -531,6 +538,12 @@ $('#limite').addEventListener('change', (e) => elegirComuna(e.target.value));
 const zonaDe = {{ZONA_DE}};
 const VENTA = 'https://www.gob.cl/reportemapocho/';
 const MINSAL = 'https://www.minsal.cl/ministerio-de-salud-restringe-venta-de-lechugas-solo-del-predio-donde-se-detecto-muestra-contaminada/';
+// Lo que dice el Gobierno de lo que está a la venta, siempre con su excepción.
+function ventaSegura(antes = '') {
+  const p = crear('p', `${antes}El Gobierno informa que las hortalizas a la venta son seguras. Solo sigue restringida la lechuga del predio donde salió una muestra alterada (`);
+  p.append(enlace('Reporte Mapocho', VENTA), ').');
+  return p;
+}
 function respuestaZona(c) {
   const z = zonaDe(c, muestrasCanales(), geo.toxicos, DERRAME), caja = crear('div', '', `juicio-zona ${z.nivel}`);
   const [titulo, texto] = {
@@ -542,8 +555,7 @@ function respuestaZona(c) {
   caja.append(crear('b', titulo));
   caja.append(crear('p', texto));
   if (z.nivel === 'sin-canales') return caja;
-  const p = crear('p', 'Es la zona, no tu verdura. El Gobierno informa que las hortalizas a la venta son seguras (');
-  p.append(enlace('Reporte Mapocho', VENTA), ').');
+  const p = ventaSegura('Es la zona, no tu verdura. ');
   const mas = crear('details'), m = crear('p', 'El 26 de diciembre, Salud informó que ninguna bocatoma traía más cobre o manganeso que los niveles históricos del río (');
   m.append(enlace('Ministerio de Salud', MINSAL), ').');
   mas.append(crear('summary', 'Saber más'), ...(z.ultima ? [crear('p', `Última muestra: ${fecha(z.ultima, false)}. Puede haber cambiado.`)] : []), m, crear('p', 'Depende del agua de cada predio: pregunta en el puesto con cuál se regó.'));
@@ -588,11 +600,7 @@ function explicarZona(z) {
       : z.nivel === 'fuera' ? 'No aparecen canales del Mapocho en la red oficial de 2020. Eso no prueba con qué agua se regó cada predio.'
         : z.falta === 'muestra' ? 'Hay canales del Mapocho, pero no encontramos muestras oficiales después del derrame.'
           : 'ODEPA solo dice "Región Metropolitana", sin la comuna. Pregunta en el puesto dónde se cosechó.'));
-  if (z.nivel === 'posible') {
-    const p = crear('p', 'El Gobierno informa que las hortalizas a la venta son seguras (');
-    p.append(enlace('Reporte Mapocho', VENTA), ').');
-    caja.append(p);
-  }
+  if (z.nivel === 'posible') caja.append(ventaSegura());
   return caja;
 }
 // Un toque: se abre la cámara, lee el código y responde. Solo si no tenemos el producto se pide agregarlo.

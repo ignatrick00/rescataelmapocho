@@ -441,6 +441,7 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
 .lema{padding:1.25rem 1.4rem 1.15rem}
 .lema:focus{outline:none}
 h1{font-size:2.3rem;color:var(--azul)}
+#elegir{display:none}
 /* Un interruptor por capa. Al lado, qué ver de ella: solo si está encendida. */
 .lema>.chico{color:var(--gris);margin-top:.35rem}
 .ver-capas{margin-top:.5rem}
@@ -550,7 +551,12 @@ button.fila:hover{background:var(--hielo)}
   .capa>button{min-height:2.75rem}
   .carta{position:absolute;z-index:1;left:.6rem;right:.6rem;bottom:1.6rem;height:calc((100svh - 12rem)*.46);min-height:14rem}
   h1{font-size:min(1.65rem,6.2vw);line-height:2.5rem;padding-right:7rem}
-  #mas{position:absolute;right:1.25rem;top:0;min-height:2.5rem;margin:0}
+  #elegir{display:block;position:absolute;right:1.25rem;top:-.1rem;font:inherit;font-weight:600;min-height:2.75rem;padding:0 0 0 1rem;border:0;background:none;color:var(--azul);cursor:pointer}
+  .lema:not(.abierto) :is(#mas,.capa>button,.capa>select,.capa:has([data-ver=animales],[data-ver=canales]),#clave-verduras .chico){display:none}
+  .lema:not(.abierto) .capa{border:0}
+  .lema:not(.abierto) .detalle{padding-bottom:.35rem}
+  .lema:not(.abierto) #clave-verduras ul{display:flex;flex-wrap:wrap;gap:0 .9rem;font-size:.88rem}
+  .lema:not(.abierto) #clave-verduras ul::before{content:"Verduras";font-weight:600;flex-basis:100%}
   .ver-capas{margin-top:.2rem}
   .abrir{left:.6rem;right:.6rem;top:auto;bottom:1.6rem;gap:.3rem}
   .abrir button{flex:1 1 auto;padding-inline:.3rem;font-size:min(.92rem,3.6vw)}
