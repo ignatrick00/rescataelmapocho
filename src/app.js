@@ -230,10 +230,11 @@ function corriente(mapa, caja, aguas, masAgua) {
 
 // Un solo mapa con todo. Al tocar algo se abre su ficha: una a la vez, y ninguna mientras no se toque nada.
 let modo = '';
-const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna' };
+const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna', lista: '#ficha-lista' };
 const ENLACES = { '#tablero-rio': '', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
 const figura = $('#tablero-rio .mapa'), carta = $('#carta');
 function verModo(m) {
+  requestAnimationFrame(marcarAbrir);
   if (m === 'agua') ponerCapa('contaminacion', true);
   if (m !== 'frutas') frutas.volver();
   if (m === modo) return;
@@ -271,7 +272,7 @@ function margenes() {
   if (!angosto()) return { paddingTopLeft: [400, 70], paddingBottomRight: [80, 50] };
   return modo
     ? { paddingTopLeft: [24, 34], paddingBottomRight: [34, carta.offsetHeight + 46] }
-    : { paddingTopLeft: [24, 44], paddingBottomRight: [34, 50] };
+    : { paddingTopLeft: [24, 44], paddingBottomRight: [34, 84] };
 }
 function encuadrar() {
   if (!frutas.alejado()) mapaRio.verTodo(false);
@@ -370,6 +371,7 @@ function tenir() {
 }
 // Una frase dice lo peor que se midió de lo elegido, dónde y cuándo.
 function pintarFrase() {
+  pintarLista();
   const frase = $('#frase');
   $('.escala').hidden = capa === 'ph';
   if (capa === 'ph') {
@@ -427,6 +429,7 @@ const mapaRio = tablero($('#tablero-rio'), geo.estaciones, {
     alejar();
     tenir();
     document.querySelectorAll('#ver-capas button,#mas').forEach((b) => { b.disabled = false; });
+    $('#abrir').hidden = false;
   },
 });
 // El mapa parte en el Mapocho; un botón lo aleja hasta el mar.
@@ -449,7 +452,7 @@ const redVisible = () => ($('#cuales').value ? red.filter((c) => c.mide) : red);
 function crearCapas(mapa) {
   mapa.createPane('canales').style.zIndex = 350;
   capaCanales = L.layerGroup();
-  pedir('/canales.json').then((r) => { red = r; pintarRed(); mapaRio.moverAgua(); }).catch(() => { botonCapa('canales').parentElement.hidden = true; });
+  pedir('/canales.json').then((r) => { red = r; pintarRed(); mapaRio.moverAgua(); }).catch(() => { botonCapa('canales').parentElement.hidden = $('#abrir [data-abrir=canales]').hidden = true; });
 }
 // Las comunas de la región. Al elegir una, en la lista o en el mapa, se marca su límite y el resto se aclara.
 let comunas = [], limites, marcada = '';
@@ -458,6 +461,7 @@ function crearComunas(mapa) {
   limites = L.layerGroup().addTo(mapa);
   pedir('/comunas.json').then((r) => {
     comunas = r;
+    frutas.repintar();
     for (const c of comunas) {
       c.forma = L.polygon(c.borde, { pane: 'comunas', className: 'limite', weight: 1.2, smoothFactor: .6 }).addTo(mapa)
         .bindTooltip(c.nombre, { sticky: true, className: 'nombre-comuna' })
@@ -544,6 +548,51 @@ function respuestaZona(c) {
     m.append(enlace('Ministerio de Salud', MINSAL), '.');
     caja.append(m);
     const p = crear('p', 'Pregunta en el puesto con qué agua se regó. El Gobierno informa que las hortalizas a la venta son seguras (', 'chico');
+    p.append(enlace('Reporte Mapocho', VENTA), ').');
+    caja.append(p);
+  }
+  return caja;
+}
+// De qué zona viene cada verdura, según las muestras oficiales de los canales que riegan ahí. El color es de la zona, no de la verdura.
+const ZONAS = {
+  posible: 'Zona posiblemente contaminada',
+  nose: 'No se sabe',
+  bajo: 'Se riega con el Mapocho, bajo el máximo',
+  fuera: 'Sin canales del Mapocho',
+};
+const PEOR = Object.keys(ZONAS);
+// ODEPA informa a veces la provincia. Ahí se miran todas sus comunas.
+const PROVINCIAS = {
+  Chacabuco: ['Colina', 'Lampa', 'Tiltil'],
+  Cordillera: ['Puente Alto', 'Pirque', 'San José de Maipo'],
+  Maipo: ['San Bernardo', 'Buin', 'Calera de Tango', 'Paine'],
+  Melipilla: ['Melipilla', 'Alhué', 'Curacaví', 'María Pinto', 'San Pedro'],
+  Talagante: ['Talagante', 'El Monte', 'Isla de Maipo', 'Padre Hurtado', 'Peñaflor'],
+};
+function zonaVerdura(tipo, lugar) {
+  if (tipo !== 'rm') return { nivel: 'fuera' };
+  if (!comunas.length) return { nivel: 'nose' };
+  const suyas = comunas.filter((c) => (PROVINCIAS[lugar] ?? [lugar]).includes(c.nombre));
+  if (!suyas.length) return { nivel: 'nose', falta: 'comuna' };
+  const vistas = suyas.map((c) => ({ c, z: zonaDe(c, muestrasCanales(), geo.toxicos, DERRAME) }));
+  const con = (n) => vistas.filter(({ z }) => z.nivel === n);
+  if (con('posible').length) return { nivel: 'posible', donde: con('posible').map(({ c }) => c.nombre), canales: [...new Set(con('posible').flatMap(({ z }) => z.sobre))], ultima: con('posible').map(({ z }) => z.ultima).sort().at(-1) };
+  if (con('sin-medir').length) return { nivel: 'nose', falta: 'muestra' };
+  return { nivel: con('bajo').length ? 'bajo' : 'fuera' };
+}
+const zonasDe = (x) => x.de.flatMap((o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ ...zonaVerdura(o.tipo, d), lugar: d || o.region })));
+const peorZona = (l) => PEOR.find((n) => l.some((z) => z.nivel === n));
+const juntas = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l.at(-1)}` : l[0]);
+function explicarZona(z) {
+  const caja = crear('div', '', `veredicto-zona z-${z.nivel}`);
+  caja.append(crear('b', ZONAS[z.nivel]));
+  caja.append(crear('p', z.nivel === 'posible' ? `En ${juntas(z.donde)}, ${z.canales.length === 1 ? `el canal ${z.canales[0]} superó` : `los canales ${juntas(z.canales)} superaron`} el máximo de algún metal para riego. Última muestra: ${fecha(z.ultima, false)}. Es la zona, no tu verdura: depende del agua de cada predio.`
+    : z.nivel === 'bajo' ? 'Las muestras oficiales de sus canales estaban bajo el máximo de metales para riego.'
+      : z.nivel === 'fuera' ? 'No aparecen canales del Mapocho en la red oficial de 2020. Eso no prueba con qué agua se regó cada predio.'
+        : z.falta === 'muestra' ? 'Hay canales del Mapocho, pero no encontramos muestras oficiales después del derrame.'
+          : 'ODEPA solo dice "Región Metropolitana", sin la comuna. Pregunta en el puesto dónde se cosechó.'));
+  if (z.nivel === 'posible') {
+    const p = crear('p', 'El Gobierno informa que las hortalizas a la venta son seguras (');
     p.append(enlace('Reporte Mapocho', VENTA), ').');
     caja.append(p);
   }
@@ -680,12 +729,13 @@ $('#escanear').addEventListener('click', async () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) apagarCamara(); });
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
-const puntosCanal = {};
+const puntosCanal = {}, lineas = new Map();
 function pintarRed() {
   if (!capaCanales) return;
   const id = capa === 'ph' ? null : capa;
   const medidas = id ? Object.fromEntries(canalesDe(id, dia).map((m) => [m.nombre.toLowerCase(), m])) : {};
   capaCanales.clearLayers();
+  pintarLista();
   for (const c of [...redVisible()].sort((a, b) => Boolean(medidas[a.mide]) - Boolean(medidas[b.mide]))) {
     const m = medidas[c.mide];
     const globo = crear('div', '', 'globo');
@@ -697,7 +747,7 @@ function pintarRed() {
     } else globo.append(crear('p', id ? `Sin mediciones de ${geo.toxicos[id].nombre.toLowerCase()}${dia ? ` el ${fecha(dia)}` : ''}. Riega con agua del Mapocho.` : 'Riega con agua del Mapocho.'));
     L.polyline(c.trazo, { pane: 'canales', className: `canal${m ? '' : ' sin-medir'}`, color: '#6b5b9a', weight: c.mide ? 4.5 : 2.5 }).bindPopup(globo).addTo(capaCanales);
     // Una línea invisible más gruesa, para poder tocar el canal con el dedo.
-    L.polyline(c.trazo, { pane: 'canales', opacity: 0, weight: 14 }).bindPopup(globo).addTo(capaCanales);
+    lineas.set(c, L.polyline(c.trazo, { pane: 'canales', opacity: 0, weight: 14 }).bindPopup(globo).addTo(capaCanales));
     // La medición va en un punto a mitad del canal, con los colores del tóxico. Uno por medición, en su tramo más largo.
     if (m && !red.some((o) => o.mide === c.mide && largoDe(o) > largoDe(c))) {
       const tramo = c.trazo.reduce((a, b) => (b.length > a.length ? b : a));
@@ -708,10 +758,10 @@ function pintarRed() {
 }
 // Encienden y apagan lo que va sobre el río. El río no se apaga nunca.
 const CAPAS = {
-  contaminacion: (ver) => { figura.classList.toggle('sin-contaminacion', !ver); mapaRio.mostrar(ver); if (ver) tramos.addTo(mapaL); else tramos.remove(); if (!ver && modo === 'agua') verModo(''); frutas.acomodar(); },
+  contaminacion: (ver) => { figura.classList.toggle('sin-contaminacion', !ver); mapaRio.mostrar(ver); if (ver) tramos.addTo(mapaL); else tramos.remove(); if (!ver && (modo === 'agua' || (modo === 'lista' && enLista === 'contaminacion'))) verModo(''); frutas.acomodar(); },
   verduras: (ver) => { frutas.mostrar(ver); frutas.verCosechas(ver); if (!ver && modo === 'frutas') verModo(''); },
-  animales: (ver) => { mapaVida.mostrar(ver); if (!ver && modo === 'vida') verModo(''); frutas.acomodar(); },
-  canales: (ver) => { if (ver) capaCanales.addTo(mapaL); else capaCanales.remove(); mapaRio.moverAgua(); },
+  animales: (ver) => { mapaVida.mostrar(ver); if (!ver && (modo === 'vida' || (modo === 'lista' && enLista === 'animales'))) verModo(''); frutas.acomodar(); },
+  canales: (ver) => { if (ver) capaCanales.addTo(mapaL); else { capaCanales.remove(); if (modo === 'lista' && enLista === 'canales') verModo(''); } mapaRio.moverAgua(); },
 };
 const botonCapa = (cual) => $(`#ver-capas [data-ver=${cual}]`);
 const seVe = (cual) => botonCapa(cual).getAttribute('aria-pressed') === 'true';
@@ -724,6 +774,77 @@ document.querySelectorAll('#ver-capas [data-ver]').forEach((b) => b.addEventList
   if (b.dataset.ver === 'canales') canalesSolos = false;
   ponerCapa(b.dataset.ver, !seVe(b.dataset.ver));
 }));
+// Los botones de la derecha abren a la izquierda la lista de cada capa. Al tocar algo de la lista se ve en el mapa.
+let enLista = '';
+const abierta = () => (modo === 'lista' ? enLista : { agua: 'contaminacion', vida: 'animales', frutas: 'verduras' }[modo]);
+const listaALaVista = () => modo === 'lista' || (modo === 'frutas' && frutas.lista());
+function marcarAbrir() {
+  document.querySelectorAll('#abrir button').forEach((b) => b.setAttribute('aria-expanded', b.dataset.abrir === abierta()));
+}
+$('#abrir').addEventListener('click', (e) => {
+  const cual = e.target.closest('button')?.dataset.abrir;
+  if (!cual) return;
+  if (abierta() === cual && listaALaVista()) return verModo('');
+  if (cual === 'canales') canalesSolos = false;
+  ponerCapa(cual, true);
+  if (cual === 'verduras') return frutas.abrirLista();
+  enLista = cual;
+  verModo('lista');
+  marcarAbrir();
+  pintarLista();
+  carta.scrollTop = 0;
+});
+const ESTADO = Object.fromEntries(LEYENDA.vida);
+const LISTAS = {
+  contaminacion: () => [capa === 'ph' ? 'pH en el río' : `${geo.toxicos[capa].nombre} en el río`, 'Desde la cordillera hacia abajo. Toca un punto para ver sus mediciones.', geo.estaciones.map((e, i) => {
+    const m = capa === 'ph' ? null : vista(e, capa), viejo = m && m.fecha < DERRAME;
+    const nota = capa === 'ph' ? (e.nombre === 'Los Almendros' && phVisto !== null ? `pH ${fmt(phVisto, 2)}` : 'No se mide en vivo') : !m ? 'Sin medir' : viejo ? 'Sin medir desde el derrame' : `${pasa(m, capa) ? `${cifra(veces(m, capa))} veces el máximo` : 'Bajo el máximo'}, ${fecha(m.fecha, false)}`;
+    return { nombre: e.nombre, nota, color: m && !viejo ? (pasa(m, capa) ? nivel(veces(m, capa)) : 'n0') : '', ver: () => { verModo('agua'); mapaRio.elegir(i); } };
+  })],
+  animales: () => ['Animales y plantas', 'Desde la cordillera hacia abajo. Toca un lugar para ver qué vive ahí.', geo.lugares.flatMap((l, i) => {
+    const x = l.grupos[grupo];
+    return x ? [{ nombre: l.nombre, nota: ESTADO[x.tipo] ?? '', foto: x.foto, ver: () => { verModo('vida'); mapaVida.elegir(i); } }] : [];
+  })],
+  canales: () => {
+    const id = capa === 'ph' ? null : capa, medidas = id ? canalesDe(id, dia) : [];
+    const dibujado = (k) => red.some((c) => c.mide === k);
+    const con = medidas.map((m) => {
+      const k = m.nombre.toLowerCase();
+      return { nombre: m.nombre, nota: `${pasa(m, id) ? `${cifra(veces(m, id))} veces el máximo` : 'Bajo el máximo'}, ${fecha(m.fecha, false)}`, color: pasa(m, id) ? nivel(veces(m, id)) : 'n0', ver: dibujado(k) ? () => verCanal((c) => c.mide === k) : null };
+    });
+    const ya = new Set(medidas.map((m) => m.nombre.toLowerCase()));
+    const sin = [...new Set(red.filter((c) => !ya.has(c.mide)).map((c) => c.nombre))].sort((a, b) => a.localeCompare(b, 'es'));
+    return ['Canales de riego', id ? `Los medidos van primero, con su ${geo.toxicos[id].nombre.toLowerCase()}. Toca uno para verlo en el mapa.` : 'Toca uno para verlo en el mapa.', [...con, ...sin.map((n) => ({ nombre: n, nota: 'Sin medir', color: '', ver: () => verCanal((c) => c.nombre === n && !ya.has(c.mide)) }))]];
+  },
+};
+function pintarLista() {
+  if (modo !== 'lista') return;
+  const [titulo, nota, filas] = LISTAS[enLista](), ul = crear('ul');
+  ul.append(...filas.map((f) => {
+    const li = crear('li'), b = crear(f.ver ? 'button' : 'div', '', 'fila'), marca = crear('i', '', f.color ?? ''), texto = crear('span');
+    if (f.foto) { const img = crear('img'); img.src = `/fotos/especies/${f.foto}.webp`; img.alt = ''; marca.append(img); }
+    if (enLista === 'animales') { marca.classList.add('foto'); if (!f.foto) marca.textContent = '🐾'; }
+    texto.append(crear('b', f.nombre), crear('small', f.nota));
+    b.append(marca, texto);
+    if (f.ver) { b.type = 'button'; b.addEventListener('click', () => { f.ver(); carta.scrollTop = 0; }); }
+    li.append(b);
+    return li;
+  }));
+  $('#ficha-lista').replaceChildren(crear('h3', titulo), crear('p', nota, 'chico'), ul);
+}
+// Muestra un canal en el mapa: abre su globo a mitad de su tramo más largo.
+function verCanal(cual) {
+  if ($('#cuales').value && !redVisible().some(cual)) { $('#cuales').value = ''; pintarRed(); mapaRio.moverAgua(); }
+  // En el celular la lista se cierra para dejar ver el canal, y el mapa se acomoda antes de abrir el globo.
+  if (angosto()) { verModo(''); if (!marcada && !frutas.alejado()) mapaRio.verTodo(false); }
+  const c = red.filter(cual).sort((a, b) => largoDe(b) - largoDe(a))[0];
+  const tramo = c.trazo.reduce((a, b) => (b.length > a.length ? b : a));
+  const linea = lineas.get(c);
+  if (!linea) return;
+  // El globo no puede quedar bajo el panel ni los botones.
+  Object.assign(linea.getPopup().options, angosto() ? { autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 90] } : { autoPanPaddingTopLeft: [400, 80], autoPanPaddingBottomRight: [20, 20] });
+  linea.openPopup(tramo[Math.floor(tramo.length / 2)]);
+}
 $('#cuales').addEventListener('change', () => { pintarRed(); mapaRio.moverAgua(); });
 // En el celular el panel va sobre el mapa: al elegir algo, la página baja lo justo para ver su ficha.
 for (const q of ['#camino', '#grupo']) $(q).addEventListener('change', () => { if (angosto() && modo) requestAnimationFrame(() => carta.scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' })); });
@@ -1131,6 +1252,7 @@ function ponerRio(datos) {
   if (datos.lecturas) { ultimoDato = datos.lecturas.at(-1)[0]; iniciarTiempo(datos.lecturas); latir(); }
   else $('#cuando').textContent = $('#pulso').textContent = 'No pudimos cargar las mediciones. Prueba de nuevo en unos minutos.';
   canales = datos.canales ?? canales;
+  frutas.repintar();
   pintarMetales(datos.metales);
 }
 // Qué tan reciente es el dato. El punto late solo si la estación midió hace menos de 12 horas.
@@ -1391,7 +1513,7 @@ const PAISES = { Perú: [-12, -76], Ecuador: [-1.5, -79], Bolivia: [-17, -65], B
 const frutas = (() => {
   const caja = figura.querySelector('.lienzo'), cartel = $('#ficha-fruta'), camino = $('#camino');
   let datos, zonas, mercado = 'Santiago', elegida = 'Lechuga', zonaVista = '', mapa, capas, cargando, rutas = [], camiones = [], cabe, vias, cestas, grupos = [], conCosechas = true, puesto = false, viaje = false, enLista = false;
-  const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
+  const lugares = (o) => (o.detalle.length ? o.detalle : ['']).map((d) => ({ lugar: d, nombre: d ? `${d}, ${o.region}` : o.region, zona: zonas[`${o.region}/${d}`] ?? zonas[o.region], tipo: o.tipo }));
   // El centro del pedazo más grande de cada zona.
   const centro = (zona) => {
     const a = zona[0]; let s = 0, y = 0, x = 0;
@@ -1418,16 +1540,16 @@ const frutas = (() => {
     for (const o of x?.de ?? []) {
       if (o.tipo === 'importado') {
         const c = PAISES[o.region];
-        if (c) { rutas.push({ trazo: curva(c, plaza, rutas.length), nombre: o.region }); cabe.extend(c); }
+        if (c) { rutas.push({ trazo: curva(c, plaza, rutas.length), nombre: o.region, nivel: 'fuera' }); cabe.extend(c); }
         continue;
       }
       // Un camino por región, desde el medio de las zonas que informa ODEPA.
       const formas = lugares(o).filter((l) => l.zona), centros = formas.map((l) => centro(l.zona));
-      for (const { zona, tipo } of formas) { L.polygon(zona, { pane: 'zonas', className: `zona ${tipo}`, weight: 2, interactive: false }).addTo(capas); cabe.extend(L.latLngBounds(zona[0])); }
+      for (const { zona, tipo, lugar: nombre } of formas) { L.polygon(zona, { pane: 'zonas', className: `zona ${tipo} z-${zonaVerdura(tipo, nombre).nivel}`, weight: 2, interactive: false }).addTo(capas); cabe.extend(L.latLngBounds(zona[0])); }
       // Si el mercado está dentro de la misma zona, no hay camino que dibujar.
       if (!formas.length || formas.some((l) => L.latLngBounds(l.zona[0]).contains(plaza))) continue;
       const c = [0, 1].map((n) => centros.reduce((t, p) => t + p[n], 0) / centros.length);
-      rutas.push({ trazo: curva(c, plaza, rutas.length), nombre: o.tipo === 'rm' && o.detalle.length ? o.detalle.join(' y ') : o.region });
+      rutas.push({ trazo: curva(c, plaza, rutas.length), nombre: o.tipo === 'rm' && o.detalle.length ? o.detalle.join(' y ') : o.region, nivel: peorZona(zonasDe({ de: [o] })) });
     }
     for (const [m, en] of Object.entries(PLAZAS)) {
       L.marker(en, { title: `Mercados de ${m}`, zIndexOffset: m === mercado ? 300 : 0, icon: L.divIcon({ html: `<i></i><b>${m === 'Santiago' ? 'Mercados' : m}</b>`, className: `plaza${m === mercado ? ' elegida' : ''}`, iconSize: null }) })
@@ -1444,7 +1566,7 @@ const frutas = (() => {
     if (!puesto) return mapaRio.moverAgua();
     const t = mapa.getSize(), orilla = angosto() ? 8 : 390;
     const seVe = (p) => p.x > orilla && p.x < t.x - 8 && p.y > 6 && p.y < t.y - 6;
-    rutas.forEach(({ trazo, nombre }, k) => {
+    rutas.forEach(({ trazo, nombre, nivel }, k) => {
       const enCaja = trazo.map((p) => mapa.latLngToContainerPoint(p));
       let b = enCaja.length - 1;
       while (b >= 0 && !seVe(enCaja[b])) b--;
@@ -1455,7 +1577,7 @@ const frutas = (() => {
       // Un caminito: borde blanco, asfalto y la línea del medio.
       for (const [clase, weight] of [['orilla', 12], ['asfalto', 8.5], ['linea', 1.6]]) L.polyline(tramo, { pane: 'vias', className: `via ${clase}`, weight, interactive: false, smoothFactor: .5 }).addTo(vias);
       // El letrero busca después, a lo largo de su camino, un lugar donde no tape nada.
-      const letrero = L.marker(trazo[a], { icon: L.divIcon({ html: '<b></b>', className: 'letrero', iconSize: null }), title: `Ver ${elegida}` }).on('click', () => verFruta(elegida)).addTo(vias);
+      const letrero = L.marker(trazo[a], { icon: L.divIcon({ html: '<b></b>', className: `letrero z-${nivel}`, iconSize: null }), title: `${elegida}, ${nombre}. ${ZONAS[nivel]}` }).on('click', () => verFruta(elegida)).addTo(vias);
       letrero.getElement().firstChild.textContent = `${DIBUJO[elegida] ?? '🌿'} ${nombre}`;
       letreros.push({ marca: letrero, sitios: enCaja.slice(a, b + 1).filter((_, i) => i % 3 === 0) });
       estacionar(tramo, k);
@@ -1466,7 +1588,7 @@ const frutas = (() => {
   // Verduras por zona: en cada lugar que informa ODEPA, una cesta con lo que sale de ahí. Lo de lejos se junta al norte y al sur.
   const juntar = () => {
     const g = {};
-    const sumar = (clave, nombre, en, producto, de) => { ((g[clave] ??= { clave, nombre, en, productos: {} }).productos[producto] ??= []).push(de); };
+    const sumar = (clave, nombre, en, producto, de) => { ((g[clave] ??= { clave, nombre, en, zona: zonaVerdura(en ? 'rm' : 'chile', clave === 'rm' ? '' : nombre), productos: {} }).productos[producto] ??= []).push(de); };
     for (const [producto, x] of Object.entries(datos.mercados[mercado] ?? {})) for (const o of x.de) {
       if (o.tipo === 'importado') { sumar('norte', 'Del norte y otros países', null, producto, o.region); continue; }
       for (const d of o.detalle.length ? o.detalle : ['']) {
@@ -1481,11 +1603,19 @@ const frutas = (() => {
     }
     grupos = Object.values(g);
   };
+  // En el panel, qué significa el color. Solo los que están en el mapa.
+  const clave = () => {
+    const ul = crear('ul', '', 'claves');
+    ul.append(...PEOR.filter((n) => grupos.some((g) => g.zona.nivel === n)).map((n) => crear('li', ZONAS[n], `z-${n}`)));
+    $('#clave-verduras').replaceChildren(ul, crear('p', 'El color es de la zona, no de cada verdura.', 'chico'));
+    $('#clave-verduras').hidden = false;
+  };
   const tejer = () => {
     cestas.clearLayers();
+    clave();
     for (const g of grupos) {
       const lista = Object.keys(g.productos), dibujos = [...new Set(lista.map((p) => DIBUJO[p] ?? '🌿'))].slice(0, angosto() ? 2 : 3);
-      g.marca = L.marker(g.en ?? PLAZAS.Santiago, { title: `Verduras y frutas: ${g.nombre}`, icon: L.divIcon({ html: '<b><span></span><small></small></b>', className: `cesta${g.clave === zonaVista && modo === 'frutas' ? ' elegida' : ''}`, iconSize: null }), zIndexOffset: 200 })
+      g.marca = L.marker(g.en ?? PLAZAS.Santiago, { title: `Verduras y frutas: ${g.nombre}. ${ZONAS[g.zona.nivel]}`, icon: L.divIcon({ html: '<b><span></span><small></small></b>', className: `cesta z-${g.zona.nivel}${g.clave === zonaVista && modo === 'frutas' ? ' elegida' : ''}`, iconSize: null }), zIndexOffset: 200 })
         .on('click', () => verZona(g.clave)).addTo(cestas);
       const [arriba, abajo] = g.marca.getElement().querySelectorAll('span,small');
       arriba.textContent = `${dibujos.join('')}${lista.length > dibujos.length ? ` +${lista.length - dibujos.length}` : ''}`;
@@ -1499,7 +1629,7 @@ const frutas = (() => {
   const ordenar = () => {
     const base = caja.getBoundingClientRect(), t = mapa.getSize(), libre = margenes();
     const enBase = (e) => { const x = e.getBoundingClientRect(); return { x: x.left - base.left, y: x.top - base.top, w: x.width, h: x.height }; };
-    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...document.querySelectorAll('.lema,.carta')].map(enBase).filter((x) => x.w > 0);
+    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...document.querySelectorAll('.lema,.carta,.abrir')].map(enBase).filter((x) => x.w > 0);
     for (const e of geo.estaciones) { const p = mapa.latLngToContainerPoint(e.en); ocupado.push({ x: p.x - 9, y: p.y - 9, w: 18, h: 18 }); }
     const cruce = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const poner = (marca, sitios, obligado) => {
@@ -1625,12 +1755,23 @@ const frutas = (() => {
     ul.append(...x.de.map((o) => {
       const li = crear('li', o.region, o.tipo), nota = o.tipo === 'importado' ? 'Importado' : o.detalle.join(' y ');
       if (nota) li.append(' ', crear('small', nota));
+      const n = peorZona(zonasDe({ de: [o] }));
+      li.classList.add(`z-${n}`);
+      li.append(crear('small', ZONAS[n], 'su-zona'));
       return li;
     }));
+    const suyas = zonasDe(x), peor = peorZona(suyas), malas = suyas.filter((z) => z.nivel === peor);
+    // Si llega de varias zonas así, se explican juntas.
+    const todo = (k) => [...new Set(malas.flatMap((z) => z[k] ?? []))];
     // Si todo viene de la misma región del mercado, no hay camino que dibujar.
     const cerca = !rutas.length && x.de.every((o) => o.tipo !== 'importado') ? [crear('p', `Llega desde la misma región donde están los mercados de ${mercado}.`)] : [];
     cartel.replaceChildren(titulo, ul, ...cerca, crear('p', x.fecha === datos.hasta ? `Llegó el ${fecha(x.fecha)}` : `Llegó por última vez el ${fecha(x.fecha)}`, 'chico'));
-    if (x.de.some((o) => o.tipo === 'rm')) cartel.append(crear('p', 'Que venga de la Región Metropolitana no significa que se riegue con el Mapocho.', 'chico'));
+    if (peor !== 'fuera') cartel.append(explicarZona({ ...malas[0], donde: todo('donde'), canales: todo('canales'), ultima: todo('ultima').sort().at(-1) }));
+    if (elegida === 'Lechuga') {
+      const p = crear('p', 'Salud analizó 12 muestras de lechuga: una tuvo más cobre de lo esperado. La venta quedó restringida solo para ese predio. ', 'chico');
+      p.append(enlace('Ministerio de Salud', MINSAL), '.');
+      cartel.append(p);
+    }
     // Lo que parte fuera del mapa se puede ver completo.
     if (viaje || rutas.length) cartel.append(boton(viaje ? 'Volver al Mapocho' : 'Ver el recorrido completo', () => {
       if (viaje) volver(); else { alejar(); ficha(); }
@@ -1647,18 +1788,36 @@ const frutas = (() => {
       return li;
     }));
     const nota = g.clave === 'rm' ? 'ODEPA solo dice que vienen de la región, sin la comuna. Toca una para ver su camino.' : 'Esto llegó desde aquí a los mercados en los últimos 30 días. Toca una para ver su camino.';
-    cartel.replaceChildren(crear('h3', g.nombre), crear('p', nota, 'chico'), ul);
+    cartel.replaceChildren(crear('h3', g.nombre), explicarZona(g.zona), crear('p', nota, 'chico'), ul);
   };
   // Todo lo que llegó a los mercados, para elegir con un toque.
   const fichaLista = () => {
-    const ul = crear('ul', '', 'productos todas');
-    ul.append(...Object.keys(datos.mercados[mercado]).sort((a, b) => a.localeCompare(b, 'es')).map((p) => {
-      const li = crear('li'), b = boton(`${DIBUJO[p] ?? '🌿'} ${p}`, () => { verFruta(p); carta.scrollTop = 0; });
-      b.setAttribute('aria-pressed', p === elegida);
-      li.append(b);
-      return li;
-    }));
-    cartel.replaceChildren(crear('h3', 'Verduras y frutas'), crear('p', 'Toca una para ver de dónde viene.', 'chico'), ul, elegirMercado(), boton('Ocultar del mapa', () => ponerCapa('verduras', false), 'recorrido'));
+    const aqui = datos.mercados[mercado], todas = Object.keys(aqui).sort((a, b) => a.localeCompare(b, 'es'));
+    const partes = PEOR.flatMap((n) => {
+      const suyas = todas.filter((p) => peorZona(zonasDe(aqui[p])) === n);
+      if (!suyas.length) return [];
+      const ul = crear('ul', '', 'productos todas');
+      ul.append(...suyas.map((p) => {
+        const li = crear('li'), b = boton(`${DIBUJO[p] ?? '🌿'} ${p}`, () => { verFruta(p); carta.scrollTop = 0; });
+        b.setAttribute('aria-pressed', p === elegida);
+        li.append(b);
+        return li;
+      }));
+      return [crear('h4', n === 'posible' ? 'Puede venir de una zona posiblemente contaminada' : n === 'nose' ? 'No se sabe de qué comuna viene' : ZONAS[n], `z-${n}`), ul];
+    });
+    cartel.replaceChildren(crear('h3', 'Verduras y frutas'), crear('p', 'Toca una para ver de dónde viene. Se ordenan por zona: no significa que la verdura esté contaminada.', 'chico'), ...partes, elegirMercado(), boton('Ocultar del mapa', () => ponerCapa('verduras', false), 'recorrido'));
+  };
+  // Al llegar las comunas o muestras nuevas de los canales, se repinta solo si alguna zona cambió. No mueve el mapa.
+  let firma = '';
+  const repintar = () => {
+    if (!datos || !zonas || !mapa) return;
+    const nueva = JSON.stringify([...Object.keys(PROVINCIAS), ...comunas.map((c) => c.nombre)].map((n) => zonaVerdura('rm', n)));
+    if (nueva === firma) return;
+    firma = nueva;
+    juntar();
+    dibujar();
+    if (conCosechas) tejer();
+    ficha();
   };
   const abrirLista = () => { enLista = true; zonaVista = ''; ponerCapa('verduras', true); verModo('frutas'); if (mapa && datos && zonas) tejer(); ficha(); carta.scrollTop = 0; };
   const verFruta = (p) => { ponerCapa('verduras', true); enLista = false; elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
@@ -1688,7 +1847,7 @@ const frutas = (() => {
     pintar();
   };
   camino.addEventListener('change', () => verFruta(camino.value));
-  return { cargar, mostrar, acomodar, verCosechas, andar, pintarCamiones, camiones: () => camiones, volver, alejado: () => viaje };
+  return { cargar, mostrar, repintar, acomodar, verCosechas, abrirLista, lista: () => enLista && !zonaVista, andar, pintarCamiones, camiones: () => camiones, volver, alejado: () => viaje };
 })();
 cargarIdeas();
 cargarCambios();

@@ -90,6 +90,7 @@
               <div class="capa">
                 <button type="button" data-ver="verduras" aria-pressed="true" disabled>Verduras</button>
                 <select id="camino" aria-label="Ver el camino de una fruta o verdura"><option value="">Cargando…</option></select>
+                <div class="detalle" id="clave-verduras" hidden></div>
               </div>
               <div class="capa">
                 <button type="button" data-ver="animales" aria-pressed="true" disabled>Animales</button>
@@ -109,8 +110,15 @@
               <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
             </div>
             <div class="ficha-fruta" id="ficha-fruta" aria-live="polite" hidden></div>
+            <div class="ficha-lista" id="ficha-lista" hidden></div>
             <div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div>
           </div>
+        </div>
+        <div class="abrir" id="abrir" role="group" aria-label="Abrir una lista" hidden>
+          <button type="button" data-abrir="contaminacion" aria-expanded="false" aria-controls="carta">Contaminación</button>
+          <button type="button" data-abrir="verduras" aria-expanded="false" aria-controls="carta">Verduras</button>
+          <button type="button" data-abrir="animales" aria-expanded="false" aria-controls="carta">Animales</button>
+          <button type="button" data-abrir="canales" aria-expanded="false" aria-controls="carta">Canales</button>
         </div>
         <div class="opciones" id="opciones" hidden>
           <label>Ir a un punto del río<select id="ir-a"><option value="">Elige uno</option>{{ESTACIONES}}</select></label>
