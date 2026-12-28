@@ -608,7 +608,7 @@ function verOrigen(v) {
   return [respuestaZona(c), ver];
 }
 let codigoVisto = '', nombreVisto = '';
-// El nombre sale siempre arriba: de nuestra base, de lo que escribió la persona en este teléfono o de Open Food Facts.
+// El nombre sale siempre arriba: de nuestra base, de lo que escribió la persona en este teléfono, de la copia de productos chilenos o de Open Food Facts.
 function misNombres() { try { return JSON.parse(localStorage.getItem('productos')) ?? {}; } catch { return {}; } }
 async function nombreAbierto(codigo) {
   const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}?product_type=all&fields=product_name,product_name_es,generic_name,generic_name_es,brands,quantity`, { signal: AbortSignal.timeout(8000) });
@@ -624,7 +624,8 @@ async function buscarCodigo(codigo) {
   aviso('Buscando…');
   $('#otra').hidden = false;
   const nuestro = (await pedir('/productos.json').catch(() => ({})))[codigo];
-  const nombre = nuestro?.nombre ?? misNombres()[codigo] ?? await nombreAbierto(codigo).catch(() => '');
+  const [copiado, noEsCultivo] = nuestro ? [] : (await pedir('/productos-abiertos.json').catch(() => ({})))[codigo] ?? [];
+  const nombre = nuestro?.nombre ?? misNombres()[codigo] ?? copiado ?? await nombreAbierto(codigo).catch(() => '');
   if (codigo !== codigoVisto) return;
   nombreVisto = nombre;
   const titulo = crear('h2', nombre || 'No lo tenemos');
@@ -632,6 +633,8 @@ async function buscarCodigo(codigo) {
     // Un producto puede venir de más de una comuna: la etiqueta más nueva va primero.
     const suyos = [...nuestro.origenes].sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     aviso(titulo, ...suyos.flatMap((o) => [crear('p', `${o.comuna}, según una etiqueta del ${fecha(o.fecha)}`), ...verOrigen(o.comuna)]), crear('p', 'El origen puede cambiar. Compáralo con tu etiqueta.', 'chico'));
+  } else if (noEsCultivo) {
+    aviso(titulo, 'No es una fruta ni una verdura. Aquí solo revisamos la zona de lo que se cultiva.');
   } else {
     aviso(titulo, nombre ? 'Falta saber de dónde viene. Agrégalo y te decimos cómo está su zona.' : 'Agrégalo y te decimos cómo está su zona.');
     formProducto.reset();
@@ -695,6 +698,7 @@ async function escanear() {
   aviso('Abriendo la cámara…');
   try {
     // La cámara y el lector parten juntos, para no esperar dos veces.
+    pedir('/productos-abiertos.json').catch(() => {});
     const leyendo = pedirLector();
     leyendo.catch(() => {});
     const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });

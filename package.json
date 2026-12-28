@@ -13,7 +13,8 @@
     "trazados": "node herramientas/trazados.mjs",
     "frutas": "node herramientas/frutas.mjs",
     "zonas": "node herramientas/zonas.mjs",
-    "comunas": "node herramientas/comunas.mjs"
+    "comunas": "node herramientas/comunas.mjs",
+    "productos": "node herramientas/productos.mjs"
   },
   "engines": {
     "node": ">=20"

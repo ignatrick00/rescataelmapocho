@@ -190,6 +190,7 @@ await cp('src/fotos', 'public/fotos', { recursive: true });
 await cp('src/leaflet', 'public/leaflet', { recursive: true });
 await cp('src/lector', 'public/lector', { recursive: true });
 await copyFile('contenido/respaldo.json', 'public/respaldo.json');
+await copyFile('contenido/productos-abiertos.json', 'public/productos-abiertos.json');
 await writeFile('public/canales.json', JSON.stringify(red));
 await writeFile('public/frutas.json', JSON.stringify(frutas));
 await writeFile('public/productos.json', JSON.stringify(revisarProductos(await json('productos'), comunas.map((c) => c.nombre))));

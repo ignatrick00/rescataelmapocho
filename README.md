@@ -57,6 +57,7 @@ No necesitas saber programar para cambiar el contenido:
 | `contenido/frutas.json` | De qué región llegan las frutas y verduras a los mercados mayoristas. Es la copia de respaldo: `/api/frutas` le suma solo los boletines nuevos de [ODEPA](https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas). Se rehace con `npm run frutas` |
 | `contenido/comunas.json` | Límites oficiales de las 52 comunas de la Región Metropolitana para el mapa del río (DPA 2023). Lo genera `npm run comunas` |
 | `contenido/productos.json` | Nuestra base de productos por código de barras: `"código": {"nombre": "…", "origenes": [{"comuna": "…", "fecha": "AAAA-MM-DD"}]}`. `origenes` puede faltar si solo se sabe el nombre. Se llena con lo que la gente manda de la etiqueta, después de revisarlo |
+| `contenido/productos-abiertos.json` | Nombres de productos con código de barras chileno, para reconocerlos al escanear. Se actualiza con `npm run productos`. Datos de [Open Food Facts](https://world.openfoodfacts.org/), con licencia [ODbL](https://opendatacommons.org/licenses/odbl/1-0/): este archivo conserva esa licencia, no la MIT |
 | `contenido/zonas.json` | Límites oficiales de regiones, provincias y comunas para el mapa de frutas (DPA 2023). Lo genera `npm run zonas` |
 
 Para verla en tu computador, con Node 20 o superior:
