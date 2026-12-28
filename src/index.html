@@ -50,13 +50,20 @@
     <div class="tablero" id="tablero-rio">
       <div class="vista">
         <figure class="mapa"><div class="lienzo">{{MAPA}}</div></figure>
-        <div class="columna">
-          <div class="lema" id="contenido" tabindex="-1">
-            <h1>Así está el Mapocho</h1>
-            <p class="chico">Enciende lo que quieras ver en el mapa.</p>
-            <button type="button" id="elegir" aria-expanded="false" aria-controls="ver-capas">Qué ver</button>
+        <div class="titulo-mapa" id="contenido" tabindex="-1">
+          <h1>Así está el Mapocho</h1>
+          <button type="button" id="mas" aria-expanded="false" aria-controls="opciones" disabled>Más opciones</button>
+        </div>
+        <!-- La ventana sale solo al tocar un botón o algo del mapa. Se achica y se cierra. -->
+        <div class="columna" id="ventana" hidden>
+          <div class="lema">
+            <div class="mandos">
+              <button type="button" id="achicar" aria-expanded="true" aria-controls="carta" aria-label="Minimizar" title="Minimizar">–</button>
+              <button type="button" id="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
+            </div>
+            <b class="sin-capa">Comuna</b>
             <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa">
-              <div class="capa">
+              <div class="capa" data-de="contaminacion">
                 <button type="button" data-ver="contaminacion" aria-pressed="true" disabled>Contaminación</button>
                 <select id="toxico" aria-label="Qué mirar en el agua">{{TOXICOS}}<option value="ph">pH en vivo</option></select>
                 <div class="detalle">
@@ -64,24 +71,21 @@
                   <ul class="escala" aria-label="Veces sobre el máximo para riego"><li class="n0">Bajo</li><li class="n1">1 a 5×</li><li class="n2">5 a 20×</li><li class="n3">Más de 20×</li></ul>
                 </div>
               </div>
-              <div class="capa">
+              <div class="capa" data-de="verduras">
                 <button type="button" data-ver="verduras" aria-pressed="true" disabled>Verduras</button>
                 <select id="camino" aria-label="Ver el camino de una fruta o verdura"><option value="">Cargando…</option></select>
-                <div class="detalle" id="clave-verduras" hidden></div>
               </div>
-              <div class="capa">
+              <div class="capa" data-de="animales">
                 <button type="button" data-ver="animales" aria-pressed="true" disabled>Animales</button>
                 <select id="grupo" aria-label="Qué animales o plantas ver">{{GRUPOS}}</select>
               </div>
-              <div class="capa">
+              <div class="capa" data-de="canales">
                 <button type="button" data-ver="canales" aria-pressed="false" disabled>Canales</button>
                 <select id="cuales" aria-label="Qué canales de riego ver"><option value="">Todos</option><option value="medidos">Solo los medidos</option></select>
               </div>
             </div>
-            <button type="button" id="mas" aria-expanded="false" aria-controls="opciones" disabled>Más opciones</button>
           </div>
           <div class="carta" id="carta" hidden>
-            <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
             <div class="paneles" id="resumen" hidden>{{PANELES}}</div>
             <div class="tablero" id="tablero-vida" hidden>
               <div class="paneles" id="resumen-vida">{{FICHAS}}</div>
@@ -97,6 +101,7 @@
           <button type="button" data-abrir="animales" aria-expanded="false" aria-controls="carta">Animales</button>
           <button type="button" data-abrir="canales" aria-expanded="false" aria-controls="carta">Canales</button>
         </div>
+        <div class="clave-mapa" id="clave-verduras" hidden></div>
         <div class="opciones" id="opciones" hidden>
           <label>Ir a un punto del río<select id="ir-a"><option value="">Elige uno</option>{{ESTACIONES}}</select></label>
           <label>Comuna<select id="limite"><option value="">Todas</option>{{LIMITES}}</select></label>

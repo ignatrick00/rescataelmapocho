@@ -435,31 +435,42 @@ footer{background:var(--azul);color:var(--blanco);padding-block:clamp(3.5rem,7vw
 .portada{padding:0}
 .vista{position:relative;overflow:hidden;background:var(--hielo)}
 .lienzo{height:calc(100svh - 13rem);min-height:34rem;background:var(--hielo);z-index:0}
-.columna{position:absolute;z-index:1;left:1.25rem;top:1.25rem;bottom:1.25rem;width:22.5rem;display:flex;flex-direction:column;gap:.75rem;pointer-events:none}
-.columna>*{pointer-events:auto}
-.lema,.carta,.opciones{background:var(--blanco);border-radius:var(--radio);box-shadow:0 4px 20px #0a1f4d24}
-.lema{padding:1.25rem 1.4rem 1.15rem}
-.lema:focus{outline:none}
-h1{font-size:2.3rem;color:var(--azul)}
-#elegir{display:none}
+/* El título es chico y la ventana sale encima: sin ventana, el mapa queda libre. */
+.titulo-mapa{position:absolute;z-index:1;left:1.25rem;top:1.25rem;display:flex;align-items:center;gap:1.1rem;padding:.15rem 1.1rem}
+.titulo-mapa:focus{outline:none}
+.clave-mapa{position:absolute;z-index:1;left:1.25rem;bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0 1.1rem;max-width:calc(100% - 7rem);padding:.45rem 1rem;font-size:.92rem;background:var(--blanco);border-radius:12px;box-shadow:0 2px 10px #0a1f4d24}
+.clave-mapa b{font-weight:600}
+.clave-mapa ul{display:flex;flex-wrap:wrap;gap:0 1.1rem}
+.clave-mapa .claves li{font-size:inherit}
+.columna{position:absolute;z-index:2;left:1.25rem;top:1.25rem;width:22.5rem;max-height:calc(100% - 5.25rem);display:flex;flex-direction:column;overflow:hidden}
+.titulo-mapa,.columna,.opciones{background:var(--blanco);border-radius:var(--radio);box-shadow:0 4px 20px #0a1f4d24}
+/* La barra de la ventana: qué capa es, achicar y cerrar. */
+.lema{flex:none;position:relative;padding:.5rem 1.4rem;border-bottom:1px solid var(--linea)}
+.mandos{position:absolute;right:.6rem;top:.5rem;display:flex;gap:.3rem}
+.mandos button{font:inherit;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--hielo);color:var(--azul);font-size:1.5rem;line-height:1;cursor:pointer}
+.mandos button:hover{background:var(--azul);color:var(--blanco)}
+.sin-capa,.capa{min-height:2.75rem}
+.sin-capa{display:flex;align-items:center;font-weight:600}
+.columna:not([data-capa=""]) .sin-capa{display:none}
+.capa{display:none}
+.columna[data-capa=contaminacion] .capa[data-de=contaminacion],.columna[data-capa=verduras] .capa[data-de=verduras],.columna[data-capa=animales] .capa[data-de=animales],.columna[data-capa=canales] .capa[data-de=canales]{display:flex}
+.chica .lema{border-bottom:0}
+.chica :is(.carta,.detalle,.capa>select){display:none}
+h1{font-size:1.65rem;color:var(--azul);white-space:nowrap}
 /* Un interruptor por capa. Al lado, qué ver de ella: solo si está encendida. */
-.lema>.chico{color:var(--gris);margin-top:.35rem}
-.ver-capas{margin-top:.5rem}
-.capa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .5rem;border-bottom:1px solid var(--linea)}
-.capa>button{flex:1 0 auto;display:flex;align-items:center;gap:.65rem;font:inherit;font-weight:600;min-height:2.9rem;padding:0;border:0;background:none;color:var(--tinta);text-align:left;cursor:pointer}
+.capa{flex-wrap:wrap;align-items:center}
+.capa>button{flex:1 0 100%;display:flex;align-items:center;gap:.65rem;font:inherit;font-weight:600;min-height:2.9rem;padding:0;border:0;background:none;color:var(--tinta);text-align:left;cursor:pointer}
 .capa>button::before{content:"";flex:none;width:2.5rem;height:1.45rem;border-radius:99px;background:radial-gradient(circle at 1.775rem 50%,#fff .5rem,#fff0 .54rem) var(--azul);transition:background-position .15s}
 .capa>button[aria-pressed=false]{color:var(--gris);font-weight:500}
 .capa>button[aria-pressed=false]::before{background:radial-gradient(circle at .725rem 50%,#fff .5rem,#fff0 .54rem) #7b88a3}
 .capa>button[aria-pressed=false]~*{display:none}
 .capa>select{font:inherit;font-size:1rem;font-weight:600;color:var(--azul);max-width:9.5rem;min-height:2.5rem;border:0;border-radius:0;padding:.1rem 1.15rem .1rem 0;cursor:pointer;text-overflow:ellipsis;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230039a6' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center;field-sizing:content}
-.detalle{flex:1 0 100%;padding-bottom:.8rem}
+.detalle{flex:1 0 100%;padding-block:.2rem .4rem}
 #frase{font-size:1rem;line-height:1.4}
 #frase strong{color:var(--rojo)}
-#mas{font:inherit;font-weight:600;color:var(--azul);min-height:2.75rem;margin-bottom:-.6rem;padding:0;border:0;background:none;cursor:pointer}
+#mas{font:inherit;font-weight:600;color:var(--azul);min-height:2.75rem;padding:0;border:0;background:none;cursor:pointer}
 #mas:hover,.capa>button:hover{color:var(--azul)}
 .sin-contaminacion .punto-canal{display:none}
-/* Con una ficha abierta, el panel se achica para dejarle espacio. */
-.con-carta :is(.lema>.chico,.detalle){display:none}
 .escala{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:.6rem;font-size:.8rem;line-height:1.2;color:var(--gris);white-space:nowrap}
 .escala li::before{content:"";display:block;height:.4rem;margin-bottom:.3rem;background:var(--c)}
 .escala li:first-child::before{border-radius:4px 0 0 4px}
@@ -474,6 +485,7 @@ h1{font-size:2.3rem;color:var(--azul)}
 .abrir{position:absolute;z-index:1;right:1.25rem;top:1.25rem;display:flex;gap:.4rem}
 .abrir button{font:inherit;font-weight:600;white-space:nowrap;min-height:2.75rem;border:0;border-radius:12px;padding:.3rem 1.05rem;color:var(--azul);background:var(--blanco);box-shadow:0 2px 10px #0a1f4d24;cursor:pointer}
 .abrir button:hover{background:var(--hielo)}
+.abrir .apagada{color:#5b6785;font-weight:500}
 .abrir button[aria-expanded=true]{background:var(--azul);color:var(--blanco)}
 .ficha-lista{padding:1.4rem}
 .ficha-lista ul{list-style:none;padding:0;margin-top:.5rem}
@@ -486,7 +498,7 @@ button.fila:hover{background:var(--hielo)}
 .fila b{display:block;font-weight:600;line-height:1.25}
 .fila small{display:block;font-size:.92rem;line-height:1.3;color:var(--gris)}
 .opciones button{font:inherit;font-size:1rem;font-weight:600;white-space:nowrap;min-height:2.75rem;border:0;border-radius:12px;padding:.3rem 1.05rem;color:var(--azul);background:var(--blanco);cursor:pointer}
-.opciones{position:absolute;z-index:2;left:24.5rem;top:1.25rem;width:20rem;max-height:calc(100% - 2.5rem);overflow-y:auto;padding:1.25rem;display:grid;gap:.85rem}
+.opciones{position:absolute;z-index:2;left:1.25rem;top:5rem;width:20rem;max-height:calc(100% - 6.25rem);overflow-y:auto;padding:1.25rem;display:grid;gap:.85rem}
 .opciones label{display:grid;gap:.2rem;font-size:.92rem;font-weight:500;color:var(--gris)}
 .opciones select{font:inherit;font-size:1rem;color:var(--tinta);background:var(--blanco);border:1px solid #8291b0;border-radius:10px;min-height:2.75rem;width:100%;padding:.2rem .6rem}
 .botones{display:grid;gap:.4rem}
@@ -543,24 +555,18 @@ button.fila:hover{background:var(--hielo)}
   .marca-mina b{translate:-100% -50%}
   /* Queda asomado lo que sigue, para poder bajar por la página con el dedo. */
   .lienzo{height:calc(100svh - 12rem);min-height:31rem}
-  .columna{display:contents}
   .vista{display:flex;flex-direction:column;background:var(--blanco)}
-  .lema{position:relative;order:-2;border-radius:0;box-shadow:none;padding:0 1.25rem .75rem}
-  .lema>.chico{display:none}
-  .con-carta .lema .detalle{display:block}
-  .capa>button{min-height:2.75rem}
-  .carta{position:absolute;z-index:1;left:.6rem;right:.6rem;bottom:1.6rem;height:calc((100svh - 12rem)*.46);min-height:14rem}
-  h1{font-size:min(1.65rem,6.2vw);line-height:2.5rem;padding-right:7rem}
-  #elegir{display:block;position:absolute;right:1.25rem;top:-.1rem;font:inherit;font-weight:600;min-height:2.75rem;padding:0 0 0 1rem;border:0;background:none;color:var(--azul);cursor:pointer}
-  .lema:not(.abierto) :is(#mas,.capa>button,.capa>select,.capa:has([data-ver=animales],[data-ver=canales]),#clave-verduras .chico){display:none}
-  .lema:not(.abierto) .capa{border:0}
-  .lema:not(.abierto) .detalle{padding-bottom:.35rem}
-  .lema:not(.abierto) #clave-verduras ul{display:flex;flex-wrap:wrap;gap:0 .9rem;font-size:.88rem}
-  .lema:not(.abierto) #clave-verduras ul::before{content:"Verduras";font-weight:600;flex-basis:100%}
-  .ver-capas{margin-top:.2rem}
+  .titulo-mapa{position:static;order:-2;justify-content:space-between;border-radius:0;box-shadow:none;padding:0 1.25rem}
+  .clave-mapa{position:static;order:-2;max-width:none;border-radius:0;box-shadow:none;padding:0 1.25rem .6rem;font-size:.88rem}
+  .clave-mapa b{flex-basis:100%}
+  .clave-mapa ul{gap:0 .9rem}
+  h1{font-size:min(1.65rem,6.2vw);line-height:2.5rem}
+  .columna{left:.6rem;right:.6rem;top:auto;bottom:1.6rem;width:auto;max-height:max(16rem,calc((100svh - 12rem)*.5))}
+  .columna.chica{bottom:4.9rem}
+  .lema{padding-inline:1.1rem}
   .abrir{left:.6rem;right:.6rem;top:auto;bottom:1.6rem;gap:.3rem}
   .abrir button{flex:1 1 auto;padding-inline:.3rem;font-size:min(.92rem,3.6vw)}
-  .con-carta~.abrir{display:none}
+  .con-carta:not(.chica)~.abrir{display:none}
   .lienzo .leaflet-control-zoom{display:none}
   .opciones{order:-1;position:static;width:auto;max-height:none;border-radius:0;box-shadow:none;padding:.25rem 1.25rem 1.25rem}
 }
@@ -662,8 +668,6 @@ dialog>.chico{color:var(--gris)}
 .claves{list-style:none;padding:0!important;margin:0!important;display:grid;gap:.15rem}
 .claves li{display:flex;align-items:baseline;gap:.5rem;padding:0!important;font-size:.95rem;line-height:1.4}
 .claves li::before{content:""!important;display:block!important;flex:none;position:static!important;width:.75rem!important;height:.75rem!important;border-radius:50%!important;background:var(--z)!important}
-#clave-verduras .chico{color:var(--gris);font-size:.88rem;margin-top:.15rem}
-#clave-verduras{padding-bottom:.65rem}
 .ficha-fruta>ul:not(.productos,.claves)>li::before{background:var(--z)}
 .su-zona{display:block;color:var(--zt)!important}
 .veredicto-zona{margin-block:.8rem;padding:.1rem 0 .1rem .9rem;border-left:4px solid var(--z);font-size:.98rem;line-height:1.45}
@@ -671,4 +675,4 @@ dialog>.chico{color:var(--gris)}
 .veredicto-zona p+p{margin-top:.4rem}
 .ficha-fruta h4{display:flex;align-items:baseline;gap:.5rem;margin:1.1rem 0 .2rem;padding-top:.8rem;border-top:1px solid var(--linea);font-size:1rem;line-height:1.3;color:var(--zt)}
 .ficha-fruta h4::before{content:"";flex:none;width:.75rem;height:.75rem;border-radius:50%;background:var(--z)}
-@media (min-width:62rem){.columna:not(.con-carta) .lema{max-height:100%;overflow-y:auto}}
+@media (min-width:62rem){.vista:has(.con-carta) .titulo-mapa{visibility:hidden}}

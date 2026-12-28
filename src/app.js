@@ -232,15 +232,18 @@ function corriente(mapa, caja, aguas, masAgua) {
 let modo = '';
 const FICHAS = { agua: '#resumen', vida: '#tablero-vida', frutas: '#ficha-fruta', comuna: '#ficha-comuna', lista: '#ficha-lista' };
 const ENLACES = { '#tablero-rio': '', '#mapa-frutas': 'frutas', '#tablero-vida': 'vida' };
-const figura = $('#tablero-rio .mapa'), carta = $('#carta');
+const figura = $('#tablero-rio .mapa'), carta = $('#carta'), marcoVentana = $('#ventana');
+const ventanaGrande = () => modo !== '' && !marcoVentana.classList.contains('chica');
 function verModo(m) {
+  if (m) achicar(false);
   requestAnimationFrame(marcarAbrir);
   if (m === 'agua') ponerCapa('contaminacion', true);
   if (m !== 'frutas') frutas.volver();
   if (m === modo) return;
   modo = m;
   mapaRio.parar();
-  carta.hidden = !m;
+  carta.hidden = marcoVentana.hidden = !m;
+  marcarAbrir();
   carta.scrollTop = 0;
   carta.parentElement.classList.toggle('con-carta', Boolean(m));
   for (const [k, q] of Object.entries(FICHAS)) $(q).hidden = k !== m;
@@ -249,26 +252,38 @@ function verModo(m) {
   mapaVida.pintar();
   frutas.acomodar();
   mapaL?.closePopup();
-  // En el celular la ficha ocupa la parte de abajo: el río se acomoda para seguir completo a la vista.
-  if (angosto() && !marcada && !mapaRio.movido() && !frutas.alejado()) mapaRio.verTodo();
+  reencuadrar();
+}
+// La ventana tapa una parte del mapa: el río se acomoda para seguir completo a la vista, si nadie lo ha movido.
+function reencuadrar() {
+  frutas.acomodar();
+  if (mapaL && !marcada && !mapaRio.movido() && !frutas.alejado()) mapaRio.verTodo();
 }
 function cerrarFicha() {
   if (modo === 'comuna') elegirComuna('');
   else verModo(marcada ? 'comuna' : '');
 }
-$('#cerrar').addEventListener('click', cerrarFicha);
+$('#cerrar').addEventListener('click', () => {
+  const boton = $(`#abrir [data-abrir=${abierta()}]`);
+  cerrarFicha();
+  boton?.focus({ preventScroll: true });
+});
 function verOpciones(ver) {
   $('#opciones').hidden = !ver;
   $('#mas').setAttribute('aria-expanded', ver);
 }
-// En el teléfono el mapa va primero: los interruptores se abren con un botón.
-$('#elegir').addEventListener('click', () => {
-  const ver = $('.lema').classList.toggle('abierto');
-  $('#elegir').setAttribute('aria-expanded', ver);
-  $('#elegir').textContent = ver ? 'Listo' : 'Qué ver';
-  if (!ver) verOpciones(false);
-});
-$('#mas').addEventListener('click', () => { const ver = $('#opciones').hidden; if (ver && angosto()) verModo(''); verOpciones(ver); });
+// La ventana se puede achicar a una barra, para ver el mapa sin perder lo que estaba abierto.
+function achicar(si) {
+  if (marcoVentana.classList.contains('chica') === si) return;
+  marcoVentana.classList.toggle('chica', si);
+  const b = $('#achicar'), texto = si ? 'Agrandar' : 'Minimizar';
+  b.textContent = si ? '+' : '–';
+  b.title = texto;
+  b.setAttribute('aria-label', texto);
+  b.setAttribute('aria-expanded', !si);
+}
+$('#achicar').addEventListener('click', () => { achicar(!marcoVentana.classList.contains('chica')); reencuadrar(); });
+$('#mas').addEventListener('click', () => { const ver = $('#opciones').hidden; if (ver) verModo(''); verOpciones(ver); });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('#opciones').hidden) { verOpciones(false); $('#mas').focus(); } else if (modo) cerrarFicha();
@@ -276,9 +291,9 @@ document.addEventListener('keydown', (e) => {
 figura.addEventListener('pointerdown', () => { if (!angosto()) verOpciones(false); });
 // Lo que tapan el título, los botones y la ficha: el río se encuadra en lo que queda libre.
 function margenes() {
-  if (!angosto()) return { paddingTopLeft: [400, 70], paddingBottomRight: [80, 50] };
+  if (!angosto()) return { paddingTopLeft: [ventanaGrande() ? 410 : 50, 90], paddingBottomRight: [80, 70] };
   return modo
-    ? { paddingTopLeft: [24, 34], paddingBottomRight: [34, carta.offsetHeight + 46] }
+    ? { paddingTopLeft: [24, 34], paddingBottomRight: [34, marcoVentana.offsetHeight + (ventanaGrande() ? 46 : 100)] }
     : { paddingTopLeft: [24, 44], paddingBottomRight: [34, 84] };
 }
 function encuadrar() {
@@ -776,9 +791,15 @@ const CAPAS = {
 };
 const botonCapa = (cual) => $(`#ver-capas [data-ver=${cual}]`);
 const seVe = (cual) => botonCapa(cual).getAttribute('aria-pressed') === 'true';
+// Una capa escondida deja su botón en gris.
+function marcarApagadas() {
+  document.querySelectorAll('#abrir button').forEach((b) => { const no = !seVe(b.dataset.abrir); b.classList.toggle('apagada', no); b.title = no ? 'No se está viendo en el mapa' : ''; });
+}
+marcarApagadas();
 function ponerCapa(cual, ver) {
   if (!mapaL || ver === seVe(cual)) return;
   botonCapa(cual).setAttribute('aria-pressed', ver);
+  marcarApagadas();
   CAPAS[cual](ver);
 }
 document.querySelectorAll('#ver-capas [data-ver]').forEach((b) => b.addEventListener('click', () => {
@@ -790,6 +811,7 @@ let enLista = '';
 const abierta = () => (modo === 'lista' ? enLista : { agua: 'contaminacion', vida: 'animales', frutas: 'verduras' }[modo]);
 const listaALaVista = () => modo === 'lista' || (modo === 'frutas' && frutas.lista());
 function marcarAbrir() {
+  marcoVentana.dataset.capa = abierta() ?? '';
   document.querySelectorAll('#abrir button').forEach((b) => b.setAttribute('aria-expanded', b.dataset.abrir === abierta()));
 }
 $('#abrir').addEventListener('click', (e) => {
@@ -853,7 +875,7 @@ function verCanal(cual) {
   const linea = lineas.get(c);
   if (!linea) return;
   // El globo no puede quedar bajo el panel ni los botones.
-  Object.assign(linea.getPopup().options, angosto() ? { autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 90] } : { autoPanPaddingTopLeft: [400, 80], autoPanPaddingBottomRight: [20, 20] });
+  Object.assign(linea.getPopup().options, angosto() ? { autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 90] } : { autoPanPaddingTopLeft: [ventanaGrande() ? 400 : 20, 80], autoPanPaddingBottomRight: [20, 20] });
   linea.openPopup(tramo[Math.floor(tramo.length / 2)]);
 }
 $('#cuales').addEventListener('change', () => { pintarRed(); mapaRio.moverAgua(); });
@@ -1575,7 +1597,7 @@ const frutas = (() => {
     camiones = [];
     hechos = {};
     if (!puesto) return mapaRio.moverAgua();
-    const t = mapa.getSize(), orilla = angosto() ? 8 : 390;
+    const t = mapa.getSize(), orilla = !angosto() && ventanaGrande() ? 400 : 8;
     const seVe = (p) => p.x > orilla && p.x < t.x - 8 && p.y > 6 && p.y < t.y - 6;
     rutas.forEach(({ trazo, nombre, nivel }, k) => {
       const enCaja = trazo.map((p) => mapa.latLngToContainerPoint(p));
@@ -1618,8 +1640,8 @@ const frutas = (() => {
   const clave = () => {
     const ul = crear('ul', '', 'claves');
     ul.append(...PEOR.filter((n) => grupos.some((g) => g.zona.nivel === n)).map((n) => crear('li', ZONAS[n], `z-${n}`)));
-    $('#clave-verduras').replaceChildren(ul, crear('p', 'El color es de la zona, no de cada verdura.', 'chico'));
-    $('#clave-verduras').hidden = false;
+    $('#clave-verduras').replaceChildren(crear('b', 'Verduras, según su zona'), ul);
+    $('#clave-verduras').hidden = !conCosechas;
   };
   const tejer = () => {
     cestas.clearLayers();
@@ -1640,7 +1662,7 @@ const frutas = (() => {
   const ordenar = () => {
     const base = caja.getBoundingClientRect(), t = mapa.getSize(), libre = margenes();
     const enBase = (e) => { const x = e.getBoundingClientRect(); return { x: x.left - base.left, y: x.top - base.top, w: x.width, h: x.height }; };
-    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...document.querySelectorAll('.lema,.carta,.abrir')].map(enBase).filter((x) => x.w > 0);
+    const ocupado = [...figura.querySelectorAll('.marca-mapa.rio span,.marca-mapa.elegida b,.marca-mapa.vida span,.rotulo b,.marca-mina b,.plaza.elegida b,.leaflet-control'), ...document.querySelectorAll('.titulo-mapa,.columna,.abrir,.clave-mapa')].map(enBase).filter((x) => x.w > 0);
     for (const e of geo.estaciones) { const p = mapa.latLngToContainerPoint(e.en); ocupado.push({ x: p.x - 9, y: p.y - 9, w: 18, h: 18 }); }
     const cruce = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const poner = (marca, sitios, obligado) => {
@@ -1816,7 +1838,7 @@ const frutas = (() => {
       }));
       return [crear('h4', n === 'posible' ? 'Puede venir de una zona posiblemente contaminada' : n === 'nose' ? 'No se sabe de qué comuna viene' : ZONAS[n], `z-${n}`), ul];
     });
-    cartel.replaceChildren(crear('h3', 'Verduras y frutas'), crear('p', 'Toca una para ver de dónde viene. Se ordenan por zona: no significa que la verdura esté contaminada.', 'chico'), ...partes, elegirMercado(), boton('Ocultar del mapa', () => ponerCapa('verduras', false), 'recorrido'));
+    cartel.replaceChildren(crear('h3', 'Verduras y frutas'), crear('p', 'Toca una para ver de dónde viene. Se ordenan por zona: no significa que la verdura esté contaminada.', 'chico'), ...partes, elegirMercado());
   };
   // Al llegar las comunas o muestras nuevas de los canales, se repinta solo si alguna zona cambió. No mueve el mapa.
   let firma = '';
@@ -1833,7 +1855,7 @@ const frutas = (() => {
   const abrirLista = () => { enLista = true; zonaVista = ''; ponerCapa('verduras', true); verModo('frutas'); if (mapa && datos && zonas) tejer(); ficha(); carta.scrollTop = 0; };
   const verFruta = (p) => { ponerCapa('verduras', true); enLista = false; elegida = p; zonaVista = ''; verModo('frutas'); pintar(); };
   const verZona = (k) => { enLista = false; zonaVista = k; verModo('frutas'); tejer(); ficha(); cartel.scrollTop = 0; };
-  const verCosechas = (ver) => { conCosechas = ver; if (!mapa) return; if (ver) cestas.addTo(mapa); else cestas.remove(); if (ver) tejer(); else acomodar(); };
+  const verCosechas = (ver) => { conCosechas = ver; $('#clave-verduras').hidden = !ver; if (!mapa) return; if (ver) cestas.addTo(mapa); else cestas.remove(); if (ver) tejer(); else acomodar(); };
   const pintar = () => {
     if (!datos) return;
     const productos = Object.keys(datos.mercados[mercado]).sort((a, b) => a.localeCompare(b, 'es'));
