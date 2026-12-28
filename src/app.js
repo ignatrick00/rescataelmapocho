@@ -540,17 +540,14 @@ function respuestaZona(c) {
     'sin-canales': ['Sin canales del Mapocho registrados', 'No aparecen en la red oficial de canales de 2020. Eso no prueba con qué agua se regó cada predio.'],
   }[z.nivel];
   caja.append(crear('b', titulo));
-  if (z.nivel !== 'sin-canales') caja.append(crear('p', 'Es la zona, no tu verdura: depende del agua de cada predio.'));
   caja.append(crear('p', texto));
-  if (z.ultima) caja.append(crear('p', `Última muestra: ${fecha(z.ultima, false)}. Puede haber cambiado.`, 'chico'));
-  if (z.nivel !== 'sin-canales') {
-    const m = crear('p', 'El 26 de diciembre, Salud informó que ninguna bocatoma traía más cobre o manganeso que los niveles históricos del río. ', 'chico');
-    m.append(enlace('Ministerio de Salud', MINSAL), '.');
-    caja.append(m);
-    const p = crear('p', 'Pregunta en el puesto con qué agua se regó. El Gobierno informa que las hortalizas a la venta son seguras (', 'chico');
-    p.append(enlace('Reporte Mapocho', VENTA), ').');
-    caja.append(p);
-  }
+  if (z.nivel === 'sin-canales') return caja;
+  const p = crear('p', 'Es la zona, no tu verdura. El Gobierno informa que las hortalizas a la venta son seguras (');
+  p.append(enlace('Reporte Mapocho', VENTA), ').');
+  const mas = crear('details'), m = crear('p', 'El 26 de diciembre, Salud informó que ninguna bocatoma traía más cobre o manganeso que los niveles históricos del río (');
+  m.append(enlace('Ministerio de Salud', MINSAL), ').');
+  mas.append(crear('summary', 'Saber más'), ...(z.ultima ? [crear('p', `Última muestra: ${fecha(z.ultima, false)}. Puede haber cambiado.`)] : []), m, crear('p', 'Depende del agua de cada predio: pregunta en el puesto con cuál se regó.'));
+  caja.append(p, mas);
   return caja;
 }
 // De qué zona viene cada verdura, según las muestras oficiales de los canales que riegan ahí. El color es de la zona, no de la verdura.
@@ -598,35 +595,20 @@ function explicarZona(z) {
   }
   return caja;
 }
-$('#mi-verdura').addEventListener('click', () => {
-  const ficha = $('#ficha-verdura'), abrir = ficha.hidden;
-  ficha.hidden = !abrir;
-  $('#mi-verdura').setAttribute('aria-expanded', abrir);
-  if (!abrir) apagarCamara();
-});
-$('#cosecha').addEventListener('change', (e) => verCosecha(e.target.value));
-function verCosecha(v) {
-  const otra = $('#zona-otra');
-  otra.replaceChildren();
-  if (v === 'otra') otra.append(crear('p', 'Aquí solo revisamos los canales del Mapocho, que riegan en la Región Metropolitana. No tenemos datos de otras zonas.'));
-  else if (v === 'nose') otra.append(crear('p', 'Búscala en la etiqueta o pregunta en el puesto. Sin la comuna no podemos decirte nada de la zona.'));
-  else if (v) {
-    const c = comunas.find((x) => x.nombre === v);
-    if (!c) return otra.append(crear('p', 'Todavía estamos cargando las zonas. Prueba de nuevo en unos segundos.'));
-    const ver = crear('button', `Ver ${v} en el mapa`);
-    ver.type = 'button';
-    ver.addEventListener('click', () => { ponerCapa('canales', true); elegirComuna(v); $('#tablero-rio').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); });
-    // Si la respuesta es de un producto buscado, lleva su nombre.
-    const suyo = codigoVisto && $('#codigo').value.trim() === codigoVisto ? nombreVisto : '';
-    otra.append(crear('h3', suyo || v), ...(suyo ? [crear('p', `Cosechado en ${v}`)] : []), respuestaZona(c), ver);
-  }
-}
+// Un toque: se abre la cámara, lee el código y responde. Solo si no tenemos el producto se pide agregarlo.
+const escaner = $('#escaner'), visor = $('#visor'), formProducto = $('#form-producto');
 const aviso = (...t) => $('#producto').replaceChildren(...t.map((x) => (typeof x === 'string' ? crear('p', x) : x)));
-const formProducto = $('#form-producto');
-let codigoVisto = '';
-$('#form-codigo').addEventListener('submit', (e) => { e.preventDefault(); buscarCodigo($('#codigo').value.trim()); });
+function verOrigen(v) {
+  if (v === 'Otra región') return [crear('p', 'Viene de otra región. Los canales del Mapocho solo riegan en la Metropolitana.')];
+  const c = comunas.find((x) => x.nombre === v);
+  if (!c) return [crear('p', `Viene de ${v}. No pudimos cargar los datos de su zona.`)];
+  const ver = crear('button', `Ver ${v} en el mapa`);
+  ver.type = 'button';
+  ver.addEventListener('click', () => { escaner.close(); ponerCapa('canales', true); elegirComuna(v); $('#tablero-rio').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' }); });
+  return [respuestaZona(c), ver];
+}
+let codigoVisto = '', nombreVisto = '';
 // El nombre sale siempre arriba: de nuestra base, de lo que escribió la persona en este teléfono o de Open Food Facts.
-let nombreVisto = '';
 function misNombres() { try { return JSON.parse(localStorage.getItem('productos')) ?? {}; } catch { return {}; } }
 async function nombreAbierto(codigo) {
   const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}?product_type=all&fields=product_name,product_name_es,generic_name,generic_name_es,brands,quantity`, { signal: AbortSignal.timeout(8000) });
@@ -639,32 +621,28 @@ async function nombreAbierto(codigo) {
 async function buscarCodigo(codigo) {
   codigoVisto = codigo;
   nombreVisto = '';
-  formProducto.hidden = true;
-  formProducto.querySelector('[role="status"]').textContent = '';
-  $('#zona-otra').replaceChildren();
-  $('#cosecha').value = '';
   aviso('Buscando…');
+  $('#otra').hidden = false;
   const nuestro = (await pedir('/productos.json').catch(() => ({})))[codigo];
-  let nombre = nuestro?.nombre ?? misNombres()[codigo] ?? '', fallo = false;
-  if (!nombre) nombre = await nombreAbierto(codigo).catch(() => { fallo = true; return ''; });
+  const nombre = nuestro?.nombre ?? misNombres()[codigo] ?? await nombreAbierto(codigo).catch(() => '');
   if (codigo !== codigoVisto) return;
   nombreVisto = nombre;
-  const titulo = crear('h3', nombre || `Producto ${codigo}`);
+  const titulo = crear('h2', nombre || 'No lo tenemos');
   if (nuestro?.origenes?.length) {
-    const botones = nuestro.origenes.map((o) => {
-      const b = crear('button', `${o.comuna}, etiqueta del ${fecha(o.fecha)}`);
-      b.type = 'button';
-      b.addEventListener('click', () => { const v = o.comuna === 'Otra región' ? 'otra' : o.comuna; $('#cosecha').value = v; verCosecha(v); $('#cosecha').scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); });
-      return b;
-    });
-    return aviso(titulo, 'Origen que decía la etiqueta. Compáralo con la tuya, puede cambiar:', ...botones);
+    // Un producto puede venir de más de una comuna: la etiqueta más nueva va primero.
+    const suyos = [...nuestro.origenes].sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    aviso(titulo, ...suyos.flatMap((o) => [crear('p', `${o.comuna}, según una etiqueta del ${fecha(o.fecha)}`), ...verOrigen(o.comuna)]), crear('p', 'El origen puede cambiar. Compáralo con tu etiqueta.', 'chico'));
+  } else {
+    aviso(titulo, nombre ? 'Falta saber de dónde viene. Agrégalo y te decimos cómo está su zona.' : 'Agrégalo y te decimos cómo está su zona.');
+    formProducto.reset();
+    formProducto.classList.remove('enviado');
+    formProducto.querySelector('[role="status"]').textContent = 'Lo revisamos antes de publicarlo.';
+    $('#p-nombre').value = nombre;
+    // Si ya sabemos qué es, solo falta la comuna.
+    $('#p-nombre').hidden = $('[for=p-nombre]').hidden = Boolean(nombre);
+    formProducto.hidden = false;
   }
-  aviso(titulo, nombre ? 'Aún no sabemos de dónde viene. Si la etiqueta dice la comuna, elígela arriba.'
-    : fallo ? 'No pudimos buscar el nombre. Revisa tu conexión y toca Buscar otra vez, o escríbelo abajo.'
-      : 'Nadie le ha puesto nombre todavía. Escríbelo abajo: tu teléfono lo recordará y, si lo aprobamos, lo verán todos.');
-  formProducto.reset();
-  $('#p-nombre').value = nombre;
-  formProducto.hidden = false;
+  $('#producto').focus({ preventScroll: true });
 }
 // Va por el mismo camino que los datos: a revisión, en privado. Se arma antes de que lo tome el envío general.
 formProducto.addEventListener('submit', () => {
@@ -672,19 +650,21 @@ formProducto.addEventListener('submit', () => {
   nombreVisto = d.get('nombre').trim();
   formProducto.elements.dato.value = `Producto ${codigoVisto}: ${nombreVisto}\nComuna de origen según la etiqueta: ${d.get('comuna')}\nVisto el ${hoy}`;
   try { localStorage.setItem('productos', JSON.stringify({ ...misNombres(), [codigoVisto]: nombreVisto })); } catch { /* sin almacenamiento */ }
-  $('#producto h3').textContent = nombreVisto;
+  formProducto.classList.add('enviado');
+  // La respuesta sale al tiro: no espera a que lo aprobemos.
+  const v = d.get('comuna');
+  aviso(crear('h2', nombreVisto), ...(v === 'No lo dice' ? [crear('p', 'Sin la comuna no podemos saber cómo está su zona. Pregunta en el puesto dónde se cosechó.')] : [...(v === 'Otra región' ? [] : [crear('p', `Cosechado en ${v}`)]), ...verOrigen(v)]));
 });
 // La cámara usa el lector del propio navegador. Donde no existe, como en iPhone, se carga el nuestro al usarla.
-let camara;
+let camara, intento = 0;
 function apagarCamara() {
+  intento++;
   camara?.getTracks().forEach((t) => t.stop());
   camara = undefined;
-  $('#camara').hidden = true;
+  visor.hidden = true;
   $('#camara').srcObject = null;
-  $('#escanear').textContent = 'Escanear con la cámara';
 }
 const FORMATOS = ['ean_13', 'ean_8', 'upc_a'];
-$('#escanear').hidden = !navigator.mediaDevices?.getUserMedia;
 let lector;
 function pedirLector() {
   lector ??= (async () => {
@@ -703,31 +683,50 @@ function pedirLector() {
   })().catch((e) => { lector = undefined; throw e; });
   return lector;
 }
-$('#escanear').addEventListener('click', async () => {
-  if (camara) return apagarCamara();
-  const video = $('#camara');
+async function escanear() {
+  apagarCamara();
+  const este = intento, video = $('#camara');
+  codigoVisto = '';
+  formProducto.hidden = true;
+  $('#otra').hidden = true;
+  $('#otra').textContent = 'Escanear otra';
+  if (!escaner.open) escaner.showModal();
+  if (!navigator.mediaDevices?.getUserMedia) return aviso(crear('h2', 'Ábrelo en tu teléfono'), 'Aquí no encontramos una cámara para leer el código.');
+  aviso('Abriendo la cámara…');
   try {
+    // La cámara y el lector parten juntos, para no esperar dos veces.
+    const leyendo = pedirLector();
+    leyendo.catch(() => {});
     const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
-    if ($('#ficha-verdura').hidden) return flujo.getTracks().forEach((t) => t.stop());
+    if (este !== intento) return flujo.getTracks().forEach((t) => t.stop());
     camara = video.srcObject = flujo;
-    video.hidden = false;
-    $('#escanear').textContent = 'Apagar la cámara';
-    aviso('Preparando el lector…');
+    visor.hidden = false;
+    aviso('Apunta al código de barras', crear('p', 'La imagen no sale de tu teléfono.', 'chico'));
     await video.play();
-    const lee = await pedirLector();
-    if (camara !== flujo) return;
-    aviso('Apunta al código de barras.');
-    while (camara === flujo) {
+    const lee = await leyendo;
+    while (este === intento) {
       const [c] = await lee.detect(video).catch(() => []);
-      if (c && camara === flujo) { apagarCamara(); $('#codigo').value = c.rawValue; buscarCodigo(c.rawValue); }
-      else await new Promise((r) => setTimeout(r, 200));
+      if (este !== intento) return;
+      if (c) { navigator.vibrate?.(60); apagarCamara(); return buscarCodigo(c.rawValue); }
+      await new Promise((r) => setTimeout(r, 100));
     }
   } catch (e) {
+    if (este !== intento) return;
     apagarCamara();
-    aviso(e?.name === 'NotAllowedError' ? 'Falta el permiso para usar la cámara. Actívalo en el navegador o escribe los números.' : 'No pudimos usar la cámara. Escribe los números del código.');
+    if (e?.name === 'NotFoundError') return aviso(crear('h2', 'Ábrelo en tu teléfono'), 'Aquí no encontramos una cámara para leer el código.');
+    aviso(crear('h2', 'No pudimos abrir la cámara'), e?.name === 'NotAllowedError' ? 'Dale permiso a la cámara en tu navegador y prueba de nuevo.' : 'Revisa tu conexión y prueba de nuevo.');
+    $('#otra').textContent = 'Probar de nuevo';
+    $('#otra').hidden = false;
   }
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden) apagarCamara(); });
+}
+$('#mi-verdura').addEventListener('click', escanear);
+$('#otra').addEventListener('click', escanear);
+// En el teléfono el lector se deja listo apenas la página descansa, salvo que la persona ahorre datos.
+if (matchMedia('(pointer: coarse)').matches && !navigator.connection?.saveData) addEventListener('load', () => setTimeout(() => {
+  pedirLector().then((l) => l.detect(new ImageData(8, 8))).catch(() => {});
+}, 1500));
+escaner.addEventListener('close', () => { codigoVisto = ''; apagarCamara(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && camara) escaner.close(); });
 const largoDe = (c) => c.trazo.reduce((t, p) => t + p.length, 0);
 const puntosCanal = {}, lineas = new Map();
 function pintarRed() {

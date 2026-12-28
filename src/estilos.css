@@ -616,25 +616,28 @@ dialog>.chico{color:var(--gris)}
 .mi-verdura b{display:block;font-family:var(--titulo);font-weight:500;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;letter-spacing:-.022em;color:var(--azul)}
 .mi-verdura small{display:block;margin-top:.35rem;font-size:1.05rem;line-height:1.35;color:var(--gris)}
 .mi-verdura i{flex:none;display:grid;place-items:center;width:clamp(3.2rem,6vw,4.25rem);aspect-ratio:1;border-radius:50%;background:var(--rojo)}
-.mi-verdura i::before{content:"";width:.8rem;height:.8rem;border:solid var(--blanco);border-width:0 3px 3px 0;rotate:45deg;translate:0 -.15rem}
-.mi-verdura[aria-expanded=true] i::before{rotate:225deg;translate:0 .15rem}
-.ficha-verdura{max-width:36rem;margin:0 auto;padding:.75rem 0 1.5rem}
-#zona-otra h3{margin-top:1.25rem}
-.ficha-verdura>.chico{margin-top:.9rem}
-.ficha-verdura h3{font-family:var(--titulo);font-weight:500;font-size:1.8rem;color:var(--azul);margin-bottom:.3rem}
-#zona-otra>button{font:inherit;font-weight:600;min-height:2.75rem;width:100%;border:0;border-radius:10px;background:var(--azul);color:var(--blanco);cursor:pointer}
-.ficha-verdura label{display:block;font-weight:600;margin-top:1rem}
-.ficha-verdura select,.ficha-verdura form input{margin-bottom:0;font:inherit;display:block;width:100%;min-width:0;min-height:2.75rem;margin-top:.3rem;padding:.4rem .7rem;border:1px solid #8b96ad;border-radius:10px;background:var(--blanco);color:var(--tinta)}
-.ficha-verdura .fila{display:flex;align-items:end;gap:.4rem}
-.ficha-verdura form button{font:inherit;font-weight:600;min-height:2.75rem;border:0;border-radius:10px;padding:.3rem 1rem;background:var(--azul);color:var(--blanco);cursor:pointer}
-#form-codigo,#form-producto{border:0;padding:0;margin-top:1.1rem}
-#form-producto{border-top:1px solid var(--linea);border-radius:0;padding-top:1rem}
-#form-producto button,#producto button{margin-top:.6rem}
-#producto button{display:block;width:100%}
-#escanear{width:100%;margin-top:.6rem}
-#camara{width:100%;margin-top:.6rem;border-radius:12px;background:var(--noche)}
-#zona-otra p,#producto>*{margin-top:.6rem}
-.ficha-verdura input[type=hidden],.ficha-verdura input[hidden]{display:none}
+.mi-verdura svg{width:52%;color:var(--blanco)}
+#escaner{width:min(100% - 1.5rem,27rem)}
+#escaner .cerrar{position:absolute;float:none;right:.9rem;top:.9rem}
+.visor{position:relative;margin:-1.6rem -1.6rem 1.1rem;background:var(--noche)}
+.visor video{display:block;width:100%;aspect-ratio:4/5;max-height:62dvh;object-fit:cover}
+.visor span{position:absolute;inset:32% 11%;border:3px solid var(--blanco);border-radius:16px;box-shadow:0 0 0 99rem #0a1f4d73}
+.visor{overflow:hidden}
+.visor:not([hidden])+#producto{text-align:center;font-size:1.2rem;font-weight:600}
+#producto>.chico{font-size:.95rem;font-weight:400;color:var(--gris)}
+#producto:focus{outline:none}
+#producto h2{padding-right:3rem}
+#producto>*+*{margin-top:.6rem}
+#producto:has(>p:only-child){min-height:2.75rem;padding-inline:2.5rem}
+#escaner .juicio-zona summary{cursor:pointer;font-weight:600;color:var(--azul);margin-top:.5rem;padding-block:.3rem}
+#form-producto{padding:.9rem 0 0}
+#form-producto.enviado>:not([role=status]){display:none!important}
+#form-producto label{margin:.8rem 0 0}
+#form-producto :is(input,select){font:inherit;display:block;width:100%;min-height:3rem;margin:.3rem 0 0;padding:.4rem .8rem;border:1px solid #8b96ad;border-radius:10px;background:var(--blanco);color:var(--tinta)}
+#form-producto .chico{margin-top:.5rem;color:var(--gris)}
+#escaner :is(#form-producto button,#producto button,#otra){font:inherit;font-weight:600;display:block;width:100%;min-height:3rem;margin-top:1rem;border:0;border-radius:12px;background:var(--azul);color:var(--blanco);cursor:pointer}
+#escaner :is(#otra,#producto button){background:var(--hielo);color:var(--azul)}
+#escaner :is(#otra,#producto button):hover{background:#d7e2f6}
 .juicio-zona{margin:.4rem 0 .9rem;padding:.9rem 1rem;border-radius:12px;background:var(--hielo)}
 .juicio-zona b{display:block;font-size:1.12rem;line-height:1.3;margin-bottom:.25rem}
 .juicio-zona p+p{margin-top:.5rem}

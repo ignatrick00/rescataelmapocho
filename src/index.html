@@ -41,31 +41,7 @@
   <!-- Va primero, aparte del mapa: es lo que la gente viene a preguntar. -->
   <section class="verdura" id="verdura">
     <div class="ancho">
-      <button type="button" class="mi-verdura" id="mi-verdura" aria-expanded="false" aria-controls="ficha-verdura"><span><b>Analiza tu verdura</b><small>Mira si viene de una zona regada con el Mapocho</small></span><i aria-hidden="true"></i></button>
-      <div class="ficha-verdura" id="ficha-verdura" hidden>
-        <label>Comuna donde se cosechó<select id="cosecha"><option value="">Elige una</option>{{COMUNAS}}<option value="otra">Otra región</option><option value="nose">No sé</option></select></label>
-        <div id="zona-otra" aria-live="polite" tabindex="-1"></div>
-        <form id="form-codigo">
-          <label for="codigo">Código de barras, si viene envasada</label>
-          <div class="fila"><input id="codigo" inputmode="numeric" autocomplete="off" pattern="[0-9]{8,14}" title="De 8 a 14 números" placeholder="Los números bajo las barras" required><button type="submit">Buscar</button></div>
-          <button type="button" id="escanear" hidden>Escanear con la cámara</button>
-          <video id="camara" playsinline muted hidden></video>
-          <div role="status" id="producto"></div>
-        </form>
-        <form id="form-producto" hidden>
-          <p><b>Súmalo a nuestra base</b></p>
-          <label for="p-nombre">Producto y marca</label>
-          <input id="p-nombre" name="nombre" required minlength="3" maxlength="120" autocomplete="off">
-          <label for="p-comuna">Comuna de origen, según la etiqueta</label>
-          <select id="p-comuna" name="comuna" required><option value="">Elige una</option>{{COMUNAS}}<option>Otra región</option><option>No lo dice</option></select>
-          <p class="chico">Ojo: donde se cultivó, no donde se envasó. Lo revisamos antes de publicarlo.</p>
-          <input type="hidden" name="dato">
-          <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
-          <button type="submit">Enviar</button>
-          <p class="chico" role="status"></p>
-        </form>
-        <p class="chico">El código dice qué producto es, no con qué agua se regó. Si no está en nuestra base, se consulta en <a href="https://cl.openfoodfacts.org/">Open Food Facts</a>. La imagen de la cámara no sale de tu teléfono.</p>
-      </div>
+      <button type="button" class="mi-verdura" id="mi-verdura" aria-haspopup="dialog"><span><b>Analiza tu verdura</b><small>Escanea el código de barras y mira de qué zona viene</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8v8M12 8v8M16 8v8"/></svg></i></button>
     </div>
   </section>
 
@@ -334,6 +310,7 @@
           <li><strong>Canales de riego:</strong> además de la DGA, la <a href="https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf">minuta 12 de ACHIPIA</a>, la agencia del Estado para la inocuidad de los alimentos, con muestras del 21 de diciembre. La actualizamos a mano.</li>
           <li><strong>San Enrique:</strong> manganeso informado por la SISS en el <a href="https://www.gob.cl/reportemapocho/">Reporte Mapocho</a> del Gobierno. Lo actualizamos a mano.</li>
           <li><strong>Frutas y verduras:</strong> <a href="https://www.odepa.gob.cl/publicaciones/boletines/boletin-diario-de-precios-y-volumenes-de-frutas-en-mercados-mayoristas">boletín diario de ODEPA</a>, del Ministerio de Agricultura, con lo que llegó en los últimos 30 días. Se actualiza solo cada día hábil.</li>
+          <li><strong>Nombres de productos escaneados:</strong> <a href="https://cl.openfoodfacts.org/">Open Food Facts</a>, base abierta hecha por la gente, si no están en la nuestra.</li>
           <li><strong>pH, caudal, conductividad y turbiedad:</strong> estación de la DGA en Los Almendros. Su portal pide captcha, así que leemos la copia que mantiene <a href="https://mineriatransparente.cl/casopiloto1mapocho.html">Minería Transparente</a>. Son datos preliminares.</li>
         </ul>
         <p>Los máximos son los de agua para riego de la <a href="https://radiojgm.uchile.cl/wp-content/uploads/2021/12/NCh1333-1978_Mod-1987.pdf">norma NCh 1333</a> y se comparan con el metal total. Los límites para agua potable son otros, y en metales como el plomo son mucho más estrictos. El rango de pH de 6,5 a 8,5 es el de la norma ambiental del Mapocho alto. El mapa muestra la última muestra de cada punto, sea del Estado, del municipio, del Gobierno de Santiago o de la empresa. Los puntos vecinos no siempre son el mismo lugar exacto. Los colores comparan con agua para riego, no miden el riesgo para tu salud. Entre un punto medido y el siguiente, el color del río es una estimación. Los canales son los que la <a href="https://ideserver.sma.gob.cl/arcgis/rest/services/IDE/Recursos_hidricos_glaciares/MapServer/3">red de la Comisión Nacional de Riego (2020)</a> registra con agua del Mapocho, y el punto de color de cada uno es su última muestra, no el lugar exacto donde se tomó. Mapa: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con ubicaciones aproximadas.</p>
@@ -409,6 +386,22 @@
     </div>
   </section>
 </main>
+<dialog id="escaner" aria-label="Analiza tu verdura">
+  <button type="button" class="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
+  <div class="visor" id="visor"><video id="camara" playsinline muted></video><span aria-hidden="true"></span></div>
+  <div id="producto" role="status" tabindex="-1"></div>
+  <form id="form-producto" hidden>
+    <label for="p-nombre">¿Qué es?</label>
+    <input id="p-nombre" name="nombre" required minlength="3" maxlength="120" autocomplete="off" placeholder="Producto y marca">
+    <label for="p-comuna">¿De dónde dice que es?</label>
+    <select id="p-comuna" name="comuna" required><option value="">Mira la etiqueta</option><option>No lo dice</option><option>Otra región</option>{{COMUNAS}}</select>
+    <input type="hidden" name="dato">
+    <input name="web" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+    <button type="submit">Agregar</button>
+    <p class="chico" role="status"></p>
+  </form>
+  <button type="button" id="otra" hidden>Escanear otra</button>
+</dialog>
 <dialog id="proponer" aria-labelledby="proponer-titulo">
   <button type="button" class="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
   <h2 id="proponer-titulo">Escribir mi idea</h2>
