@@ -41,7 +41,7 @@
   <!-- Va primero, aparte del mapa: es lo que la gente viene a preguntar. -->
   <section class="verdura" id="verdura">
     <div class="ancho">
-      <button type="button" class="mi-verdura" id="mi-verdura" aria-expanded="false" aria-controls="ficha-verdura"><b>Analiza tu verdura</b><span>Mira si viene de una zona regada con el Mapocho</span></button>
+      <button type="button" class="mi-verdura" id="mi-verdura" aria-expanded="false" aria-controls="ficha-verdura"><span><b>Analiza tu verdura</b><small>Mira si viene de una zona regada con el Mapocho</small></span><i aria-hidden="true"></i></button>
       <div class="ficha-verdura" id="ficha-verdura" hidden>
         <label>Comuna donde se cosechó<select id="cosecha"><option value="">Elige una</option>{{COMUNAS}}<option value="otra">Otra región</option><option value="nose">No sé</option></select></label>
         <div id="zona-otra" aria-live="polite" tabindex="-1"></div>
@@ -77,8 +77,30 @@
         <div class="columna">
           <div class="lema" id="contenido" tabindex="-1">
             <h1>Así está el Mapocho</h1>
-            <p class="lectura-rio"><label class="oculto" for="toxico">Qué mirar en el agua</label><select id="toxico">{{TOXICOS}}<option value="ph">pH en vivo</option></select> <span id="frase">Cargando la última medición…</span></p>
-            <ul class="escala" aria-label="Veces sobre el máximo para riego"><li class="n0">Bajo</li><li class="n1">1 a 5×</li><li class="n2">5 a 20×</li><li class="n3">Más de 20×</li></ul>
+            <p class="chico">Enciende lo que quieras ver en el mapa.</p>
+            <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa">
+              <div class="capa">
+                <button type="button" data-ver="contaminacion" aria-pressed="true" disabled>Contaminación</button>
+                <select id="toxico" aria-label="Qué mirar en el agua">{{TOXICOS}}<option value="ph">pH en vivo</option></select>
+                <div class="detalle">
+                  <p id="frase">Cargando la última medición…</p>
+                  <ul class="escala" aria-label="Veces sobre el máximo para riego"><li class="n0">Bajo</li><li class="n1">1 a 5×</li><li class="n2">5 a 20×</li><li class="n3">Más de 20×</li></ul>
+                </div>
+              </div>
+              <div class="capa">
+                <button type="button" data-ver="verduras" aria-pressed="true" disabled>Verduras</button>
+                <select id="camino" aria-label="Ver el camino de una fruta o verdura"><option value="">Cargando…</option></select>
+              </div>
+              <div class="capa">
+                <button type="button" data-ver="animales" aria-pressed="true" disabled>Animales</button>
+                <select id="grupo" aria-label="Qué animales o plantas ver">{{GRUPOS}}</select>
+              </div>
+              <div class="capa">
+                <button type="button" data-ver="canales" aria-pressed="false" disabled>Canales</button>
+                <select id="cuales" aria-label="Qué canales de riego ver"><option value="">Todos</option><option value="medidos">Solo los medidos</option></select>
+              </div>
+            </div>
+            <button type="button" id="mas" aria-expanded="false" aria-controls="opciones" disabled>Más opciones</button>
           </div>
           <div class="carta" id="carta" hidden>
             <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar" title="Cerrar">×</button>
@@ -90,18 +112,10 @@
             <div class="ficha-comuna" id="ficha-comuna" aria-live="polite" hidden></div>
           </div>
         </div>
-        <div class="ver-capas" id="ver-capas" role="group" aria-label="Qué se ve en el mapa" hidden>
-          <button type="button" data-ver="verduras" aria-pressed="true">Verduras</button>
-          <button type="button" data-ver="animales" aria-pressed="true">Animales</button>
-          <button type="button" data-ver="canales" aria-pressed="false">Canales</button>
-          <button type="button" id="mas" aria-expanded="false" aria-controls="opciones">Más</button>
-        </div>
         <div class="opciones" id="opciones" hidden>
           <label>Ir a un punto del río<select id="ir-a"><option value="">Elige uno</option>{{ESTACIONES}}</select></label>
           <label>Comuna<select id="limite"><option value="">Todas</option>{{LIMITES}}</select></label>
           <label id="fechas" hidden>Fecha de la muestra<select id="fecha"></select></label>
-          <label>Camino de<select id="camino"><option value="">Cargando…</option></select></label>
-          <label>Animales y plantas<select id="grupo">{{GRUPOS}}</select></label>
           <div class="botones">
             <button type="button" class="recorrer" hidden>Recorrer el río</button>
             <button type="button" id="hasta-mar">Ver hasta el mar</button>
